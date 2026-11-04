@@ -1,0 +1,13 @@
+.backtest-drawdown { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 20px; }
+.backtest-drawdown header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.backtest-drawdown h4 { margin: 0; }
+.backtest-drawdown label { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 13px; }
+.backtest-drawdown select { color: var(--ink); background: var(--surface-soft); border: 1px solid var(--line); border-radius: 7px; padding: 9px; }
+.backtest-drawdown svg { display: block; width: 100%; height: auto; margin-top: 18px; }
+.backtest-drawdown svg text { fill: var(--muted); font-size: 11px; }
+.backtest-drawdown-legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; }
+.backtest-drawdown-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.backtest-drawdown-legend i { display: inline-block; width: 18px; height: 3px; }
+.backtest-drawdown-table { overflow-x: auto; }
+.backtest-drawdown table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.backtest-drawdown th, .backtest-drawdown td { padding: 12px 8px; text-align: left; border-bottom: 1px solid var(--line); }

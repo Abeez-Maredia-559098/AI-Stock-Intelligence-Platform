@@ -1,0 +1,13 @@
+how can you make gradient boosting and ridge regression improve their own models?
+
+Yes—through an automatic retraining and evaluation loop. They already tune some settings during training, but they don’t currently update themselves after each prediction.
+Here’s how I’d build it:
+1. Collect completed outcomes. Wait until the prediction’s full 1-day or 5-day period finishes, then compare the forecast with the actual return.
+2. Train updated candidates in the background.
+   - Ridge: retune its regularization and compare different amounts of recent training history.
+   - Gradient Boosting: retune tree complexity, learning rate, and number of iterations.
+3. Test against the current model. Use chronological tests on data the candidate hasn’t trained on, with gaps to prevent overlapping prediction periods from leaking information.
+4. Replace only when it improves reliably. Compare prediction error and directional accuracy across multiple periods—not just overall wins. Keep the current model when the evidence is weak.
+5. Save every version. Preserve old predictions and model versions so changes can be audited or rolled back.
+Training should run separately from Show results, so searches stay fast.
+I’d start with weekly retraining, separate models for each stock and prediction period, and automatic promotion only after validation. More training won’t guarantee improvement; this process lets the app detect whether a new version actually performs better.

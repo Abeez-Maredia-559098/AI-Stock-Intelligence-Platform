@@ -1,0 +1,35 @@
+.move-reasoning { margin: 24px 0; padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.move-reasoning > header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.move-reasoning h4 { margin: 0 0 12px; }
+.move-method, .move-source-timing { font-size: 12px; color: var(--muted); }
+.move-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin: 18px 0; }
+.move-metrics dt { font-size: 12px; color: var(--muted); }
+.move-metrics dd { margin: 6px 0 0; font-weight: 600; }
+.move-phase { border: 1px solid var(--line); border-radius: 9px; margin: 12px 0; padding: 16px; }
+.move-phase > summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; }
+.move-reasoning[data-kind="incline"] .move-phase > summary strong { color: var(--risk-event); }
+.move-reasoning[data-kind="decline"] .move-phase > summary strong { color: var(--risk-event); }
+.move-strength { font-weight: 600; }
+.move-overview, .move-explanation { line-height: 1.7; }
+.move-news-explanation { margin: 22px 0; }
+.move-news-story { padding: 18px 0; border-bottom: 1px solid var(--line); line-height: 1.7; }
+.move-news-story h5 { margin: 10px 0; font-size: 15px; }
+.move-news-story blockquote { margin: 12px 0; padding-left: 14px; border-left: 3px solid var(--line); }
+.move-news-story a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.move-community { margin: 18px 0; padding: 16px; border: 1px solid var(--line); border-radius: 8px; }
+.move-community a { color: var(--ink); text-decoration: underline; }
+.move-phase-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.move-phase-heading h4 { margin: 0; }
+.move-phase-heading strong { white-space: nowrap; }
+.move-explanation-source { border-left: 3px solid var(--line); padding: 8px 14px; margin: 16px 0; }
+.move-explanation-source blockquote { margin: 8px 0; line-height: 1.7; }
+.move-explanation-source a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.move-measurement-details { margin-top: 18px; }
+.move-measurement-details > summary { cursor: pointer; }
+.move-sources { padding-left: 20px; }
+.move-sources > li { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.move-sources h5 { font-size: 14px; margin: 8px 0; }
+.move-sources a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.move-coverage { margin-top: 18px; }
+.move-coverage > summary { cursor: pointer; }
+@media(max-width: 600px) { .move-reasoning { padding: 16px; } .move-phase { padding: 12px; } }

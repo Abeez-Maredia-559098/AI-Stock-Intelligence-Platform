@@ -1,0 +1,13 @@
+joblib
+lxml
+numpy
+pandas
+requests>=2.32.2
+scikit-learn
+threadpoolctl
+yfinance
+fastapi
+exchange-calendars>=4.13.2,<5
+PyJWT[crypto]>=2.10,<3
+openpyxl>=3.1.5,<4
+xlrd>=2.0.1,<3
