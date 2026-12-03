@@ -7,6 +7,7 @@ from urllib.parse import urlparse, unquote
 from lxml import etree, html
 import numpy as np
 import pandas as pd
+from .security import secure_service_url, reject_service_redirect
 import requests
 
 from .data import _normalize_ticker
@@ -24,14 +25,14 @@ def _store(kind, name, arguments):
     load_environment()
     if not configured():
         raise RuntimeError("Convex insider storage is not configured.")
-    url = os.environ["CONVEX_URL"].rstrip("/")
+    url = secure_service_url(os.environ["CONVEX_URL"])
     parsed = urlparse(url)
     if parsed.scheme != "https" and not (parsed.scheme == "http" and parsed.hostname in {"localhost", "127.0.0.1", "::1"}):
         raise ValueError("CONVEX_URL must use HTTPS")
     try:
         response = requests.post(url + "/api/" + kind, json={"path": "insiderTransactions:" + name, "format": "json",
-            "args": {"secret": os.environ["PREDICTION_STORE_SECRET"], **arguments}}, timeout=30)
-        response.raise_for_status()
+            "args": {"secret": os.environ["PREDICTION_STORE_SECRET"], **arguments}}, timeout=30, allow_redirects=False)
+        reject_service_redirect(response)
         payload = response.json()
         if not isinstance(payload, dict) or payload.get("status") != "success":
             raise ValueError("Unconfirmed database operation")
@@ -50,7 +51,7 @@ def fetch_candidates(ticker, start, end, key):
             raise InsiderSourceError("API Ninjas redirected the request. Coverage is incomplete.")
         if response.status_code in (400, 401, 403, 429):
             raise InsiderSourceError("API Ninjas denied or limited insider access. Coverage is incomplete.")
-        response.raise_for_status()
+        reject_service_redirect(response)
         payload = response.json()
         if not isinstance(payload, list) or len(payload) > 100 or any(not isinstance(row, dict) for row in payload):
             raise ValueError("Unexpected response")

@@ -1,0 +1,30 @@
+CREATE TABLE IF NOT EXISTS companies(symbol TEXT PRIMARY KEY,company TEXT,sector TEXT,sub_industry TEXT,headquarters TEXT,date_added TEXT,founded TEXT,updated_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS stock_prices(symbol TEXT NOT NULL,date TEXT NOT NULL,open REAL,high REAL,low REAL,close REAL NOT NULL,volume INTEGER,source TEXT DEFAULT 'yahoo_finance',updated_at TEXT DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(symbol,date));
+CREATE TABLE IF NOT EXISTS live_quotes(id INTEGER PRIMARY KEY AUTOINCREMENT,symbol TEXT NOT NULL,observed_at TEXT NOT NULL,price REAL NOT NULL,open REAL,high REAL,low REAL,volume INTEGER,source TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS news_daily(symbol TEXT NOT NULL,date TEXT NOT NULL,avg_sentiment REAL DEFAULT 0,article_count INTEGER DEFAULT 0,positive_count INTEGER DEFAULT 0,negative_count INTEGER DEFAULT 0,source TEXT DEFAULT 'unknown',updated_at TEXT DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(symbol,date));
+CREATE TABLE IF NOT EXISTS sec_daily(symbol TEXT NOT NULL,date TEXT NOT NULL,filing_count INTEGER DEFAULT 0,form_8k_count INTEGER DEFAULT 0,form_10q_count INTEGER DEFAULT 0,form_10k_count INTEGER DEFAULT 0,source TEXT DEFAULT 'sec_edgar',updated_at TEXT DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(symbol,date));
+CREATE TABLE IF NOT EXISTS macro_snapshots(id INTEGER PRIMARY KEY AUTOINCREMENT,fed_funds REAL,unemployment REAL,cpi REAL,vix REAL,source TEXT DEFAULT 'fred',collected_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS model_runs(id INTEGER PRIMARY KEY AUTOINCREMENT,symbol TEXT,variant TEXT,trained_until TEXT,training_samples INTEGER,test_samples INTEGER,mae REAL,rmse REAL,directional_accuracy REAL,feature_names TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS predictions(id INTEGER PRIMARY KEY AUTOINCREMENT,symbol TEXT,variant TEXT,as_of_date TEXT,horizon TEXT DEFAULT 'next_trading_day',predicted_return_pct REAL,predicted_price REAL,actual_return_pct REAL,actual_close REAL,direction_correct INTEGER,created_at TEXT DEFAULT CURRENT_TIMESTAMP,evaluated_at TEXT,UNIQUE(symbol,variant,as_of_date,horizon));
+CREATE TABLE IF NOT EXISTS sync_runs(id INTEGER PRIMARY KEY AUTOINCREMENT,source TEXT,status TEXT,rows_processed INTEGER DEFAULT 0,message TEXT,started_at TEXT DEFAULT CURRENT_TIMESTAMP,finished_at TEXT);
+CREATE TABLE IF NOT EXISTS risk_signals(id INTEGER PRIMARY KEY AUTOINCREMENT,symbol TEXT,date TEXT,price_return_pct REAL,price_z_score REAL,relative_volume REAL,news_article_count INTEGER,news_activity_ratio REAL,news_sentiment REAL,risk_score REAL,risk_level TEXT,flags TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP,updated_at TEXT DEFAULT CURRENT_TIMESTAMP,UNIQUE(symbol,date));
+CREATE INDEX IF NOT EXISTS idx_stock_symbol_date ON stock_prices(symbol,date);
+CREATE INDEX IF NOT EXISTS idx_predictions_symbol ON predictions(symbol,as_of_date);
+CREATE INDEX IF NOT EXISTS idx_quotes_symbol ON live_quotes(symbol,observed_at);
+
+CREATE TABLE IF NOT EXISTS news_training_daily(symbol TEXT NOT NULL,date TEXT NOT NULL,avg_sentiment REAL NOT NULL,article_count INTEGER NOT NULL,positive_count INTEGER NOT NULL,negative_count INTEGER NOT NULL,source TEXT NOT NULL,method TEXT NOT NULL,imported_at TEXT NOT NULL,PRIMARY KEY(symbol,date));
+
+CREATE TABLE IF NOT EXISTS risk_workspace_config(id INTEGER PRIMARY KEY CHECK(id=1),config TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS risk_workspace_alert_state(symbol TEXT NOT NULL,kind TEXT NOT NULL,active INTEGER NOT NULL,as_of_date TEXT NOT NULL,PRIMARY KEY(symbol,kind));
+CREATE TABLE IF NOT EXISTS risk_workspace_alerts(id INTEGER PRIMARY KEY AUTOINCREMENT,symbol TEXT NOT NULL,kind TEXT NOT NULL,as_of_date TEXT NOT NULL,message TEXT NOT NULL,created_at TEXT NOT NULL,read_at TEXT,UNIQUE(symbol,kind,as_of_date));
+CREATE TABLE IF NOT EXISTS sp500_members(symbol TEXT PRIMARY KEY,source TEXT,imported_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS forecast_archive(prediction_id INTEGER PRIMARY KEY,symbol TEXT,variant TEXT,as_of_date TEXT,base_close REAL,model_metadata TEXT,recorded_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS prediction_outcomes(prediction_id INTEGER PRIMARY KEY,date TEXT NOT NULL,base_close REAL NOT NULL,actual_close REAL NOT NULL,evaluated_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS stock_workflow(symbol TEXT PRIMARY KEY,status TEXT,last_sync TEXT,last_train TEXT,last_forecast TEXT,error TEXT,updated_at TEXT);
+CREATE TABLE IF NOT EXISTS workflow_model_stages(symbol TEXT NOT NULL,variant TEXT NOT NULL,horizon_days INTEGER NOT NULL,stage TEXT NOT NULL,status TEXT NOT NULL,reason TEXT,updated_at TEXT NOT NULL,PRIMARY KEY(symbol,variant,horizon_days,stage));
+CREATE TABLE IF NOT EXISTS portfolio_books(id TEXT PRIMARY KEY,name TEXT NOT NULL,kind TEXT NOT NULL,holdings TEXT NOT NULL,cash REAL NOT NULL,revision INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL,updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS portfolio_valuations(id INTEGER PRIMARY KEY AUTOINCREMENT,book_id TEXT NOT NULL REFERENCES portfolio_books(id),market_date TEXT NOT NULL,equity REAL NOT NULL,cash REAL NOT NULL,external_flow REAL NOT NULL DEFAULT 0,reset_basis INTEGER NOT NULL DEFAULT 0,holdings TEXT NOT NULL,created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_book_valuations ON portfolio_valuations(book_id,id);
+CREATE TABLE IF NOT EXISTS portfolio_events(id INTEGER PRIMARY KEY AUTOINCREMENT,book_id TEXT NOT NULL REFERENCES portfolio_books(id),request_id TEXT NOT NULL UNIQUE,kind TEXT NOT NULL,symbol TEXT,shares REAL,price REAL,fee REAL NOT NULL DEFAULT 0,amount REAL,market_date TEXT,created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sec_filing_ledger(symbol TEXT NOT NULL,cik TEXT NOT NULL,accession TEXT NOT NULL,form TEXT NOT NULL,filing_date TEXT NOT NULL,accepted_at TEXT,availability_date TEXT NOT NULL,primary_document TEXT,fetched_at TEXT NOT NULL,PRIMARY KEY(symbol,accession));
+CREATE TABLE IF NOT EXISTS sec_issuer_mappings(symbol TEXT PRIMARY KEY,cik TEXT NOT NULL,company TEXT NOT NULL,method TEXT NOT NULL,verified_at TEXT NOT NULL,sources TEXT NOT NULL);

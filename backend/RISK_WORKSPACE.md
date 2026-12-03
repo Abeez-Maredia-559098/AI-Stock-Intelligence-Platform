@@ -1,0 +1,17 @@
+# Risk Monitor context features
+
+Risk Monitor now includes a Risk Context & Watchlist panel after the automatic Unusual Activity Monitor, followed by the existing S&P 500 market-wide research.
+
+1. Portfolio risk summary uses holdings explicitly analyzed in the Portfolio page. Successful Analyze Portfolio saves them locally in this browser; example holdings are not implicitly assumed to be real. Open Risk Monitor to see priced value, exposed value, and position-level signals. Missing/older prices are reported. The exposure percentage is withheld if any holding cannot be assessed. The portfolio editor restores the last analyzed holdings.
+2. Sector comparison computes an equal-weight average of other imported constituents in the same sector, on the selected stock's exact two price dates. It excludes unmatched peers and shows the count and relative return in percentage points. It is not an official sector index or a historical-membership backtest.
+3. Drawdown tracks the latest stored close against the highest close in up to 252 stored sessions, with peak date and price. It reports the number of available sessions when history is shorter.
+4. Volatility compares sample standard deviations of daily percent returns for two non-overlapping 21-session periods, annualized by sqrt(252). At least 43 closes are required. Insufficient history or a zero comparison denominator shows Unavailable.
+5. Watchlist summary persists up to 100 chosen imported symbols. Use View stock and Watch SYMBOL to add each stock. It shows current price conditions, matching dates, and whether a condition newly appeared versus the prior stored session or remains active. Removing a stock preserves previous notifications.
+6. Alert controls let the user enable in-app notices and choose daily decline >=3%, drawdown >=10%, and recent 21-session volatility >=1.5 times the prior 21-session level. Alerts default to disabled. Background checks run every 15 minutes while the backend is running; opening/refeshing the panel also checks. Only stocks on the latest stored market date are assessed. New threshold transitions create at most one notice per stock/type/date. Muted checks maintain the baseline, so enabling alerts does not replay old continuing conditions. Unread notices appear across app pages, with persistent history and Mark all read.
+
+These new price-only context rules are separate from the existing unusual-activity score and S&P 500 warning rules. No model, crash forecast, or trading signal is changed. Stored price data and corporate actions can affect comparisons. All figures are observations, not crash probabilities or measures of guaranteed loss.
+
+API: POST /api/risk/workspace/report with symbol and optional holdings; PUT /api/risk/workspace/config; GET /api/risk/workspace/alerts; POST /api/risk/workspace/alerts/read.
+SQLite stores risk_workspace_config, risk_workspace_alert_state and risk_workspace_alerts. This follows the app's existing local single-user model. Portfolio holdings remain in browser local storage. Dataset reads are cached for 45 seconds and load at most 253 closes per imported stock.
+
+Validation: node --test tests/riskWorkspace.test.js (backend). Covers exact thresholds, drawdown window, insufficient volatility history, matching sector dates, missing-portfolio exposure, saved configuration, repeat-alert suppression and acknowledgement in an isolated database. Frontend production build and a stored-data AAPL report were also verified.

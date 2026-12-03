@@ -1,0 +1,2 @@
+# CatBoost dependency for dashboard forecasts and pooled experiments
+catboost>=1.2,<2

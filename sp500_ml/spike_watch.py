@@ -4,6 +4,7 @@ import json
 import os
 from urllib.parse import urlparse
 
+from .security import secure_service_url, reject_service_redirect
 import requests
 
 from .cloud_data import read_csv
@@ -20,14 +21,14 @@ def save_snapshot(record):
     load_environment()
     if not configured():
         raise RuntimeError("Convex watch storage is not configured.")
-    url = os.environ["CONVEX_URL"].rstrip("/")
+    url = secure_service_url(os.environ["CONVEX_URL"])
     parsed = urlparse(url)
     if parsed.scheme != "https" and not (parsed.scheme == "http" and parsed.hostname in {"localhost", "127.0.0.1", "::1"}):
         raise ValueError("CONVEX_URL must use HTTPS")
     try:
         response = requests.post(url + "/api/mutation", json={"path": "spikeWatch:save", "format": "json",
-            "args": {"secret": os.environ["PREDICTION_STORE_SECRET"], "record": record}}, timeout=30)
-        response.raise_for_status()
+            "args": {"secret": os.environ["PREDICTION_STORE_SECRET"], "record": record}}, timeout=30, allow_redirects=False)
+        reject_service_redirect(response)
         payload = response.json()
         if not isinstance(payload, dict) or payload.get("status") != "success" or not isinstance(payload.get("value"), dict) or not payload["value"].get("id"):
             raise ValueError("Unconfirmed snapshot")

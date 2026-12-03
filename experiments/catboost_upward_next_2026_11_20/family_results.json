@@ -1,0 +1,163 @@
+{
+  "Fine blend/upward cutoff/sizes": {
+    "tested": 3024,
+    "qualified": 0,
+    "best": null
+  },
+  "Single direction/regime/group cutoff": {
+    "tested": 2592,
+    "qualified": 0,
+    "best": null
+  },
+  "Paired fine direction-cell cutoffs": {
+    "tested": 2376,
+    "qualified": 0,
+    "best": null
+  },
+  "SPY-momentum-specific confidence": {
+    "tested": 1944,
+    "qualified": 0,
+    "best": null
+  },
+  "Stock-momentum-specific confidence": {
+    "tested": 1296,
+    "qualified": 0,
+    "best": null
+  },
+  "Direction-cell probability blend": {
+    "tested": 1620,
+    "qualified": 8,
+    "best": [
+      "Probability direction cell 11; CB share 0.875; flip 5; keep 0.875",
+      [
+        [
+          1.1317374127926605,
+          633,
+          1116
+        ],
+        [
+          1.0882354700169414,
+          823,
+          1512
+        ]
+      ]
+    ]
+  },
+  "Paired direction-cell probability blend": {
+    "tested": 3168,
+    "qualified": 102,
+    "best": [
+      "Probability directions 5/11; shares 0.85/0.85; flip 5",
+      [
+        [
+          1.1317374127926605,
+          633,
+          1116
+        ],
+        [
+          1.088315003385939,
+          823,
+          1512
+        ]
+      ]
+    ]
+  },
+  "Three-classifier probability blend": {
+    "tested": 270,
+    "qualified": 0,
+    "best": null
+  },
+  "Log-odds blend and cutoff shift": {
+    "tested": 270,
+    "qualified": 0,
+    "best": null
+  },
+  "Group/regime magnitude-cap multiplier": {
+    "tested": 378,
+    "qualified": 0,
+    "best": null
+  },
+  "Up/down reversal-size asymmetry": {
+    "tested": 225,
+    "qualified": 0,
+    "best": null
+  },
+  "Confidence-excess reversal size": {
+    "tested": 108,
+    "qualified": 0,
+    "best": null
+  },
+  "Joint underlying calibration and hybrid": {
+    "tested": 3374,
+    "qualified": 1,
+    "best": [
+      "Raw 0.1; half 40; recency mix 0.7; global share 0.45; flip 5; keep 0.875",
+      [
+        [
+          1.1317321638345148,
+          633,
+          1116
+        ],
+        [
+          1.0885045097607549,
+          822,
+          1512
+        ]
+      ]
+    ]
+  },
+  "Matched calibration correction: stock volatility": {
+    "tested": 225,
+    "qualified": 0,
+    "best": null
+  },
+  "Matched calibration correction: SPY regime": {
+    "tested": 225,
+    "qualified": 0,
+    "best": null
+  },
+  "Matched calibration correction: joint stock/SPY regime": {
+    "tested": 225,
+    "qualified": 0,
+    "best": null
+  },
+  "Three-cell confidence adjustments": {
+    "tested": 10560,
+    "qualified": 0,
+    "best": null
+  },
+  "Observed-volume confidence": {
+    "tested": 1296,
+    "qualified": 8,
+    "best": [
+      "volume_ratio_20d; q 0.75; cell 5; high True; shift +0.025; flip 6; keep 0.875",
+      [
+        [
+          1.1316526085162084,
+          633,
+          1116
+        ],
+        [
+          1.0878214071082404,
+          823,
+          1512
+        ]
+      ]
+    ]
+  },
+  "Range-to-volatility confidence": {
+    "tested": 1296,
+    "qualified": 0,
+    "best": null
+  },
+  "Five-peer intraday-breadth confidence": {
+    "tested": 864,
+    "qualified": 0,
+    "best": null
+  },
+  "Fixed probability temperature": {
+    "tested": 189,
+    "qualified": 0,
+    "best": null
+  }
+}

@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextvars import copy_context
 from urllib.parse import urlparse
 
+from .security import secure_service_url, reject_service_redirect
 import requests
 
 from .cloud_data import exclusive_cloud_operation, _lease
@@ -30,13 +31,13 @@ CHECKPOINT_SIZE = 6
 
 def _rpc(kind, name, **args):
     load_environment()
-    url = os.environ.get("CONVEX_URL", "").rstrip("/")
+    url = secure_service_url(os.environ.get("CONVEX_URL", ""))
     if urlparse(url).scheme != "https" or not os.environ.get("PREDICTION_STORE_SECRET"):
         raise RuntimeError("Convex market scan storage is not configured.")
     try:
         response = requests.post(url + "/api/" + kind, json={"path": "marketWatch:" + name,
-            "format": "json", "args": {"secret": os.environ["PREDICTION_STORE_SECRET"], **args}}, timeout=30)
-        response.raise_for_status()
+            "format": "json", "args": {"secret": os.environ["PREDICTION_STORE_SECRET"], **args}}, timeout=30, allow_redirects=False)
+        reject_service_redirect(response)
         payload = response.json()
         if not isinstance(payload, dict) or payload.get("status") != "success" or "value" not in payload:
             raise ValueError("Unconfirmed market scan")

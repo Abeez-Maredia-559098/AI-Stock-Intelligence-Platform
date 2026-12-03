@@ -7,6 +7,7 @@ import subprocess
 import threading
 import time
 from uuid import uuid4
+from .security import redact_diagnostic
 
 
 class TrainingQueueFull(RuntimeError):
@@ -36,6 +37,15 @@ class TrainingJobs:
             raise ValueError("A verified account and valid stock code are required.")
         if model not in MODEL_TYPES or target not in MODEL_TARGETS or not math.isfinite(alpha) or alpha <= 0:
             raise ValueError("Choose a supported model, forecast period and positive Ridge alpha.")
+        if model == "self_learning_catboost":
+            from .learning_dashboard import validate_selection
+            validate_selection(ticker, target)
+        if model == "pooled_catboost":
+            from .catboost_dashboard import validate_selection
+            validate_selection(ticker, target)
+        if model == "peer_confirmed_ridge":
+            from .peer_confirmed_ridge import validate_selection
+            validate_selection(ticker, target)
         key = (ticker, model, target, alpha, str(root))
         now = time.monotonic()
         with self.lock:
@@ -76,11 +86,7 @@ class TrainingJobs:
                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0))
             if result.returncode:
                 detail = (result.stderr or "").strip().splitlines()
-                message = detail[-1][:600] if detail else "Training failed. Check the server log and retry."
-                for name in ("PREDICTION_STORE_SECRET", "CLERK_SECRET_KEY", "GEMINI_API_KEY", "FINNHUB_API_KEY"):
-                    secret = os.environ.get(name)
-                    if secret:
-                        message = message.replace(secret, "[redacted]")
+                message = redact_diagnostic(detail[-1])[:600] if detail else "Training failed. Check the server log and retry."
                 status = "failed"
             else:
                 status, message = "completed", "Model training completed. Loading results."

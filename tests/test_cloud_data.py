@@ -23,14 +23,14 @@ class CloudDataTests(unittest.TestCase):
     def test_read_verifies_bytes_and_in_memory_cache_uses_content_hash(self):
         content = b"Date,Close\n2026-10-14,100\n"
         packed, meta = self.metadata(content)
-        with patch.object(cloud_data, "metadata", return_value=meta), patch.object(cloud_data.requests, "get", return_value=Mock(content=packed)) as get:
+        with patch.object(cloud_data, "metadata", return_value=meta), patch.object(cloud_data.http, "get", return_value=Mock(content=packed)) as get:
             self.assertEqual(cloud_data.read_bytes("prices/AAA.csv"), content)
             self.assertEqual(cloud_data.read_bytes("prices/AAA.csv"), content)
             get.assert_called_once()
 
     def test_corrupted_download_is_not_cached(self):
         packed, meta = self.metadata(b"valid")
-        with patch.object(cloud_data, "metadata", return_value=meta), patch.object(cloud_data.requests, "get", return_value=Mock(content=packed + b"corruption")):
+        with patch.object(cloud_data, "metadata", return_value=meta), patch.object(cloud_data.http, "get", return_value=Mock(content=packed + b"corruption")):
             with self.assertRaisesRegex(RuntimeError, "integrity"):
                 cloud_data.read_bytes("prices/AAA.csv")
             self.assertFalse(cloud_data._cache)
@@ -41,7 +41,7 @@ class CloudDataTests(unittest.TestCase):
                 cloud_data.read_bytes("prices/AAA.csv")
 
     def test_write_commits_uploaded_checksum_with_expected_version(self):
-        with patch.object(cloud_data, "metadata", return_value={"version": 4, "contentSha256": "old"}), patch.object(cloud_data, "rpc", side_effect=["https://upload.example", {"version": 5}]) as rpc, patch.object(cloud_data.requests, "post", return_value=Mock(json=lambda: {"storageId": "storage"})):
+        with patch.object(cloud_data, "metadata", return_value={"version": 4, "contentSha256": "old"}), patch.object(cloud_data, "rpc", side_effect=["https://upload.example", {"version": 5}]) as rpc, patch.object(cloud_data.http, "post", return_value=Mock(json=lambda: {"storageId": "storage"})):
             result = cloud_data.write_bytes("news/AAA.json", b"{}")
             self.assertEqual(result["version"], 5)
             args = rpc.call_args.args[2]

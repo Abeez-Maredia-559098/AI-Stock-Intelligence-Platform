@@ -1,3 +1,4 @@
+import {enqueueResultNotification} from "./notifications.js";
 import { mutationGeneric as mutation, queryGeneric as query, paginationOptsValidator } from "convex/server";
 import { v } from "convex/values";
 import { predictionFields } from "./schema.js";
@@ -114,6 +115,7 @@ export const settle = mutation({
       actualReturn, absoluteError: Math.abs(actualReturn - p.predictedReturn),
       directionCorrect: Math.sign(actualReturn) === Math.sign(p.predictedReturn),
       settledAt: Date.now(), source: "Yahoo Finance via yfinance; adjusted daily OHLC"});
+    await enqueueResultNotification(ctx,p,actualReturn,Math.sign(actualReturn) === Math.sign(p.predictedReturn));
     return p._id;
   },
 });

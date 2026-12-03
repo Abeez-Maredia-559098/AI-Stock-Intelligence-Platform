@@ -1,0 +1,1322 @@
+[
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\.finbert-test-venv",
+    "bytes": 829799643.0,
+    "files": 28254,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\.finviz-test-venv",
+    "bytes": 33593114.0,
+    "files": 2553,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\.svr-venv",
+    "bytes": 252269654.0,
+    "files": 7189,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\node_modules",
+    "bytes": 970747746.0,
+    "files": 9407,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\clerk-nextjs\\node_modules",
+    "bytes": 453174662.0,
+    "files": 23938,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\clerk-nextjs\\.next",
+    "bytes": 9761.0,
+    "files": 4,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\merged-original-stock-intelligence-yahoo-sqlite\\frontend\\node_modules",
+    "bytes": 57507284.0,
+    "files": 2549,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\merged-original-stock-intelligence-yahoo-sqlite\\frontend\\dist",
+    "bytes": 826815.0,
+    "files": 13,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ABT-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ABT-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ABT-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ABT-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ABT-5\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ABT-6\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ABT-7\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ABT-8\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ABT-9\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\AOS-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\AOS-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\AOS-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\AOS-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\AVGO-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\AVGO-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\AVGO-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\AVGO-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\BAC-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\BAC-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\BAC-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\BAC-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\BE-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\BE-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\BE-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\BE-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\BKNG-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\BKNG-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\BKNG-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\BKNG-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\BLK-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\BLK-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\BLK-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\BLK-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\C-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\C-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\C-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\C-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CARR-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CARR-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CARR-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CARR-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CAT-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CAT-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CAT-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CAT-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CBOE-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CBOE-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CBOE-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CBOE-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CI-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CI-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CI-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CI-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CME-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CME-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CME-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CME-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CMG-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CMG-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CMG-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CMG-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CMI-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CMI-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CMI-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CMI-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CNC-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CNC-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CNC-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CNC-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\COIN-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\COIN-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\COIN-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\COIN-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CSX-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CSX-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CSX-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CSX-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CVS-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CVS-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CVS-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\CVS-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\DE-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\DE-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\DE-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\DE-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\DECK-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\DECK-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\DECK-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\DECK-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\DTE-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\DTE-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\DTE-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\DTE-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\DUK-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\DUK-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\DUK-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\DUK-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\DVN-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\DVN-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\DVN-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\DVN-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ECHO-1\\research.sqlite",
+    "bytes": 176943104.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ECHO-2\\research.sqlite",
+    "bytes": 176943104.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ECHO-3\\research.sqlite",
+    "bytes": 176943104.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ECHO-4\\research.sqlite",
+    "bytes": 176943104.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ECHO-5\\research.sqlite",
+    "bytes": 176943104.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ELV-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ELV-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ELV-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ELV-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\EOG-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\EOG-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\EOG-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\EOG-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ETN-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ETN-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ETN-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ETN-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ETR-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ETR-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ETR-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\ETR-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\FDX-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\FDX-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\FDX-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\FDX-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\FDXF-1\\research.sqlite",
+    "bytes": 176951296.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\FDXF-2\\research.sqlite",
+    "bytes": 176951296.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\FDXF-3\\research.sqlite",
+    "bytes": 176951296.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\FDXF-4\\research.sqlite",
+    "bytes": 176951296.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\FDXF-5\\research.sqlite",
+    "bytes": 176951296.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\GD-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\GD-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\GD-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\GD-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\GD-5\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\GD-6\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\GILD-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\GILD-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\GILD-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\GILD-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\GILD-5\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\GILD-6\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\GM-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\GM-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\GM-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\GM-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\GM-5\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\GM-6\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\GS-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\GS-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\GS-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\GS-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\GS-5\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\GS-6\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\HCA-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\HCA-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\HCA-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\HCA-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\HCA-5\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\HCA-6\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\HONA-1\\research.sqlite",
+    "bytes": 176943104.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\HONA-2\\research.sqlite",
+    "bytes": 176943104.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\HONA-3\\research.sqlite",
+    "bytes": 176943104.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\HONA-4\\research.sqlite",
+    "bytes": 176943104.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\HONA-5\\research.sqlite",
+    "bytes": 176943104.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\HONA-6\\research.sqlite",
+    "bytes": 176943104.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\HONA-7\\research.sqlite",
+    "bytes": 176943104.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\HPE-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\HPE-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\HPE-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\HPE-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\HPE-5\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\HPE-6\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\HPQ-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\HPQ-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\HPQ-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\HPQ-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\HPQ-5\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\HPQ-6\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\IBKR-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\IBKR-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\IBKR-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\IBKR-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\IBKR-5\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\IBKR-6\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\INTC-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\INTC-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\INTC-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\INTC-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\JCI-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\JCI-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\JCI-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\JCI-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\KEY-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\KEY-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\KEY-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\KEY-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\KKR-1\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\KKR-2\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\KKR-3\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\KKR-4\\research.sqlite",
+    "bytes": 176910336.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\VMRK-1\\research.sqlite",
+    "bytes": 176943104.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\VMRK-2\\research.sqlite",
+    "bytes": 176943104.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\VMRK-3\\research.sqlite",
+    "bytes": 176943104.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\VMRK-4\\research.sqlite",
+    "bytes": 176943104.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\VMRK-5\\research.sqlite",
+    "bytes": 176943104.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\VYLR-1\\research.sqlite",
+    "bytes": 176943104.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\VYLR-2\\research.sqlite",
+    "bytes": 176943104.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\VYLR-3\\research.sqlite",
+    "bytes": 176943104.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\VYLR-4\\research.sqlite",
+    "bytes": 176943104.0,
+    "files": 1,
+    "deleted": true
+  },
+  {
+    "path": "C:\\Stock Intelligence Project\\backend\\sp500-ablation\\runs\\VYLR-5\\research.sqlite",
+    "bytes": 176943104.0,
+    "files": 1,
+    "deleted": true
+  }
+]

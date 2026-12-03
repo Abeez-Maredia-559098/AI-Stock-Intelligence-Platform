@@ -1,9 +1,10 @@
+import DataStatus from "./DataStatus";
+import NotificationsPage from "./NotificationsPage";
 import ForecastHistory from "./ForecastHistory";
 import {waitForTraining} from "./trainingJob";
-import {loadStockDirectory} from "./stockDirectoryLoader";
+import {loadStockDirectory, readCachedStockDirectory} from "./stockDirectoryLoader";
 import {StockIdentity} from "./StockIdentity";
 import {FORECAST_PERIODS, periodSessions} from "./forecastPeriods";
-import HorizonBacktestStatus from "./HorizonBacktestStatus";
 import type {Period} from "./forecastPeriods";
 import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -17,6 +18,7 @@ import {
   Search,
   Sun,
   Bookmark,
+  Bell,
   FolderOpen,
   House,
   TriangleAlert,
@@ -39,11 +41,13 @@ import LoadingEstimate from "./LoadingEstimate";
 import {measureSearchStep} from "./searchTiming";
 import {confirmedHybridForecast} from "./hybridReceipt";
 
-type ModelType = "hist_gradient_boosting" | "ridge" | "hybrid";
+type ModelType = "hist_gradient_boosting" | "ridge" | "hybrid" | "peer_confirmed_ridge" | "self_learning_catboost";
 const MODEL_LABELS: Record<ModelType, string> = {
   hist_gradient_boosting: "Gradient Boosting",
   ridge: "Ridge regression",
   hybrid: "Hybrid (experimental)",
+  peer_confirmed_ridge: "Peer-confirmed Ridge",
+  self_learning_catboost: "Self-learning CatBoost hybrid",
 };
 const PERIOD_LABELS = Object.fromEntries(FORECAST_PERIODS.map(period => [period.key, period.label])) as Record<Period, string>;
 
@@ -53,6 +57,8 @@ type TradingResults = {
   losses: number;
   win_rate: number | null;
   cumulative_return: number;
+  transaction_cost_bps_per_side?: number;
+  entry_threshold_pct?: number;
 };
 
 type StockResults = {
@@ -68,11 +74,14 @@ type StockResults = {
   artifactIntegrity?: "verified" | "legacy_unverified";
   quote: { close: number; dailyChange: number | null; date: string };
   history: { date: string; close: number }[];
-  forecast: { as_of: string; predicted_return: number; hybrid?: {ridgeWeight: number; feedbackSamples: number} } | null;
+  forecast: { as_of: string; predicted_return: number; hybrid?: {ridgeWeight: number; feedbackSamples: number}; self_learning?: {active_version: number; event: string; completed_sessions: number; learning_sessions: number; shadow_sessions: number; recorded: boolean; recording_note?: string | null; correction: number} } | null;
   forecastError?: string | null;
   forecastNeedsRetraining?: boolean;
   metrics?: {
     evaluation_note?: string;
+    retained_rule_version?: string;
+    self_learning_version?: string;
+    research_benchmarks?: {period: string; start: string; end: string; correct: number; forecasts: number; mae_pp: number}[];
     development_walk_forward?: {
       trading?: TradingResults;
       mean_absolute_return_error?: number;
@@ -100,9 +109,19 @@ const date = (value?: string) =>
       }).format(new Date(`${value.slice(0, 10)}T12:00:00`))
     : "Not available";
 
+const benchmarkMonth = (value: string) => new Intl.DateTimeFormat("en-US", {month: "short", year: "numeric"}).format(new Date(`${value}T12:00:00`));
+
 function App({userId}: {userId: string}) {
   const performanceInfoId = useId();
+  const historicalTestsInfoId = useId();
+  const learningStatusInfoId = useId();
+  const directionAccuracyInfoId = useId();
+  const maeInfoId = useId();
   const hybridInfoId = useId();
+  const profitableTradesInfoId = useId();
+  const simulatedReturnInfoId = useId();
+  const simulatedTradesInfoId = useId();
+  const forecastErrorInfoId = useId();
   const [riskOpen, setRiskOpen] = useState(false);
   const [pageView, setPageView] = useState<AppPage>(() => readAppPage(window.location.href));
   function navigatePage(page: AppPage) {
@@ -155,9 +174,9 @@ function App({userId}: {userId: string}) {
   const [modelType, setModelType] = useState<ModelType>(() => {
     try {
       const saved = localStorage.getItem(modelStorageKey);
-      return saved === "ridge" || saved === "hybrid" ? saved : "hist_gradient_boosting";
+      return saved === "ridge" || saved === "hybrid" || saved === "hist_gradient_boosting" || saved === "peer_confirmed_ridge" || saved === "self_learning_catboost" ? saved : "peer_confirmed_ridge";
     } catch {
-      return "hist_gradient_boosting";
+      return "peer_confirmed_ridge";
     }
   });
   useEffect(() => {
@@ -205,7 +224,8 @@ function App({userId}: {userId: string}) {
     setActiveTab(tab);
     if (tab === "risk") setRiskVisited(true);
   }
-  const [stocks, setStocks] = useState<Stock[]>([]);
+  const [stocks, setStocks] = useState<Stock[]>(() => readCachedStockDirectory()?.stocks ?? []);
+  const [directoryError, setDirectoryError] = useState(false);
   const matchingStocks = query.trim() ? stockMatches(query, stocks) : stocks;
   const suggestions = matchingStocks.slice(0, 40);
   const [choices, setChoices] = useState<Stock[]>([]);
@@ -213,9 +233,9 @@ function App({userId}: {userId: string}) {
   useEffect(() => {
     const controller = new AbortController();
     directoryRef.current = loadStockDirectory(apiFetch, controller.signal).then((payload: {stocks: Stock[]}) => {
-      if (!controller.signal.aborted) setStocks(payload.stocks);
+      if (!controller.signal.aborted) { setStocks(payload.stocks); setDirectoryError(false); }
       return payload.stocks;
-    }).catch(() => []);
+    }).catch(() => { if (!controller.signal.aborted) setDirectoryError(true); return []; });
     return () => controller.abort();
   }, [apiFetch]);
   const [busy, setBusy] = useState(false);
@@ -280,7 +300,7 @@ function App({userId}: {userId: string}) {
       setLoadingStep({key: "prices", seconds: 30});
       setStatus(`Fetching the latest completed prices for ${ticker}...`);
       const refreshed = await measureSearchStep("prices", async () => responseData(await apiFetch("/api/prices/refresh", {
-        method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ticker}), signal: controller.signal,
+        method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ticker, model_type: selectedModel}), signal: controller.signal,
       })));
       if (!isCurrent()) return;
       stage = "load results";
@@ -288,7 +308,7 @@ function App({userId}: {userId: string}) {
       setStatus(`Generating ${ticker} results using prices through ${date(refreshed.asOf)}...`);
       let payload = await load();
       if (!isCurrent()) return;
-      if (payload.forecastNeedsRetraining || !payload.metrics?.development_walk_forward || (!payload.modelReady && !payload.forecastError)) {
+      if (payload.forecastNeedsRetraining || !(selectedModel === "peer_confirmed_ridge" ? payload.metrics?.retained_rule_version : selectedModel === "self_learning_catboost" ? payload.metrics?.self_learning_version : payload.metrics?.development_walk_forward) || (!payload.modelReady && !payload.forecastError)) {
         stage = "train the model";
         setLoadingStep({key: `train:${selectedModel}:${selectedPeriod}`, seconds: 180});
         setStatus(`Preparing ${ticker} with ${MODEL_LABELS[selectedModel]} (${PERIOD_LABELS[selectedPeriod]}). This may take a few minutes...`);
@@ -300,7 +320,7 @@ function App({userId}: {userId: string}) {
         setLoadingStep({key: `results:${selectedModel}:${selectedPeriod}`, seconds: 20});
         setStatus(`Finishing ${ticker} results...`);
         payload = await load();
-        if (!payload.metrics?.development_walk_forward) throw new Error("Results could not be prepared. Please try again.");
+        if (!(selectedModel === "peer_confirmed_ridge" ? payload.metrics?.retained_rule_version : selectedModel === "self_learning_catboost" ? payload.metrics?.self_learning_version : payload.metrics?.development_walk_forward)) throw new Error("Results could not be prepared. Please try again.");
       }
       if (!isCurrent()) return;
       if (payload.forecast && payload.forecast.as_of !== (refreshed.inputAsOf ?? refreshed.asOf))
@@ -370,7 +390,10 @@ function App({userId}: {userId: string}) {
               const next = event.target.value as ModelType;
               setModelType(next);
               setError("");
+              if (result) void search(result.ticker, next, period);
             }}>
+              <option value="peer_confirmed_ridge">Peer-confirmed Ridge</option>
+              <option value="self_learning_catboost">Self-learning CatBoost hybrid</option>
               <option value="hist_gradient_boosting">Gradient Boosting</option>
               <option value="ridge">Ridge regression</option>
               <option value="hybrid">Hybrid (experimental)</option>
@@ -382,6 +405,7 @@ function App({userId}: {userId: string}) {
               const next = event.target.value as Period;
               setPeriod(next);
               setError("");
+              if (result) void search(result.ticker, modelType, next);
             }}>
               {FORECAST_PERIODS.map(period => <option key={period.key} value={period.key}>{period.label}</option>)}
             </select>
@@ -397,6 +421,7 @@ function App({userId}: {userId: string}) {
           <div className="brand-row">
             <UserButton />
             <nav className="header-icon-nav" aria-label="Page navigation">
+            <DataStatus/>
             <button
               className="theme-toggle"
               type="button"
@@ -421,11 +446,12 @@ function App({userId}: {userId: string}) {
             {pageView !== "portfolio" && <a className="theme-toggle portfolio-toggle" href={appPageUrl(window.location.href, "portfolio")} onClick={event => {event.preventDefault(); navigatePage("portfolio");}} aria-label="Open Portfolio" title="Portfolio"><FolderOpen size={18} aria-hidden="true" /></a>}
             {pageView !== "predictions" && <a className="theme-toggle bookmark-toggle" href={appPageUrl(window.location.href, "predictions")} onClick={event => {event.preventDefault(); navigatePage("predictions");}} aria-label="Open Saved Predictions" title="Saved Predictions"><Bookmark size={18} aria-hidden="true" /></a>}
             <button className="theme-toggle risk-indicators-toggle" type="button" aria-label="Open Risk Indicators" title="Risk Indicators" aria-haspopup="dialog" aria-expanded={riskOpen} onClick={() => setRiskOpen(true)}><TriangleAlert size={18} aria-hidden="true" /></button>
+            {pageView !== "notifications" && <a className="theme-toggle notification-bell" href={appPageUrl(window.location.href,"notifications")} onClick={event=>{event.preventDefault();navigatePage("notifications");}} aria-label="Open Notifications" title="Notifications"><Bell size={18} aria-hidden="true" /></a>}
             </nav>
           </div>
         </header>
 
-        {pageView === "portfolio" ? <PortfolioPage key={userId} userId={userId} fetcher={apiFetch}/> : pageView === "predictions" ? <div className="my-predictions saved-predictions-page"><MyPredictions key={userId} refreshKey={predictionsRefresh} /></div> : <>
+        {pageView === "notifications" ? <NotificationsPage key={userId}/> : pageView === "portfolio" ? <PortfolioPage key={userId} userId={userId} fetcher={apiFetch}/> : pageView === "predictions" ? <div className="my-predictions saved-predictions-page"><MyPredictions key={userId} refreshKey={predictionsRefresh} /></div> : <>
         <form className="stock-search" onSubmit={event => {setSuggestionsOpen(false); submit(event);}} role="search" onBlur={event => {if (!event.currentTarget.contains(event.relatedTarget)) setSuggestionsOpen(false);}}>
           <label className="sr-only" htmlFor="stock-symbol">
             Company name or stock symbol
@@ -467,7 +493,7 @@ function App({userId}: {userId: string}) {
               {suggestions.map((stock, index) => <div id={`stock-option-${index}`} key={stock.ticker} role="option" aria-selected={activeSuggestion === index} className={`company-option${activeSuggestion === index ? " is-active" : ""}`} onMouseDown={event => event.preventDefault()} onClick={() => {setQuery(stock.ticker); setSuggestionsOpen(false); setActiveSuggestion(-1);}}>
                 <StockIdentity ticker={stock.ticker} name={stock.name}/>
               </div>)}
-              {!suggestions.length && <p className="company-empty">{stocks.length ? "No companies found. Try a company name or symbol." : "Loading the company directory. You can also enter an exact stock code."}</p>}
+              {!suggestions.length && <p className="company-empty">{stocks.length ? "No companies found. Try a company name or symbol." : directoryError ? "Company list could not load. Enter an exact stock code or refresh to retry." : "Loading the company directory. You can also enter an exact stock code."}</p>}
               {matchingStocks.length > suggestions.length && <p className="company-empty">Showing the first 40 matches. Keep typing to narrow the list.</p>}
             </div>
           </div>}
@@ -609,16 +635,33 @@ function App({userId}: {userId: string}) {
                 : forecastMessage}
             </p>
 
-            <section className="model-performance" aria-labelledby="model-performance-title"><div className="backtest-status-heading"><h3 id="model-performance-title">Model performance</h3>{(result.metrics?.evaluation_note || result.modelType === "hybrid") && <button type="button" className="backtest-info-button" popoverTarget={performanceInfoId} aria-haspopup="dialog" aria-label="Model performance information"><Info size={17}/></button>}</div><div id={performanceInfoId} popover="auto" role="dialog" aria-label="Model performance information" className="chart-info-popup"><strong>Model performance information</strong>{result.metrics?.evaluation_note && <p className="risk-caption">{result.metrics.evaluation_note}</p>}{result.modelType === "hybrid" && <p className="risk-caption">Historical tests evaluate the initial blend. Live error learning is not yet validated.</p>}</div>
+            <section className="model-performance" aria-labelledby="model-performance-title"><div className="backtest-status-heading"><h3 id="model-performance-title">Historical performance</h3>{(result.metrics?.evaluation_note || result.modelType === "hybrid") && <button type="button" className="backtest-info-button" popoverTarget={performanceInfoId} aria-haspopup="dialog" aria-label="Historical performance information"><Info size={17}/></button>}</div><div id={performanceInfoId} popover="auto" role="dialog" aria-label="Historical performance information" className="chart-info-popup"><strong>Historical performance information</strong>{result.metrics?.evaluation_note && <p className="risk-caption">{result.metrics.evaluation_note}</p>}{result.modelType === "hybrid" && <p className="risk-caption">Historical tests evaluate the initial blend. Live error learning is not yet validated.</p>}</div>
             <div className="past-heading">
               <h3>{MODEL_LABELS[result.modelType]} test results</h3>
               
               
               <span>{PERIOD_LABELS[result.targetKey]}</span>
             </div>
-            <div className="result-metrics">
+            {(result.modelType === "peer_confirmed_ridge" || result.modelType === "self_learning_catboost") && <div>
+              {!result.metrics?.research_benchmarks?.length && <p className="risk-caption">No stock-specific historical benchmark is available for this selection.</p>}
+              {!!result.metrics?.research_benchmarks?.length && <>
+                <table className="peer-benchmarks"><thead><tr>
+                  <th scope="col"><span className="historical-test-label">Historical test <button type="button" className="backtest-info-button" popoverTarget={historicalTestsInfoId} aria-haspopup="dialog" aria-label="Why there are two historical tests"><Info size={16} aria-hidden="true"/></button></span></th>
+                  <th scope="col"><span className="historical-test-label">Correct direction <button type="button" className="backtest-info-button" popoverTarget={directionAccuracyInfoId} aria-haspopup="dialog" aria-label="How direction accuracy is calculated"><Info size={16} aria-hidden="true"/></button></span><small>Higher is better</small></th>
+                  <th scope="col"><span className="historical-test-label">Average error <button type="button" className="backtest-info-button" popoverTarget={maeInfoId} aria-haspopup="dialog" aria-label="How average error is calculated"><Info size={16} aria-hidden="true"/></button></span><small>Percentage points · Lower is better</small></th>
+                </tr></thead><tbody>{result.metrics.research_benchmarks.map((row,index) => <tr key={row.period}>
+                  <td><strong>Historical test {index+1}</strong><small title={`${date(row.start)} – ${date(row.end)}`}>{benchmarkMonth(row.start)} – {benchmarkMonth(row.end)}</small></td>
+                  <td><strong>{percent(row.correct/row.forecasts)}</strong><small>{row.correct.toLocaleString("en-US")} of {row.forecasts.toLocaleString("en-US")} correct</small></td>
+                  <td><strong title={`Exact MAE: ${row.mae_pp.toFixed(6)} percentage points`}>{row.mae_pp.toFixed(2)}</strong></td>
+                </tr>)}</tbody></table>
+                <div id={historicalTestsInfoId} popover="auto" role="dialog" aria-label="Why there are two historical tests" className="chart-info-popup"><strong>Why two historical tests?</strong><p>These are two historical testing windows used during model development to check predictions at different times. Historical test 1 is the older window; Historical test 2 is the more recent window.</p><p>The dates show when predictions were tested. They are separate from your selected forecast duration, such as 1 trading session or 1 month.</p><p>The tests used different evaluation procedures and were repeatedly used during development. These research figures do not represent the selected stock's individual accuracy or current self-learning performance.</p></div>
+                <div id={directionAccuracyInfoId} popover="auto" role="dialog" aria-label="How direction accuracy is calculated" className="chart-info-popup"><strong>Direction accuracy</strong><p>Did the model predict up or down correctly?</p><p><b>Correct directions ÷ completed predictions × 100</b></p><p>Example: 60 correct directions out of 100 predictions gives 60% accuracy. Predicting +2% when the actual move is +0.5% counts as correct because both are positive.</p><p><b>Higher is better.</b> Pending predictions and unavailable actual results are excluded. An unchanged move matches only another unchanged move.</p></div>
+                <div id={maeInfoId} popover="auto" role="dialog" aria-label="How average error is calculated" className="chart-info-popup"><strong>Average error (MAE)</strong><p>How far off was the predicted move?</p><p><b>Sum of absolute prediction errors ÷ completed predictions</b></p><p>Example: predicted +2%, actual +0.5% gives an error of 1.5 percentage points. Errors of 1.5, 0.5 and 1.0 percentage points give an MAE of 1.0 percentage point.</p><p><b>Lower is better.</b> Errors are measured in percentage points. Pending predictions and unavailable actual results are excluded.</p></div>
+              </>}
+            </div>}
+            <div className="result-metrics" hidden={result.modelType === "peer_confirmed_ridge" || result.modelType === "self_learning_catboost"}>
               <div>
-                <span>Win rate</span>
+                <span className="metric-label">Profitable trades <button type="button" className="backtest-info-button" popoverTarget={profitableTradesInfoId} aria-haspopup="dialog" aria-label="How profitable trades are calculated"><Info size={16} aria-hidden="true"/></button></span>
                 <strong>{percent(trading?.win_rate)}</strong>
                 <small>
                   {trading
@@ -627,7 +670,7 @@ function App({userId}: {userId: string}) {
                 </small>
               </div>
               <div>
-                <span>Return after costs</span>
+                <span className="metric-label">Simulated return after costs <button type="button" className="backtest-info-button" popoverTarget={simulatedReturnInfoId} aria-haspopup="dialog" aria-label="How simulated return is calculated"><Info size={16} aria-hidden="true"/></button></span>
                 <strong
                   className={
                     trading && trading.cumulative_return < 0 ? "negative" : ""
@@ -635,30 +678,32 @@ function App({userId}: {userId: string}) {
                 >
                   {percent(trading?.cumulative_return, true)}
                 </strong>
-                <small>Cumulative over test periods</small>
+                <small>Compounded historical result</small>
               </div>
               <div>
-                <span>Trades tested</span>
+                <span className="metric-label">Simulated trades <button type="button" className="backtest-info-button" popoverTarget={simulatedTradesInfoId} aria-haspopup="dialog" aria-label="How simulated trades are counted"><Info size={16} aria-hidden="true"/></button></span>
                 <strong>{trading?.trades.toLocaleString() ?? "—"}</strong>
                 <small>
                   {trading?.trades === 0
                     ? "No entries met the signal rule"
-                    : "Out-of-sample trades"}
+                    : "Historical simulated entries"}
                 </small>
               </div>
               <div>
-                <span>Typical prediction error</span>
+                <span className="metric-label">Average forecast error <button type="button" className="backtest-info-button" popoverTarget={forecastErrorInfoId} aria-haspopup="dialog" aria-label="How average forecast error and its baseline are calculated"><Info size={16} aria-hidden="true"/></button></span>
                 <strong>
-                  {percent(validation?.mean_absolute_return_error)}
+                  {validation?.mean_absolute_return_error != null ? `${(validation.mean_absolute_return_error * 100).toFixed(2)} pp` : "—"}
                 </strong>
                 <small>
-                  No-change baseline:{" "}
-                  {percent(
-                    validation?.zero_return_baseline_mean_absolute_return_error,
-                  )}
+                  Predict-no-change error:{" "}
+                  {validation?.zero_return_baseline_mean_absolute_return_error != null ? `${(validation.zero_return_baseline_mean_absolute_return_error * 100).toFixed(2)} pp` : "—"}
                 </small>
               </div>
             </div>
+            <div id={profitableTradesInfoId} popover="auto" role="dialog" aria-label="How profitable trades are calculated" className="chart-info-popup"><strong>Profitable trades</strong><p>The share of simulated trades that earned money after the assumed buying and selling costs. This is trading win rate, not up/down prediction accuracy.</p><p><b>Profitable trades ÷ all simulated trades × 100</b></p><p>Example: 192 profitable trades out of 419 gives 45.82%. A trade with exactly zero return after costs is included in the total, but is neither a win nor a loss.</p><p>A positive stock move can still be a losing trade if it does not cover the assumed costs. A higher win rate alone does not guarantee a positive total return.</p></div>
+            <div id={simulatedReturnInfoId} popover="auto" role="dialog" aria-label="How simulated return is calculated" className="chart-info-popup"><strong>Simulated return after costs</strong><p>The compounded change in hypothetical capital across the historical test. It is not the stock's buy-and-hold return or a forecast of your future profit.</p><p>The holding-period return is exit closing price ÷ entry opening price − 1.</p><p><b>Net trade return = actual holding-period return − buying cost − selling cost</b></p><p><b>Total return = [(1 + first net return) × (1 + second net return) × … − 1] × 100</b></p><p>Example: +10% followed by −10% gives (1.10 × 0.90 − 1) × 100 = −1%, not 0%. Periods with no trade contribute a 0% return.</p>{trading?.transaction_cost_bps_per_side != null && <p>Assumed cost: {trading.transaction_cost_bps_per_side} basis points per side. One basis point is 0.01%; the estimate is subtracted once when buying and once when selling.</p>}<p>This is a simplified historical simulation, not a complete broker-account calculation.</p></div>
+            <div id={simulatedTradesInfoId} popover="auto" role="dialog" aria-label="How simulated trades are counted" className="chart-info-popup"><strong>Simulated trades</strong><p>The number of historical test opportunities where the strategy actually entered a hypothetical buy trade, using predictions made on data outside that training fold.</p><p><b>Enter when: predicted return − estimated round-trip costs &gt; entry threshold</b></p>{trading?.entry_threshold_pct != null && <p>Configured entry threshold: {trading.entry_threshold_pct}%.</p>}<p>Otherwise, the strategy stays in cash. Each entry counts once, whether it wins, loses or breaks even. A negative prediction does not automatically create a short trade.</p><p>For longer forecast periods, test opportunities are sampled at intervals of that period. This count can therefore be smaller than the number of forecasts used to calculate average error.</p></div>
+            <div id={forecastErrorInfoId} popover="auto" role="dialog" aria-label="How average forecast error and its baseline are calculated" className="chart-info-popup"><strong>Average forecast error (MAE)</strong><p>The average distance between predicted and actual percentage moves across the historical test forecasts, including those that did not trigger trades.</p><p><b>MAE = sum of absolute prediction errors ÷ number of completed test forecasts</b></p><p>Example: predicted +2%, actual +0.5% gives an error of 1.5 percentage points. Errors of 1.5, 0.5 and 1.0 points average to 1.0 point.</p><p><b>Predict-no-change error</b> is the same calculation for a simple forecast that always predicts a 0% move: average of the absolute actual moves.</p><p><b>Lower is better.</b> For example, 1.08 pp versus a 1.05 pp no-change error means the model's average error is 0.03 percentage points worse than that simple baseline. “pp” means percentage points; this measures forecast size, not trading profitability or direction accuracy.</p></div>
             {folds.length > 0 && (
               <p className="validation-dates">
                 Test dates: {date(folds[0].validation_start)} –{" "}
@@ -678,7 +723,17 @@ function App({userId}: {userId: string}) {
               Historical tests, not live trading performance.
             </p>
             </section>
-            <HorizonBacktestStatus />
+            {(result.modelType === "self_learning_catboost" || result.modelType === "peer_confirmed_ridge") && result.forecast?.self_learning && <section className="model-performance learning-progress" aria-labelledby="learning-progress-title">
+              <h3 id="learning-progress-title">Learning progress</h3>
+              <div className="result-metrics learning-status-metrics" aria-live="polite">
+              <div><span className="learning-status-label">Learning status <button type="button" className="backtest-info-button" popoverTarget={learningStatusInfoId} aria-haspopup="dialog" aria-label="How learning corrections are accepted"><Info size={16} aria-hidden="true"/></button></span><strong>{({collecting_completed_predictions: "Collecting completed forecasts", candidate_created: "Correction ready for testing", shadow_testing: "Testing correction", promoted: "Correction accepted", rejected: "Previous correction retained"} as Record<string,string>)[result.forecast.self_learning.event] ?? "Collecting completed forecasts"}</strong></div>
+              <div><span>Active correction</span><strong>Version {result.forecast.self_learning.active_version}</strong></div>
+              <div><span>Completed sessions</span><strong>{result.forecast.self_learning.completed_sessions}</strong></div>
+              <div><span>Learning / testing progress</span><strong>{result.forecast.self_learning.learning_sessions}/20 · {result.forecast.self_learning.shadow_sessions}/20</strong></div>
+              </div>
+              <div id={learningStatusInfoId} popover="auto" role="dialog" aria-label="How learning corrections are accepted" className="chart-info-popup"><strong>Learning corrections</strong><p>Corrections are accepted only when both directional accuracy and MAE improve on later forecasts. Updates run when this model is checked with refreshed saved prices.</p></div>
+              {result.forecast.self_learning.recording_note && <p className="risk-caption">{result.forecast.self_learning.recording_note}</p>}
+            </section>}
             </div>
             <div className="result-panel" id="stock-panel-risk" role="tabpanel" aria-labelledby="stock-tab-risk" hidden={activeTab !== "risk"} tabIndex={0}>
               {riskVisited && <HistoricalRisk key={result.ticker} ticker={result.ticker} />}
@@ -690,7 +745,7 @@ function App({userId}: {userId: string}) {
         )}
         </>}
       </section>
-      <ResearchSidebar key={userId} open={riskOpen} onOpenChange={setRiskOpen} onDashboard={() => navigatePage("dashboard")} onPortfolio={() => navigatePage("portfolio")} onSavedPredictions={() => navigatePage("predictions")} onSearchStock={name => {controllerRef.current?.abort(); gateRef.current.select(""); setBusy(false); setResult(null); setError(""); setChoices([]); setSuggestionsOpen(false); setQuery(name); navigatePage("dashboard"); requestAnimationFrame(() => inputRef.current?.focus());}} theme={theme} onToggleTheme={() => setTheme(current => current === "dark" ? "light" : "dark")} />
+      <ResearchSidebar key={userId} open={riskOpen} onOpenChange={setRiskOpen} onDashboard={() => navigatePage("dashboard")} onPortfolio={() => navigatePage("portfolio")} onSavedPredictions={() => navigatePage("predictions")} onNotifications={() => navigatePage("notifications")} onSearchStock={name => {controllerRef.current?.abort(); gateRef.current.select(""); setBusy(false); setResult(null); setError(""); setChoices([]); setSuggestionsOpen(false); setQuery(name); navigatePage("dashboard"); requestAnimationFrame(() => inputRef.current?.focus());}} theme={theme} onToggleTheme={() => setTheme(current => current === "dark" ? "light" : "dark")} />
       </div>
     </main>
   );

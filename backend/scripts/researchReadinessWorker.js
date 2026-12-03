@@ -1,0 +1,10 @@
+require('dotenv').config({quiet:true});
+const fs=require('fs'),path=require('path'),service=require('../services/researchReadiness'),{atomicJson}=require('../services/atomicJson');
+process.on('disconnect',()=>process.exit());
+process.once('message',async()=>{const {pool}=require('../database/db'),startedAt=new Date().toISOString(),activity={pid:process.pid,status:'running',startedAt,processed:0,total:0};const save=()=>atomicJson(path.join(service.folder,'activity.json'),activity);
+ try{const [stocks]=await pool.query('SELECT m.symbol,c.company FROM sp500_members m LEFT JOIN companies c ON c.symbol=m.symbol ORDER BY m.symbol'),[latest]=await pool.query('SELECT MAX(date) date FROM stock_prices');const periods=require('../services/newsCountPeriods'),recent=periods.recent(periods.recentCutoff(latest[0]?.date)),definitions=[...periods.ORIGINAL,...(recent?[recent]:[])],trainer=require('../ml/trainModel'),gaps=require('../services/researchNewsGaps');const report={checkedAt:null,periods:definitions,stocks:[]};activity.total=stocks.length;save();
+  for(const stock of stocks){activity.current=stock.symbol;const values={};try{const snapshot={history:await trainer.loadHistory(stock.symbol,null),news:await trainer.loadNewsMap(stock.symbol,{historical:true}),sec:await trainer.loadSecMap(stock.symbol),errors:{}};for(const period of definitions)values[period.id]=gaps.inspect(snapshot,period);}catch(error){for(const period of definitions)values[period.id]={status:'check_failed',ready:false,combinedReady:false,message:error.message,months:[],missingRanges:[]};}report.stocks.push({...stock,periods:values});activity.processed++;if(activity.processed%10===0)save();}
+  report.checkedAt=new Date().toISOString();gaps.markTransitions(report,service.read('report.json'),report.checkedAt);atomicJson(path.join(service.folder,'report.json'),report);activity.status='completed';activity.current=null;
+ }catch(error){activity.status='failed';activity.message=error.message;}
+ finally{activity.finishedAt=new Date().toISOString();save();await pool.end();process.disconnect?.();}
+});

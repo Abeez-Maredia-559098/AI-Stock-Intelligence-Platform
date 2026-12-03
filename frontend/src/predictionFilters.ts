@@ -1,7 +1,7 @@
 import type {Period} from "./forecastPeriods";
 export type PredictionFilter = "all" | "wins" | "losses" | "pending";
 export type SessionFilter = "all" | Period;
-export type ModelFilter = "all" | "ridge" | "hist_gradient_boosting" | "hybrid";
+export type ModelFilter = "all" | "ridge" | "hist_gradient_boosting" | "hybrid" | "peer_confirmed_ridge" | "pooled_catboost" | "self_learning_catboost";
 type Outcome = {status: string; predictedReturn: number; actualReturn?: number; targetKey?: string; modelType?: string; ticker?: string};
 type HistoryPage<T> = {rows: T[]; cursor: string | null; hasMore: boolean};
 

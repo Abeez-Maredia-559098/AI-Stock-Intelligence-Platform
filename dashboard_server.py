@@ -19,6 +19,7 @@ import sp500_ml
 from sp500_ml.paper import _validate_ledger_identity
 from sp500_ml.models import ModelRetrainingRequired
 from sp500_ml.auth import authenticate, AuthenticationError
+from sp500_ml.security import redact_diagnostic
 
 
 ROOT = Path(__file__).resolve().parent
@@ -166,40 +167,39 @@ def _read_stock_directory() -> dict:
 
 
 def _load_stock_directory() -> dict:
-    """Resolve stocks using price inventory and company metadata stored in Convex."""
-    names = {}
-    sources = [
-        sp500_ml.FUNDAMENTAL_DIR / "company_tickers.json",
-        sp500_ml.DATA_DIR.parent / "companies.json",
-    ]
-    for path in sources:
-        if not path.exists():
-            continue
+    """Prefer the current constituent metadata, without listing price datasets."""
+    from concurrent.futures import ThreadPoolExecutor
+    from contextvars import copy_context
+
+    def read_json(path):
         try:
-            payload = json.loads(path.read_text(encoding="utf-8"))
-            if path.name == "company_tickers.json":
-                for item in payload.values():
-                    symbol = str(item.get("ticker", "")).upper().replace(".", "-")
-                    if symbol and item.get("title"):
-                        names[symbol] = str(item["title"])
-            else:
-                names.update({str(symbol).upper().replace(".", "-"): str(name) for symbol, name in payload.items()})
+            return json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError, TypeError, AttributeError):
-            continue  # Symbol search still works if optional metadata is unavailable.
-    sectors = {}
-    try:
-        sector_path = sp500_ml.FUNDAMENTAL_DIR / "sector_map.json"
-        if sector_path.exists():
-            payload = json.loads(sector_path.read_text(encoding="utf-8"))
-            sectors = {str(symbol).upper().replace(".", "-"): item.get("sector")
-                       for symbol, item in payload.items() if isinstance(item, dict)
-                       and isinstance(item.get("sector"), str) and item["sector"].strip()}
-    except (OSError, ValueError, TypeError, AttributeError):
-        pass  # Missing classifications must not prevent ticker lookup.
-    return {"stocks": [
-        {"ticker": path.stem, "name": names.get(path.stem, path.stem), "sector": sectors.get(path.stem)}
-        for path in sp500_ml._price_files()
-    ]}
+            return None
+
+    # Independent small public metadata reads overlap. Price inventory is only a
+    # fallback when the constituent snapshot is unavailable.
+    with ThreadPoolExecutor(max_workers=2, thread_name_prefix="stock-directory") as pool:
+        names_future = pool.submit(copy_context().run, read_json, sp500_ml.DATA_DIR.parent / "companies.json")
+        sectors_future = pool.submit(copy_context().run, read_json, sp500_ml.FUNDAMENTAL_DIR / "sector_map.json")
+        company_names, sector_data = names_future.result(), sectors_future.result()
+    names = ({str(symbol).upper().replace(".", "-"): name for symbol, name in company_names.items()
+              if isinstance(symbol, str) and isinstance(name, str) and name.strip()}
+             if isinstance(company_names, dict) else {})
+    if names:
+        symbols = sorted(names)
+    else:
+        issuer_names = read_json(sp500_ml.FUNDAMENTAL_DIR / "company_tickers.json")
+        if isinstance(issuer_names, dict):
+            names = {str(item.get("ticker", "")).upper().replace(".", "-"): str(item["title"])
+                     for item in issuer_names.values() if isinstance(item, dict) and item.get("title")}
+        symbols = [path.stem for path in sp500_ml._price_files()]
+    sectors = ({str(symbol).upper().replace(".", "-"): item.get("sector")
+                for symbol, item in sector_data.items() if isinstance(item, dict)
+                and isinstance(item.get("sector"), str) and item["sector"].strip()}
+               if isinstance(sector_data, dict) else {})
+    return {"stocks": [{"ticker": symbol, "name": names.get(symbol, symbol),
+                        "sector": sectors.get(symbol)} for symbol in symbols]}
 
 
 def _read_dashboard_state(
@@ -251,9 +251,20 @@ def _read_dashboard_state(
             forecast_error = str(error)
         if forecast is not None and include_details:
             try:
-                model_inspection = _read_model_inspection(
-                    ticker, model_type, forecast["predicted_return"], target_key
-                )
+                if model_type == "self_learning_catboost":
+                    model_inspection = {"modelType":model_type,"modelLabel":"Self-learning CatBoost hybrid",
+                                        "predictedReturn":forecast["predicted_return"],"selfLearning":forecast.get("self_learning")}
+                elif model_type == "pooled_catboost":
+                    model_inspection = {"modelType":model_type,"modelLabel":"Pooled CatBoost",
+                                        "predictedReturn":forecast["predicted_return"],"catboost":forecast.get("catboost")}
+                elif model_type == "peer_confirmed_ridge":
+                    model_inspection = {"modelType": model_type, "modelLabel": "Peer-confirmed Ridge",
+                                        "predictedReturn": forecast["predicted_return"],
+                                        "peerConfirmation": forecast.get("peer_confirmation")}
+                else:
+                    model_inspection = _read_model_inspection(
+                        ticker, model_type, forecast["predicted_return"], target_key
+                    )
                 if model_type == "hybrid":
                     model_inspection["hybridLearning"] = forecast.get("hybrid")
             except Exception as error:
@@ -428,7 +439,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.auth_user = authenticate(self.headers.get("Authorization"))
             return True
         except AuthenticationError as error:
-            self._send_json(error.status, {"error": str(error)})
+            self._send_json(error.status, {"error": redact_diagnostic(str(error))})
             return False
 
     def _send_json(self, status: int, payload: dict) -> None:
@@ -437,6 +448,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
         if status == 401:
             self.send_header("WWW-Authenticate", "Bearer")
         self.end_headers()
@@ -446,6 +459,39 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if not self._require_user():
             return
         parsed = urlparse(self.path)
+        if parsed.path == "/api/incidents":
+            try:
+                from sp500_ml.incident_updates import read
+                self._send_json(200,read())
+            except Exception:
+                self._send_json(502,{"error":"Saved incident dates are temporarily unavailable."})
+            return
+        if parsed.path == "/api/data-update/settings":
+            try:
+                from sp500_ml.data_update_jobs import read_mode
+                self._send_json(200,{"mode":read_mode(self.auth_user.user_id)})
+            except Exception:
+                self._send_json(502,{"error":"Update mode could not be loaded. Automatic updates have not been started."})
+            return
+        if parsed.path == "/api/data-update":
+            from sp500_ml.data_update_jobs import data_update_jobs
+            self._send_json(200, data_update_jobs.snapshot(self.auth_user.user_id))
+            return
+        if parsed.path == "/api/data-status":
+            try:
+                from sp500_ml.data_status import read_status
+                from sp500_ml.data_update_jobs import data_update_jobs
+                self._send_json(200, read_status(_read_stock_directory(), data_update_jobs.snapshot(self.auth_user.user_id)))
+            except Exception:
+                self._send_json(502, {"error": "Data status is unavailable. Check the data service connection and retry."})
+            return
+        if parsed.path == "/api/notifications":
+            try:
+                from sp500_ml.notifications import read
+                self._send_json(200,read(self.auth_user.token))
+            except Exception:
+                self._send_json(502,{"error":"Notifications are unavailable. Check the notification database deployment."})
+            return
         if parsed.path.startswith("/api/training-jobs/"):
             from sp500_ml.training_jobs import training_jobs
             try:
@@ -470,24 +516,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if parsed.path == "/api/auth/me":
             self._send_json(200, {"userId": self.auth_user.user_id})
             return
-        if parsed.path == "/api/backtests/horizons":
-            try:
-                from sp500_ml.horizon_backtest import read_status
-                query = parse_qs(parsed.query)
-                self._send_json(200, read_status(include_results=query.get("results", ["false"])[0] == "true"))
-            except Exception:
-                self._send_json(502, {"error": "Batch backtest status is temporarily unavailable."})
-            return
-        if parsed.path == "/api/backtests/drawdown":
-            try:
-                from sp500_ml.backtest_drawdown import read_drawdowns
-                query = parse_qs(parsed.query)
-                self._send_json(200, read_drawdowns(query.get("target", ["open_to_close_15d"])[0]))
-            except ValueError as error:
-                self._send_json(400, {"error": str(error)})
-            except Exception:
-                self._send_json(502, {"error": "Backtest drawdowns are temporarily unavailable."})
-            return
         if parsed.path == "/api/market-watch":
             try:
                 from sp500_ml.market_watch import read_scan
@@ -509,7 +537,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             try:
                 self._send_json(200, _read_stock_directory())
             except Exception as error:
-                self._send_json(500, {"error": str(error)})
+                self._send_json(500, {"error": "The stock directory is temporarily unavailable. Please retry."})
             return
         if parsed.path in {"/api/predictions", "/api/predictions/summary", "/api/predictions/result"}:
             from sp500_ml.prediction_store import my_predictions, prediction_summary, prediction_result
@@ -519,7 +547,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 value = prediction_result(self.auth_user.token, parse_qs(parsed.query).get("id", [""])[0]) if parsed.path.endswith("/result") else read(self.auth_user.token, cursor)
                 self._send_json(200, value)
             except ValueError as error:
-                self._send_json(400, {"error": str(error)})
+                self._send_json(400, {"error": redact_diagnostic(str(error))})
             except Exception:
                 self._send_json(502, {"error": "Your prediction history is temporarily unavailable. Please try again."})
             return
@@ -528,7 +556,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             try:
                 self._send_json(200, _read_live_quote(ticker))
             except Exception as error:
-                self._send_json(502, {"error": str(error)})
+                self._send_json(502, {"error": "Market prices are temporarily unavailable. Please retry."})
             return
         if parsed.path in {"/api/spikes", "/api/risk", "/api/risk/news", "/api/risk/analysis"}:
             query = parse_qs(parsed.query)
@@ -548,7 +576,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     payload = analyze_event_news(ticker, query.get("date", [""])[0], int(query.get("window", ["0"])[0]))
                 self._send_json(200, payload)
             except ValueError as error:
-                self._send_json(400, {"error": str(error)})
+                self._send_json(400, {"error": redact_diagnostic(str(error))})
             except Exception:
                 self._send_json(502, {"error": "Historical risk data is temporarily unavailable. Please try again."})
             return
@@ -566,13 +594,69 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 raise ValueError(f"Unsupported target: {target_key}")
             options = {"token": self.auth_user.token, "user_id": self.auth_user.user_id}
             self._send_json(200, _read_dashboard_state(ticker, model_type, target_key, False, include_paper=False, include_details=False, **options))
-        except Exception as error:
-            self._send_json(400, {"error": str(error)})
+        except ValueError as error:
+            self._send_json(400, {"error": redact_diagnostic(str(error))})
+        except FileNotFoundError:
+            self._send_json(503, {"error": "No downloaded price history is available for this stock. Refresh prices and retry."})
+        except Exception:
+            self._send_json(502, {"error": "Stock results are temporarily unavailable. Please retry."})
+
+    def _read_json_object(self, length: int, limit: int = 4096) -> dict:
+        if not 0 <= length <= limit:
+            raise ValueError("Request is empty or too large.")
+        body = json.loads(self.rfile.read(length) or b"{}")
+        if not isinstance(body, dict):
+            raise ValueError("Request body must be a JSON object.")
+        return body
 
     def do_POST(self) -> None:
         if not self._require_user():
             return
         parsed = urlparse(self.path)
+        if parsed.path == "/api/data-update":
+            try:
+                from sp500_ml.data_update_jobs import data_update_jobs
+                length = int(self.headers.get("Content-Length", "0"))
+                if length < 0 or length > 4096:
+                    raise ValueError("Update request is too large.")
+                body = self._read_json_object(length)
+                action = body.get("action")
+                if action=="mode":
+                    from sp500_ml.data_update_jobs import write_mode
+                    self._send_json(200,write_mode(self.auth_user.user_id,body.get("mode")))
+                    return
+
+                if action in {"pause", "resume", "stop"}:
+                    self._send_json(200, data_update_jobs.resume(self.auth_user.user_id, _project_python(), ROOT) if action == "resume" else data_update_jobs.control(self.auth_user.user_id, action))
+                    return
+                if action == "auto":
+                    symbols = sorted({row["ticker"] for row in _read_stock_directory()["stocks"]})
+                    self._send_json(202, data_update_jobs.auto_start(self.auth_user.user_id, symbols, _project_python(), ROOT))
+                    return
+                ticker = str(body.get("ticker", "")).strip().upper().replace(".", "-")
+                if body.get("source")=="incidents": ticker="GLOBAL"
+                symbols = {row["ticker"] for row in _read_stock_directory()["stocks"]}
+                if ticker != "ALL" and not (ticker=="GLOBAL" and body.get("source")=="incidents") and ticker not in symbols:
+                    raise ValueError("Choose a stock from the listed S&P 500 directory.")
+                job = data_update_jobs.submit(self.auth_user.user_id, ticker, body.get("source", "all"), _project_python(), ROOT, tickers=sorted(symbols) if ticker=="ALL" else None)
+                self._send_json(202, job)
+            except (ValueError, TypeError):
+                self._send_json(400, {"error": "Choose a listed stock and supported update source, or retry when the queue is less busy."})
+            except Exception:
+                self._send_json(502, {"error": "Could not start the update. Check the backend connection and retry."})
+            return
+        if parsed.path == "/api/notifications":
+            try:
+                from sp500_ml.notifications import action
+                length=int(self.headers.get("Content-Length","0"))
+                if not 0<length<=8192:raise ValueError("Invalid notification request size.")
+                body = self._read_json_object(length)
+                self._send_json(200,action(self.auth_user.token,self.auth_user.user_id,body))
+            except ValueError as error:
+                self._send_json(400,{"error":redact_diagnostic(str(error))})
+            except Exception:
+                self._send_json(502,{"error":"Notification request failed. Please try again later."})
+            return
         if parsed.path in {"/api/portfolio/import", "/api/portfolio/analyze", "/api/portfolio/simulate"}:
             try:
                 from sp500_ml import portfolio
@@ -580,7 +664,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 limit = 3 * 1024 * 1024 if parsed.path.endswith("/import") else 65536
                 if not 0 < length <= limit:
                     raise ValueError("Portfolio request is empty or too large.")
-                body = json.loads(self.rfile.read(length))
+                body = self._read_json_object(length, limit)
                 if parsed.path.endswith("/import"):
                     result = portfolio.parse_upload(body)
                 else:
@@ -588,7 +672,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     result = portfolio.simulate(body, directory) if parsed.path.endswith("/simulate") else portfolio.analyze(body, directory)
                 self._send_json(200, result)
             except (ValueError, TypeError) as error:
-                self._send_json(400, {"error": str(error)})
+                self._send_json(400, {"error": redact_diagnostic(str(error))})
             except Exception:
                 self._send_json(502, {"error": "Portfolio data is temporarily unavailable. Check stored market history and try again."})
             return
@@ -606,12 +690,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 length = int(self.headers.get("Content-Length", "0"))
                 if not 0 < length <= 4096:
                     raise ValueError("Invalid research request size")
-                body = json.loads(self.rfile.read(length))
+                body = self._read_json_object(length)
                 if not isinstance(body, dict):
                     raise ValueError("A movement selection is required")
                 self._send_json(200, explain_move(body.get("ticker"), body.get("kind"), body.get("date"), body.get("years", 5), body.get("threshold", .2)))
             except ValueError as error:
-                self._send_json(400, {"error": str(error)})
+                self._send_json(400, {"error": redact_diagnostic(str(error))})
             except Exception:
                 self._send_json(502, {"error": "Movement research is unavailable. Please retry."})
             return
@@ -621,14 +705,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 length = int(self.headers.get("Content-Length", "0"))
                 if not 0 < length <= 4096:
                     raise ValueError("A small JSON request with a stock ticker is required.")
-                body = json.loads(self.rfile.read(length))
+                body = self._read_json_object(length)
                 if not isinstance(body, dict) or not isinstance(body.get("ticker"), str):
                     raise ValueError("A stock ticker is required.")
                 self._send_json(200, run_analysis(body["ticker"], use_ai=body.get("use_ai", False)))
             except AnalysisBusyError as error:
-                self._send_json(429, {"error": str(error)})
+                self._send_json(429, {"error": redact_diagnostic(str(error))})
             except ValueError as error:
-                self._send_json(400, {"error": str(error)})
+                self._send_json(400, {"error": redact_diagnostic(str(error))})
             except Exception:
                 self._send_json(502, {"error": "Stock analysis is temporarily unavailable. Please try again."})
             return
@@ -645,12 +729,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 length = int(self.headers.get("Content-Length", "0"))
                 if not 0 <= length <= 4096:
                     raise ValueError("Request too large")
-                body = json.loads(self.rfile.read(length) or b"{}")
+                body = self._read_json_object(length)
                 if not isinstance(body, dict) or not isinstance(body.get("ticker"), str):
                     raise ValueError("A stock ticker is required.")
                 self._send_json(200, run_watch(body["ticker"]))
             except ValueError as error:
-                self._send_json(400, {"error": str(error)})
+                self._send_json(400, {"error": redact_diagnostic(str(error))})
             except Exception:
                 self._send_json(502, {"error": "Current watch could not be refreshed and saved. No current warning was confirmed."})
             return
@@ -661,15 +745,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 length = int(self.headers.get("Content-Length", "0"))
                 if not 0 <= length <= 4096:
                     raise ValueError("Request too large")
-                body = json.loads(self.rfile.read(length) or b"{}")
+                body = self._read_json_object(length)
                 if not isinstance(body, dict) or not isinstance(body.get("ticker"), str):
                     raise ValueError("A stock ticker and detected spike date are required.")
                 research = analyze_saved_evidence if parsed.path.endswith("/gemini") else read_investigation
                 self._send_json(200, research(body["ticker"], body.get("date")))
             except GeminiResearchError as error:
-                self._send_json(error.status, {"error": str(error)})
+                self._send_json(error.status, {"error": redact_diagnostic(str(error))})
             except ValueError as error:
-                self._send_json(400, {"error": str(error)})
+                self._send_json(400, {"error": redact_diagnostic(str(error))})
             except Exception:
                 self._send_json(502, {"error": "Spike research is unavailable; no new save was confirmed."})
             return
@@ -679,10 +763,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 length = int(self.headers.get("Content-Length", "0"))
                 if length > 4096:
                     raise ValueError("Request too large")
-                body = json.loads(self.rfile.read(length) or b"{}")
-                self._send_json(200, refresh_search_prices(body.get("ticker", "AMD")))
+                body = self._read_json_object(length)
+                if body.get("model_type") in {"peer_confirmed_ridge", "pooled_catboost", "self_learning_catboost"}:
+                    from sp500_ml.peer_confirmed_ridge import refresh_prices
+                    result = refresh_prices(body.get("ticker", "AMD"))
+                else:
+                    result = refresh_search_prices(body.get("ticker", "AMD"))
+                self._send_json(200, result)
+            except (ValueError, TypeError) as error:
+                self._send_json(400, {"error": redact_diagnostic(str(error))})
             except Exception as error:
-                self._send_json(502, {"error": f"Could not refresh market data. {error}"})
+                self._send_json(502, {"error": "Could not refresh market data. Check the provider connection and retry."})
             return
         if parsed.path == "/api/predictions":
             try:
@@ -690,7 +781,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 length = int(self.headers.get("Content-Length", "0"))
                 if not 0 <= length <= 12288:
                     raise ValueError("Request too large")
-                body = json.loads(self.rfile.read(length) or b"{}")
+                body = self._read_json_object(length, 12288)
                 ticker = sp500_ml._normalize_ticker(body.get("ticker", "AMD"))
                 model = body.get("model_type", "hist_gradient_boosting")
                 target = body.get("target_key", "open_to_close")
@@ -698,7 +789,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     raise ValueError("Unsupported model or period")
                 self._send_json(200, track(ticker, model, target, token=self.auth_user.token, user_id=self.auth_user.user_id, save_forecast=body.get("save_forecast")))
             except AuthenticationError as error:
-                self._send_json(error.status, {"error": str(error)})
+                self._send_json(error.status, {"error": redact_diagnostic(str(error))})
+            except (ValueError, TypeError) as error:
+                self._send_json(400, {"error": redact_diagnostic(str(error))})
             except Exception:
                 self._send_json(502, {"error": "Live prediction storage is unavailable. Forecasts remain visible; no save was confirmed."})
             return
@@ -708,7 +801,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 length = int(self.headers.get("Content-Length", "0"))
                 if not 0 < length <= 4096:
                     raise ValueError("Enter a stock, model and forecast period.")
-                body = json.loads(self.rfile.read(length))
+                body = self._read_json_object(length)
                 if not isinstance(body, dict):
                     raise ValueError("Enter a stock, model and forecast period.")
                 job = training_jobs.submit(body.get("ticker", ""), body.get("model_type", "hist_gradient_boosting"),
@@ -716,9 +809,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                            self.auth_user.user_id, _project_python(), ROOT)
                 self._send_json(202, job)
             except TrainingQueueFull as error:
-                self._send_json(429, {"error": str(error)})
+                self._send_json(429, {"error": redact_diagnostic(str(error))})
             except (ValueError, TypeError) as error:
-                self._send_json(400, {"error": str(error)})
+                self._send_json(400, {"error": redact_diagnostic(str(error))})
             return
         action = parsed.path.removeprefix("/api/action/")
         if action in {"update", "paper-trade", "compare"}:
@@ -729,7 +822,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            body = json.loads(self.rfile.read(length) or b"{}")
+            body = self._read_json_object(length)
             ticker = sp500_ml._normalize_ticker(body.get("ticker", "AMD"))
             model_type = body.get("model_type", "hist_gradient_boosting")
             target_key = body.get("target_key", "open_to_close")
@@ -763,13 +856,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
             )
             output = result.stdout.strip()
             if result.returncode:
-                self._send_json(400, {"error": result.stderr.strip() or output})
+                self._send_json(400, {"error": redact_diagnostic(result.stderr.strip() or output)})
                 return
             self._send_json(200, {"ok": True, "output": output})
         except subprocess.TimeoutExpired:
             self._send_json(504, {"error": "Action exceeded the 15-minute limit."})
         except Exception as error:
-            self._send_json(400, {"error": str(error)})
+            self._send_json(400, {"error": redact_diagnostic(str(error))})
 
     def log_message(self, format: str, *args) -> None:
         print(f"[dashboard] {self.address_string()} {format % args}")

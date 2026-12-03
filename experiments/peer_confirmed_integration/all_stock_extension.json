@@ -1,0 +1,14 @@
+{
+  "ticker": "AMD",
+  "modelReady": true,
+  "artifactIntegrity": "verified",
+  "supported_universe": "S&P 500",
+  "all_directory_symbols_accepted": 504,
+  "original_later_parity": {
+    "correct": 825,
+    "forecasts": 1512,
+    "mae_pp": 1.0902321313006489
+  },
+  "signal_date": "2026-11-10",
+  "stock_specific_benchmark_available": false
+}

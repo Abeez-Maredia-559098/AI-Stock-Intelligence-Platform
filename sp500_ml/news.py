@@ -5,6 +5,7 @@ feature, and only feeds the dashboard's informational "not used by the
 model" context panel and paper-trade signal log.
 """
 from __future__ import annotations
+from concurrent.futures import ThreadPoolExecutor
 
 import html
 import json
@@ -12,6 +13,7 @@ import re
 
 import pandas as pd
 import requests
+from .http_client import http
 
 from .data import _normalize_ticker
 from .paths import NEWS_DIR, ROOT
@@ -158,7 +160,7 @@ def _parse_wikipedia_entity_context(payload: dict, entity: str, limit: int = 3) 
 
 def _search_entity_context(entity: str, limit: int = 3) -> list[dict]:
     try:
-        response = requests.get(
+        response = http.get(
             "https://en.wikipedia.org/w/api.php",
             params={
                 "action": "query",
@@ -176,25 +178,23 @@ def _search_entity_context(entity: str, limit: int = 3) -> list[dict]:
         return []
 
 
+_context_pool = ThreadPoolExecutor(max_workers=3, thread_name_prefix="news-context")
+
+
 def _enrich_news_relationships(headlines: list[dict], ticker: str) -> list[dict]:
-    context_cache = {}
-    enriched = []
-    for headline in headlines:
-        item = dict(headline)
-        relationships = _extract_headline_relationships(item["title"], ticker)
-        for relationship in relationships:
-            entity = relationship["counterparty_candidate"]
-            if entity not in context_cache:
-                context_cache[entity] = _search_entity_context(entity)
-            relationship["counterparty_context"] = context_cache[entity]
-        item["relationships"] = relationships
-        enriched.append(item)
+    enriched = [{**headline, "relationships": _extract_headline_relationships(headline["title"], ticker)} for headline in headlines]
+    entities = list(dict.fromkeys(relationship["counterparty_candidate"] for item in enriched for relationship in item["relationships"]))
+    # Bound concurrent lookups; retain every relationship and its original order.
+    context_cache = dict(zip(entities, _context_pool.map(_search_entity_context, entities)))
+    for item in enriched:
+        for relationship in item["relationships"]:
+            relationship["counterparty_context"] = context_cache[relationship["counterparty_candidate"]]
     return enriched
 
 
-def _fetch_recent_news(ticker: str, limit: int = 5) -> list[dict]:
+def _fetch_recent_news(ticker: str, limit: int = 5, *, strict: bool = False) -> list[dict]:
     try:
-        response = requests.get(
+        response = http.get(
             "https://query1.finance.yahoo.com/v1/finance/search",
             params={"q": ticker, "newsCount": 20, "quotesCount": 0},
             headers={"User-Agent": "Mozilla/5.0"},
@@ -204,6 +204,7 @@ def _fetch_recent_news(ticker: str, limit: int = 5) -> list[dict]:
         headlines = _parse_yahoo_news(response.json(), ticker, limit=limit)
         return _enrich_news_relationships(headlines, ticker)
     except (requests.RequestException, ValueError) as error:
+        if strict: raise
         print(f"Recent Yahoo Finance news unavailable for {ticker}: {error}")
         return []
 
@@ -225,9 +226,9 @@ def _save_news_cache(ticker: str, headlines: list[dict]) -> dict:
     return payload
 
 
-def fetch_news(ticker: str) -> None:
+def fetch_news(ticker: str, *, strict: bool = False) -> None:
     ticker = _normalize_ticker(ticker)
-    payload = _save_news_cache(ticker, _fetch_recent_news(ticker))
+    payload = _save_news_cache(ticker, _fetch_recent_news(ticker, strict=strict))
     print(
         f"Fetched {len(payload['headlines'])} recent headlines for {ticker}; "
         f"saved to {(NEWS_DIR / f'{ticker}.json').relative_to(ROOT)}."

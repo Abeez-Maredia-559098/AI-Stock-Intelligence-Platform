@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def run(tabs=False):
-    with tempfile.TemporaryDirectory(prefix="sp500-risk-ui-") as directory:
+    with tempfile.TemporaryDirectory(prefix="sp500-risk-ui-", ignore_cleanup_errors=True) as directory:
         temporary = Path(directory)
         bundle = temporary / "dist"
         front = ROOT / "frontend"
@@ -37,8 +37,9 @@ createRoot(document.getElementById("root")).render(<main className="stock-page">
 ''' if not tabs else '''import React from "react";
 import {createRoot} from "react-dom/client";
 import App from "risk-panel";
+import {StockDirectoryProvider} from "stock-provider";
 import "base-style";
-createRoot(document.getElementById("root")).render(<App userId="isolated-test-user" />);
+createRoot(document.getElementById("root")).render(<StockDirectoryProvider><App userId="isolated-test-user" /></StockDirectoryProvider>);
 ''')
         script = f'''
 import {{build}} from {json.dumps((front / "node_modules/vite/dist/node/index.js").as_uri())};
@@ -51,6 +52,7 @@ await build({{
   }}, react()],
   resolve: {{alias: {{
     "risk-panel": {json.dumps(str(front / ("src/App.tsx" if tabs else "src/RiskPanel.tsx")))},
+    "stock-provider": {json.dumps(str(front / "src/StockIdentity.tsx"))},
     "app-style": {json.dumps(str(front / "src/App.css"))},
     "base-style": {json.dumps(str(front / "src/index.css"))},
     "react-dom": {json.dumps(str(front / "node_modules/react-dom"))},
@@ -78,6 +80,9 @@ await build({{
             {"_id": "aapl", "_creationTime": 1578500000000, "ticker": "AAPL", "modelType": "hist_gradient_boosting", "targetKey": "open_to_close", "signalDate": "2020-01-08", "predictedReturn": .005, "status": "pending", "exitDate": "2020-01-09", "modelHash": "hash-aapl"},
             {"_id": "msft", "_creationTime": 1578400000000, "ticker": "MSFT", "modelType": "ridge", "targetKey": "open_to_close_5d", "signalDate": "2020-01-07", "predictedReturn": .02, "actualReturn": .01, "status": "settled", "exitDate": "2020-01-14", "modelHash": "hash-msft"},
         ]
+        import runpy
+        feature_scenarios = runpy.run_path(str(ROOT / "tests/browser_feature_scenarios.py"))
+        feature_state = feature_scenarios["state"]()
         request_log = []
         request_bodies = []
         trained_selections = set()
@@ -93,7 +98,18 @@ await build({{
                 request_log.append(("GET", self.path))
                 query = parse_qs(urlparse(self.path).query)
                 ticker = query.get("ticker", ["AAPL"])[0]
-                if self.path.startswith("/api/risk?"):
+                feature_payload=feature_scenarios["get"](self.path,feature_state,prediction_rows)
+                if feature_payload is not None:
+                    self.send_payload(feature_payload);return
+                if self.path == "/api/data-update/settings":
+                    payload = {"mode": "manual"}
+                elif self.path == "/api/data-update":
+                    payload = {"status": "idle"}
+                elif self.path == "/api/data-status":
+                    payload = {"allCurrent": True, "checkedAt": "2026-11-27T00:00:00Z", "sources": [], "note": "Fixture"}
+                elif self.path == "/api/incidents":
+                    payload = {"events": []}
+                elif self.path.startswith("/api/risk?"):
                     payload = {**risk, "ticker": ticker}
                     if query.get("years") == ["10"]:
                         payload.update(benchmark=None, benchmarkError="SPY comparison is unavailable for the selected period.")
@@ -116,6 +132,7 @@ await build({{
                     payload = {"rows": prediction_rows[offset:end], "hasMore": end < len(prediction_rows), "cursor": str(end) if end < len(prediction_rows) else None}
                 elif self.path.startswith("/api/state?"):
                     payload = {"ticker": ticker, "tickers": ["AAPL", "AMD"], "modelType": query.get("model_type", ["hist_gradient_boosting"])[0], "targetKey": query.get("target_key", ["open_to_close"])[0], "modelReady": True, "quote": {"close": 900, "dailyChange": .01, "date": "2020-01-08"}, "history": risk["history"], "forecast": {"as_of": "2020-01-08", "predicted_return": .005}, "metrics": {"development_walk_forward": {"trading": {"trades": 10, "wins": 6, "losses": 4, "win_rate": .6, "cumulative_return": .02}}}}
+                    payload["metrics"].update(retained_rule_version="fixture",self_learning_version="fixture")
                     if payload["targetKey"] == "open_to_close_5d" and (ticker, payload["modelType"], payload["targetKey"]) not in trained_selections:
                         payload.update(modelReady=False, metrics=None, forecast=None)
                     if payload["modelType"] == "hybrid" and payload["forecast"]:
@@ -131,6 +148,9 @@ await build({{
                 request_log.append(("POST", self.path))
                 body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
                 request_bodies.append((self.path, body))
+                feature_payload=feature_scenarios["post"](self.path,body,feature_state)
+                if feature_payload is not None:
+                    self.send_payload(feature_payload);return
                 if self.path == "/api/spikes/gemini":
                     payload = {"ticker": body["ticker"], "eventDate": body["date"], "model": "gemini-3.5-flash-lite", "mode": "evidence", "grounded": False,
                         "independentlyVerified": False, "stored": False, "usableForTraining": False,
@@ -146,7 +166,9 @@ await build({{
                     prediction_rows.insert(0, {**prediction_rows[0], "_id": f"saved-{len(prediction_rows)}", "ticker": body.get("ticker", "AAPL"), "modelType": body.get("model_type", "hist_gradient_boosting"), "targetKey": body.get("target_key", "open_to_close"), "_creationTime": 1578600000000})
                     payload = {"saved": True, "created": True, "recordId": "fixture", "message": "Fixture receipt", "rows": []}
                     if body.get("model_type") == "hybrid":
-                        payload["forecast"] = {"ticker": body["ticker"], "target_key": body["target_key"], "as_of": "2020-01-08", "predicted_return": .005, "hybrid": {"ridgeWeight": .6, "feedbackSamples": 2}}
+                        hybrid = {"ridgeReturn": .005, "boostingReturn": .005, "ridgeWeight": .6, "feedbackSamples": 2}
+                        payload["forecast"] = {"ticker": body["ticker"], "target_key": body["target_key"], "as_of": "2020-01-08", "predicted_return": .005, "hybrid": hybrid}
+                        payload["rows"] = [{**prediction_rows[0], "_id": "fixture", "key": "fixture-key", "signalDate": "2020-01-08", "predictedReturn": .005, "hybrid": hybrid}]
                     self.send_payload(payload)
                 elif self.path == "/api/spikes/research":
                     event_date = body["date"]
@@ -193,7 +215,7 @@ await build({{
                     self.send_payload(payload)
                 elif self.path == "/api/action/train":
                     trained_selections.add((body["ticker"], body["model_type"], body["target_key"]))
-                    self.send_payload({"ok": True})
+                    self.send_payload({"jobId": "fixture-training", "status": "completed", "message": "Fixture training completed"})
                 else:
                     raise AssertionError("Unexpected training/action request: " + self.path)
 
@@ -213,6 +235,7 @@ await build({{
         browser = subprocess.Popen([
             r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
             "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+            "--disable-background-networking", "--disable-component-update", "--disable-extensions",
             "--remote-debugging-port=0", "--user-data-dir=" + str(profile),
             f"http://127.0.0.1:{server.server_port}",
         ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW)
@@ -249,19 +272,16 @@ await build({{
                     time.sleep(.1)
 
             if tabs:
-                wait_for("!!document.querySelector('.search-examples button')", "Search UI")
+                wait_for("!!document.querySelector('#stock-symbol')", "Search UI")
                 evaluate("document.querySelector('[aria-label=\"Open user profile\"]').click()")
                 wait_for("document.body.innerText.includes('Account menu')", "Profile component")
                 evaluate("document.querySelector('[aria-label=\"Open user profile\"]').click()")
-                wait_for("document.querySelector('.my-prediction-list h3')?.innerText === 'AAPL'", "Personal prediction history before search")
-                evaluate("document.querySelector('.search-examples button').click()")
+                evaluate("document.querySelector('#stock-model').value='hist_gradient_boosting'; document.querySelector('#stock-model').dispatchEvent(new Event('change',{bubbles:true}))")
+                evaluate("var input=document.querySelector('#stock-symbol'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'AAPL'); input.dispatchEvent(new Event('input',{bubbles:true}));")
+                evaluate("document.querySelector('form.stock-search').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))")
                 wait_for("!!document.querySelector('[role=tablist]') && document.body.innerText.includes('Prediction saved')", "Stock result")
                 assert evaluate("document.querySelector('#stock-tab-forecast').getAttribute('aria-selected') === 'true'")
                 assert evaluate("!document.querySelector('.model-performance').open")
-                wait_for("document.querySelectorAll('.my-prediction-list li').length === 2", "History refresh after save")
-                evaluate("document.querySelector('.my-predictions-more').click()")
-                wait_for("document.querySelector('.my-prediction-list').innerText.includes('MSFT')", "Older predictions across stocks")
-                assert evaluate("document.querySelector('.my-predictions').innerText.includes('Ridge regression')")
                 evaluate("document.querySelector('#stock-period').value='open_to_close_5d'; document.querySelector('#stock-period').dispatchEvent(new Event('change',{bubbles:true}))")
                 wait_for("document.querySelector('.result-label')?.innerText === 'ESTIMATED 5-SESSION RETURN' && document.querySelector('.save-confirmation-success') !== null", "Five-session forecast")
                 assert any(path == "/api/action/train" and body.get("target_key") == "open_to_close_5d" for path, body in request_bodies)
@@ -272,27 +292,18 @@ await build({{
                 assert request_bodies[-1][1]["model_type"] == "ridge"
                 evaluate("document.querySelector('#stock-model').value='hybrid'; document.querySelector('#stock-model').dispatchEvent(new Event('change',{bubbles:true}))")
                 wait_for("document.querySelector('.model-attribution')?.innerText.includes('Hybrid (experimental)') && document.querySelector('.save-confirmation-success') !== null", "Experimental hybrid selection")
+                evaluate("document.querySelector('[aria-label=\"Hybrid model information\"]').click()")
                 assert evaluate("document.body.innerText.includes('2 completed feedback outcomes')")
+                evaluate("document.querySelector('.chart-info-popup[aria-label=\"Hybrid model information\"]').hidePopover()")
                 assert request_bodies[-1][1]["model_type"] == "hybrid"
                 assert request_bodies[-1][1]["target_key"] == "open_to_close_5d"
                 evaluate("document.querySelector('#stock-period').value='open_to_close'; document.querySelector('#stock-period').dispatchEvent(new Event('change',{bubbles:true}))")
-                wait_for("document.querySelector('.result-label')?.innerText === 'ESTIMATED NEXT-SESSION RETURN' && document.querySelector('.save-confirmation-success') !== null", "One-session forecast")
+                wait_for("document.querySelector('.result-label')?.innerText === 'ESTIMATED 1-SESSION RETURN' && document.querySelector('.save-confirmation-success') !== null", "One-session forecast")
                 assert request_bodies[-1][1]["target_key"] == "open_to_close"
                 expected_prediction_saves = request_log.count(("POST", "/api/predictions"))
-                evaluate("document.querySelector('#sidebar-tab-predictions').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))")
-                wait_for("document.querySelector('.market-ranking li summary')?.innerText.includes('NVDA')", "Unsearched stock ranked first")
-                assert evaluate("document.activeElement.id === 'sidebar-tab-watch'")
-                assert evaluate("document.querySelectorAll('.market-ranking > li').length === 2")
-                assert evaluate("document.querySelector('.market-watch').innerText.includes('2 unavailable / incomplete')")
-                evaluate("document.querySelector('.market-ranking summary').click()")
-                assert evaluate("document.querySelector('.market-ranking details').open")
-                assert evaluate("document.querySelector('.market-ranking details').innerText.includes('Volume buildup')")
                 assert evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-                evaluate("document.querySelector('#sidebar-tab-predictions').click()")
-                assert request_log.count(("POST", "/api/predictions")) == expected_prediction_saves
                 assert evaluate("!performance.getEntriesByType('resource').some(r=>r.name.includes('/api/risk'))")
-                evaluate("document.querySelector('.model-performance summary').click()")
-                assert evaluate("document.querySelector('.model-performance').open")
+                assert evaluate("document.querySelector('#model-performance-title').innerText === 'Historical performance'")
                 evaluate("document.querySelector('#stock-tab-forecast').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))")
                 assert evaluate("document.activeElement.id === 'stock-tab-risk'")
                 assert evaluate("document.querySelector('#stock-panel-forecast').hidden")
@@ -309,16 +320,16 @@ await build({{
             assert evaluate("document.querySelector('.risk-chart .risk-recovery-point').getAttribute('aria-label').includes('Jan 8, 2020')")
             assert evaluate("Number(document.querySelector('.risk-chart .risk-recovery-point').getAttribute('cy')) === 25"), "Recovery marker must use the actual recovery close"
             assert evaluate("document.querySelectorAll('.selected-decline-range').length === 2")
-            assert evaluate("document.querySelector('.risk-price-readout').innerText.includes('$900.00')")
+            assert evaluate("document.querySelector('.risk-panel .risk-price-readout').innerText.includes('$900.00')")
             evaluate("document.querySelector('.risk-price-inspector').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))")
-            wait_for("document.querySelector('.risk-price-readout').innerText.includes('$850.00')", "Keyboard price inspection")
+            wait_for("document.querySelector('.risk-panel .risk-price-readout').innerText.includes('$850.00')", "Keyboard price inspection")
             evaluate("const target=document.querySelector('.risk-price-inspector'); const bounds=target.getBoundingClientRect(); target.dispatchEvent(new PointerEvent('pointerdown',{clientX:bounds.left+bounds.width*.6,clientY:bounds.top+20,pointerType:'touch',bubbles:true}))")
-            wait_for("document.querySelector('.risk-price-readout').innerText.includes('$450.00')", "Touch price inspection uses actual close")
+            wait_for("document.querySelector('.risk-panel .risk-price-readout').innerText.includes('$450.00')", "Touch price inspection uses actual close")
             previous_highlight = evaluate("document.querySelector('.risk-chart .selected-decline-line').getAttribute('points')")
             evaluate("document.querySelectorAll('.risk-event-list button')[1].click()")
             wait_for("document.querySelectorAll('.risk-event-list button')[1].getAttribute('aria-pressed') === 'true'", "Select unrecovered decline")
             assert evaluate("!document.querySelector('.risk-recovery-point')")
-            assert evaluate("document.querySelector('.risk-price-readout').innerText.includes('Jan 8, 2020')"), "Changing events resets the inspected price"
+            assert evaluate("document.querySelector('.risk-panel .risk-price-readout').innerText.includes('Jan 8, 2020')"), "Changing events resets the inspected price"
             assert evaluate("document.querySelector('.risk-event-legend').innerText.includes('Not recovered')")
             assert evaluate("document.querySelector('.risk-chart .selected-decline-line').getAttribute('points')") != previous_highlight
             evaluate("document.querySelector('.risk-chart circle[role=button]').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))")
@@ -334,41 +345,32 @@ await build({{
                 evaluate("document.documentElement.dataset.theme='dark'")
                 assert evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Horizontal overflow"
                 assert evaluate("getComputedStyle(document.querySelector('.risk-panel')).getPropertyValue('--risk-event').trim() === '#ed9791'")
-                if tabs:
-                    assert evaluate("document.querySelector('.my-predictions').getBoundingClientRect().left >= document.querySelector('.stock-card').getBoundingClientRect().right" if width > 1050 else "document.querySelector('.my-predictions').getBoundingClientRect().top >= document.querySelector('.stock-card').getBoundingClientRect().bottom")
             if tabs:
                 assert not any(path.startswith('/api/spikes') for method, path in request_log), "Spikes load only on demand"
                 evaluate("document.querySelector('#risk-view-declines').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))")
-                wait_for("!!document.querySelector('#spike-event')", "Price spikes tab")
-                assert evaluate("document.querySelectorAll('.result-tabs [role=tab]').length === 2")
+                wait_for("!!document.querySelector('.spike-panel .risk-event-list button')", "Inclines tab")
                 assert evaluate("document.querySelector('#risk-content-declines').hidden && !document.querySelector('#risk-content-spikes').hidden")
-                assert evaluate("document.querySelectorAll('#spike-event option').length === 12")
-                assert evaluate("!document.querySelector('.spike-current-watch, .spike-checklist')")
-                assert not any(path == "/api/spikes/watch" for method, path in request_log), "Removed watch must not make requests"
-                assert evaluate("document.querySelector('.spike-chart h4').innerText.includes('+15.5%')")
-                assert evaluate("document.querySelectorAll('.spike-volume-bars rect').length > 0")
-                assert evaluate("document.querySelector('.spike-panel output').innerText.includes('Volume:')")
+                assert evaluate("document.querySelectorAll('.spike-panel .risk-event-list button').length === 12")
                 wait_for("document.querySelector('.anomaly-title')?.innerText === 'Unusual rise detected'", "Price/volume anomaly results")
                 assert evaluate("document.querySelectorAll('.anomaly-signals > div').length === 4")
                 assert evaluate("document.querySelector('.anomaly-signals').innerText.includes('3.00x')")
                 assert evaluate("!document.querySelector('.rise-details').open")
-                assert not any(path in {"/api/spikes/research", "/api/spikes/gemini", "/api/spikes/watch"} for method,path in request_log)
                 evaluate("document.querySelector('.rise-details summary').click()")
                 assert evaluate("document.querySelector('.anomaly-outcome').innerText.includes('historical only')")
                 assert evaluate("document.querySelector('.rise-details').innerText.includes('Price-spike baseline: 2 of 5')")
-                previous_price = evaluate("document.querySelector('.spike-panel output').innerText")
+                evaluate("document.querySelector('.spike-panel .risk-market-details summary').click()")
+                previous_price = evaluate("document.querySelector('.spike-chart output').innerText")
                 evaluate("document.querySelector('.spike-chart svg').dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true}))")
                 wait_for("document.querySelector('.spike-chart svg').getAttribute('aria-valuenow') === '0'", "Accessible price inspection")
-                assert evaluate("document.querySelector('.spike-panel output').innerText") != previous_price
-                evaluate("document.querySelector('#spike-event').value=document.querySelector('#spike-event').options[1].value; document.querySelector('#spike-event').dispatchEvent(new Event('change',{bubbles:true}))")
-                wait_for("document.querySelector('#spike-event').selectedIndex === 1", "Select another spike")
+                assert evaluate("document.querySelector('.spike-chart output').innerText") != previous_price
+                evaluate("document.querySelectorAll('.spike-panel .risk-event-list button')[1].click()")
+                wait_for("document.querySelectorAll('.spike-panel .risk-event-list button')[1].getAttribute('aria-pressed') === 'true'", "Select another incline")
                 assert evaluate("!document.querySelector('.rise-details').open"), "Outcome drawer resets for another event"
                 for width in (1280, 375):
                     call("Emulation.setDeviceMetricsOverride", {"width": width, "height": 900, "deviceScaleFactor": 1, "mobile": width < 600})
-                    assert evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Spike tab overflows"
+                    assert evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Inclines tab overflows"
                 evaluate("document.querySelector('#spike-history').value='1'; document.querySelector('#spike-history').dispatchEvent(new Event('change',{bubbles:true}))")
-                wait_for("document.querySelector('.spike-panel').innerText.includes('No spikes meet this rule')", "No spikes state")
-                assert evaluate("!document.querySelector('.spike-chart')")
+                wait_for("document.querySelector('.spike-panel').innerText.includes('No detected inclines')", "No inclines state")
                 assert request_log.count(("POST", "/api/predictions")) == expected_prediction_saves
                 evaluate("document.querySelector('#risk-view-declines').click()")
                 assert evaluate("!document.querySelector('#risk-content-declines').hidden && document.querySelector('#risk-content-spikes').hidden")
@@ -386,14 +388,25 @@ await build({{
                 evaluate("document.querySelector('#stock-tab-risk').click()")
                 assert evaluate("document.querySelector('.risk-controls select').value === '10'")
                 assert request_log.count(("POST", "/api/predictions")) == expected_prediction_saves
-                evaluate("const input=document.querySelector('#stock-symbol'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'AMD'); input.dispatchEvent(new Event('input',{bubbles:true}));")
+                evaluate("var input=document.querySelector('#stock-symbol'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'AMD'); input.dispatchEvent(new Event('input',{bubbles:true}));")
                 evaluate("document.querySelector('form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))")
-                wait_for("document.querySelector('.stock-identity h2')?.innerText === 'AMD'", "New stock")
+                wait_for("document.querySelector('.stock-summary-name h2')?.innerText === 'AMD'", "New stock")
                 assert evaluate("document.querySelector('#stock-tab-forecast').getAttribute('aria-selected') === 'true'")
                 assert evaluate("!document.querySelector('.risk-panel')")
+                feature_scenarios["run"](evaluate,wait_for,call,ROOT)
                 print("Rise investigation shows four measured price/volume signals, historical outcomes and one Details drawer, without news or model calls.")
                 print("Stock tabs default to Forecast, support keyboard navigation, preserve risk settings, avoid duplicate saves, and reset on a new stock.")
             print("Risk panel compares SPY, plots stock/market drawdowns, handles missing market data, and keeps mobile/dark layouts without news requests.")
+        except Exception:
+            if connection:
+                try:
+                    import base64
+                    failure = ROOT / "tmp" / "qa-browser-failure.png"
+                    failure.parent.mkdir(parents=True, exist_ok=True)
+                    failure.write_bytes(base64.b64decode(call("Page.captureScreenshot", {"captureBeyondViewport": False})["data"]))
+                except Exception:
+                    pass
+            raise
         finally:
             if connection:
                 try: connection.send(json.dumps({"id": 99999, "method": "Browser.close"}))

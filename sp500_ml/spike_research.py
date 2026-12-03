@@ -8,6 +8,7 @@ import os
 import re
 
 import pandas as pd
+from .security import secure_service_url, reject_service_redirect
 import requests
 
 from .finnhub_news import fetch_company_news_range, FinnhubNewsError
@@ -39,14 +40,14 @@ def _rpc(kind, function, arguments):
     if not configured():
         raise RuntimeError("Convex research storage is not configured.")
     from urllib.parse import urlparse
-    url = os.environ["CONVEX_URL"].rstrip("/")
+    url = secure_service_url(os.environ["CONVEX_URL"])
     parsed = urlparse(url)
     if parsed.scheme != "https" and not (parsed.scheme == "http" and parsed.hostname in {"localhost", "127.0.0.1", "::1"}):
         raise ValueError("CONVEX_URL must use HTTPS")
     try:
         response = requests.post(url + "/api/" + kind, json={"path": "spikeResearch:" + function,
-            "args": {**arguments, "secret": os.environ["PREDICTION_STORE_SECRET"]}, "format": "json"}, timeout=30)
-        response.raise_for_status()
+            "args": {**arguments, "secret": os.environ["PREDICTION_STORE_SECRET"]}, "format": "json"}, timeout=30, allow_redirects=False)
+        reject_service_redirect(response)
         payload = response.json()
         if not isinstance(payload, dict) or payload.get("status") != "success":
             raise ValueError("Unconfirmed database operation")

@@ -1,0 +1,86 @@
+{
+  "Fine confidence, sizes and cap": {
+    "tested": 5879,
+    "qualified": 0,
+    "best": null
+  },
+  "Direction-specific confidence": {
+    "tested": 1323,
+    "qualified": 0,
+    "best": null
+  },
+  "SPY-regime confidence": {
+    "tested": 1323,
+    "qualified": 0,
+    "best": null
+  },
+  "Stock-volatility confidence": {
+    "tested": 1728,
+    "qualified": 0,
+    "best": null
+  },
+  "Single-weekday confidence": {
+    "tested": 225,
+    "qualified": 0,
+    "best": null
+  },
+  "Weekday-group confidence": {
+    "tested": 576,
+    "qualified": 0,
+    "best": null
+  },
+  "Classifier probability blend": {
+    "tested": 540,
+    "qualified": 3,
+    "best": [
+      "CatBoost share 0.9 with Pooled logistic C=1; confidence 0.6; flip 3; keep 0.75",
+      [
+        [
+          1.1354636648678589,
+          617,
+          1116
+        ],
+        [
+          1.0904329889149598,
+          809,
+          1512
+        ]
+      ]
+    ]
+  },
+  "Classifier agreement gate": {
+    "tested": 108,
+    "qualified": 0,
+    "best": null
+  },
+  "Own intraday confirmation": {
+    "tested": 189,
+    "qualified": 0,
+    "best": null
+  },
+  "Peer intraday confirmation": {
+    "tested": 189,
+    "qualified": 0,
+    "best": null
+  },
+  "Stock-and-peer confirmation": {
+    "tested": 189,
+    "qualified": 0,
+    "best": null
+  },
+  "SPY-return confirmation": {
+    "tested": 135,
+    "qualified": 0,
+    "best": null
+  },
+  "Calibration-maximum cap multiplier": {
+    "tested": 72,
+    "qualified": 0,
+    "best": null
+  },
+  "Confidence-linked reversal size": {
+    "tested": 180,
+    "qualified": 0,
+    "best": null
+  }
+}

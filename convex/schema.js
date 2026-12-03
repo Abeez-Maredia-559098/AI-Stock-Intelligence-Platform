@@ -87,6 +87,12 @@ export const marketScanFields = {
       checks: v.array(v.object({id: v.string(), status: v.union(v.literal("met"), v.literal("not_met"), v.literal("unknown")), value: v.union(v.number(), v.null())}))}))})),
 };
 export default defineSchema({
+  // Legacy channel fields remain readable for existing records; notification APIs accept email only.
+  notificationPreferences: defineTable({ownerId:v.string(),enabled:v.boolean(),channel:v.union(v.literal("email"),v.literal("sms")),updatedAt:v.number(),email:v.optional(v.string()),sms:v.optional(v.string()),emailVerifiedAt:v.optional(v.number()),smsVerifiedAt:v.optional(v.number()),verificationDay:v.optional(v.string()),verificationCount:v.optional(v.number())}).index("by_owner",["ownerId"]),
+  notificationChallenges: defineTable({ownerId:v.string(),channel:v.union(v.literal("email"),v.literal("sms")),destination:v.string(),digest:v.string(),attempts:v.number(),createdAt:v.number(),expiresAt:v.number()}).index("by_owner_channel",["ownerId","channel"]),
+  notifications: defineTable({ownerId:v.string(),predictionId:v.id("predictions"),title:v.string(),body:v.string(),createdAt:v.number(),readAt:v.optional(v.number())}).index("by_owner",["ownerId"]).index("by_prediction",["predictionId"]),
+  notificationDeliveries: defineTable({ownerId:v.string(),notificationId:v.id("notifications"),channel:v.union(v.literal("email"),v.literal("sms")),destination:v.string(),state:v.union(v.literal("queued"),v.literal("processing"),v.literal("accepted"),v.literal("failed"),v.literal("unknown"),v.literal("skipped")),createdAt:v.number(),claimedAt:v.optional(v.number()),finishedAt:v.optional(v.number()),providerId:v.optional(v.string()),error:v.optional(v.string())}).index("by_state",["state"]).index("by_state_channel",["state","channel"]).index("by_notification",["notificationId"]),
+
   marketIndicatorDetails: defineTable({ticker: v.string(), expectedSession: v.string(), enhanced: indicatorDetails.fields.enhanced}).index("by_ticker", ["ticker"]),
   marketScans: defineTable({key: v.string(), scan: v.object(marketScanFields)}).index("by_key", ["key"]),
   insiderTransactions: defineTable(insiderTransactionFields).index("by_key", ["key"]).index("by_ticker_accepted", ["ticker", "acceptedAt"]),

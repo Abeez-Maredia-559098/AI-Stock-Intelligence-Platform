@@ -1,0 +1,40 @@
+{
+  "snapshot_sha256": "06bc6f54b052e6f97a3f67fe9321ca2b85d3de8f7da54cea381d58dd7cfeeace",
+  "sorted_pool": [
+    "AAPL",
+    "JNJ",
+    "JPM",
+    "MSFT",
+    "NVDA",
+    "XOM"
+  ],
+  "baseline": [
+    [
+      1.1435464514137585,
+      547,
+      1116
+    ],
+    [
+      1.1015861072324444,
+      737,
+      1512
+    ]
+  ],
+  "controls": [
+    {
+      "period": "Earlier",
+      "always_up_correct": 603,
+      "forecasts": 1116,
+      "always_up_accuracy": 0.5403225806451613,
+      "zero_return_mae_pp": 1.1401169566774412
+    },
+    {
+      "period": "Later",
+      "always_up_correct": 778,
+      "forecasts": 1512,
+      "always_up_accuracy": 0.5145502645502645,
+      "zero_return_mae_pp": 1.0929277035119669
+    }
+  ],
+  "note": "Baseline audit: this run refits the named algorithm on the current frozen snapshot, with the application's sorted pool symbols. It does NOT reproduce the older report's later baseline (1.0986 pp MAE, 51.32% direction). The refitted baseline here is 1.101586 pp and 48.74%; do not treat the two reports as identical-baseline replications. The unsorted preliminary run is preserved separately and excluded from winner selection."
+}

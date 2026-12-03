@@ -1,0 +1,5 @@
+const ORIGINAL=[{id:'q4',label:'Q4 2025 · development',from:'2024-01-01',to:'2025-12-31',testSessions:63},{id:'q1',label:'Q1 2026 · retrospective extension',from:'2024-01-01',to:'2026-03-31',testSessions:61}];
+function recentCutoff(latest,now=new Date()){if(!latest)return null;const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit'}).formatToParts(now).map(p=>[p.type,p.value]));const end=new Date(Date.UTC(Number(parts.year),Number(parts.month)-1,0)).toISOString().slice(0,10);return latest<end?latest:end;}
+function recent(to){if(!/^\d{4}-\d{2}-\d{2}$/.test(to||''))return null;return {id:'recent',label:'Recent 21 sessions · completed-month cutoff',from:null,to,testSessions:21,minTrain:252,maxRows:295,resultKey:'recent-'+to,exploratory:true};}
+function options(period){return {mode:'ablation',from:period.from,to:period.to,maxRows:period.maxRows||2500,testSessions:period.testSessions,minTrain:period.minTrain||252,retrainEvery:21,epochs:30};}
+module.exports={ORIGINAL,recent,recentCutoff,options};

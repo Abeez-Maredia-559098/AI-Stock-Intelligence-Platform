@@ -56,6 +56,15 @@ def train_model(
     target_key: str = "open_to_close",
 ) -> None:
     ticker = _normalize_ticker(ticker)
+    if model_type == "self_learning_catboost":
+        from .learning_dashboard import train
+        return train(ticker, target_key, entry_threshold, transaction_cost_bps)
+    if model_type == "pooled_catboost":
+        from .catboost_dashboard import train
+        return train(ticker, target_key, entry_threshold, transaction_cost_bps)
+    if model_type == "peer_confirmed_ridge":
+        from .peer_confirmed_ridge import train
+        return train(ticker, target_key, entry_threshold, transaction_cost_bps)
     if model_type not in MODEL_TYPES:
         raise ValueError(f"Model must be one of: {', '.join(MODEL_TYPES)}")
     if target_key not in MODEL_TARGETS:
@@ -183,6 +192,15 @@ def _forecast_latest_close(
     *, model_path=None, prices=None,
 ) -> tuple[dict, str, Path]:
     """Forecast next-session open-to-close return from the latest completed session."""
+    if model_type == "self_learning_catboost":
+        from .learning_dashboard import predict as predict_learning
+        return predict_learning(ticker, target_key, model_path=model_path)
+    if model_type == "pooled_catboost":
+        from .catboost_dashboard import predict as predict_catboost
+        return predict_catboost(ticker, target_key, model_path=model_path)
+    if model_type == "peer_confirmed_ridge":
+        from .peer_confirmed_ridge import predict as predict_peer
+        return predict_peer(ticker, target_key, model_path=model_path)
     ticker = _normalize_ticker(ticker)
     if target_key not in MODEL_TARGETS:
         raise ValueError(f"Target must be one of: {', '.join(MODEL_TARGETS.keys())}")

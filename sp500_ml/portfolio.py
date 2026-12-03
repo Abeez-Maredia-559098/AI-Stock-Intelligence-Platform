@@ -204,6 +204,29 @@ def _value(holdings, date, prices, names):
     return {"priceDate": date, "holdings": positions, "summary": {"holdingsCount": len(positions), "totalValue": total, "totalCost": cost, "profitLoss": total - cost, "returnPct": 100 * (total / cost - 1) if cost else None, "effectiveHoldings": 1 / hhi if hhi else 0}, "findings": findings, "note": ("Some purchase prices are estimated from Yahoo price bars, not actual execution prices; daily-close estimates ignore purchase time. Profit/loss and returns using estimates are approximate. " if any(row.get("purchasePriceEstimated") for row in holdings) else "") + "Uses a common saved completed closing date. Prices may be delayed. Cash, fees, dividends and taxes are excluded; a zero average cost has no defined percentage return. No real orders are placed."}
 
 
+def _add_price_history(result, input_holdings, series):
+    history, missing = [], []
+    for holding in result["holdings"]:
+        symbol = holding["symbol"]
+        purchases = [str(row.get("purchaseDateTime", "")) for row in input_holdings if str(row.get("symbol", "")).strip().upper().replace(".", "-") == symbol]
+        if not purchases:
+            # New simulated positions start at the common saved trade close.
+            start = result["priceDate"]
+        elif any(not value for value in purchases):
+            missing.append(symbol + ": purchase date missing for one or more lots")
+            continue
+        else:
+            from .purchase_price import parse_purchase
+            start = min(parse_purchase(value).date().isoformat() for value in purchases)
+        points = [{"date": day, "close": value} for day, value in sorted(series[symbol].items()) if start <= day <= result["priceDate"]]
+        if not points:
+            missing.append(symbol + ": no saved closes after purchase date")
+            continue
+        history.append({"symbol": symbol, "company": holding["company"], "purchaseDate": start, "partial": points[0]["date"] > start, "points": points})
+    result["priceHistory"] = history
+    result["historyMissing"] = missing
+
+
 def analyze(body, directory, loader=stored_closes):
     if not isinstance(body, dict):
         raise ValueError("Enter portfolio holdings.")
@@ -215,22 +238,7 @@ def analyze(body, directory, loader=stored_closes):
         return series[symbol]
     date, prices, names = _quotes([row["symbol"] for row in holdings], directory, cached_loader)
     result = _value(holdings, date, prices, names)
-    history, missing = [], []
-    for holding in holdings:
-        symbol = holding["symbol"]
-        purchases = [str(row.get("purchaseDateTime", "")) for row in body["holdings"] if str(row.get("symbol", "")).strip().upper().replace(".", "-") == symbol]
-        if not purchases or any(not value for value in purchases):
-            missing.append(symbol + ": purchase date missing for one or more lots")
-            continue
-        from .purchase_price import parse_purchase
-        start = min(parse_purchase(value).date().isoformat() for value in purchases)
-        points = [{"date": day, "close": value} for day, value in sorted(series[symbol].items()) if start <= day <= date]
-        if not points:
-            missing.append(symbol + ": no saved closes after purchase date")
-            continue
-        history.append({"symbol": symbol, "company": names[symbol], "purchaseDate": start, "partial": points[0]["date"] > start, "points": points})
-    result["priceHistory"] = history
-    result["historyMissing"] = missing
+    _add_price_history(result, body["holdings"], series)
     return result
 
 
@@ -296,7 +304,14 @@ def simulate_batch(body, directory, loader=stored_closes):
             raise ValueError(f"Trade {index}: the {action} simulation limit is {limit:g} {symbol} shares.")
         seen.add(symbol)
         trades.append({"action": action, "symbol": symbol, "shares": shares})
-    date, prices, names = _quotes(sorted(set(owned) | {trade["symbol"] for trade in trades}), directory, loader)
+    series = {}
+
+    def cached_loader(symbol):
+        if symbol not in series:
+            series[symbol] = loader(symbol)
+        return series[symbol]
+
+    date, prices, names = _quotes(sorted(set(owned) | {trade["symbol"] for trade in trades}), directory, cached_loader)
     before = _value(holdings, date, prices, names)
     working, results = holdings, []
     for trade in trades:
@@ -307,7 +322,9 @@ def simulate_batch(body, directory, loader=stored_closes):
         results.append({**result["trade"], "assessment": result["assessment"]})
         working = [{"symbol": row["symbol"], "shares": row["shares"], "avgPrice": row["avgPrice"]}
                    for row in result["after"]["holdings"]]
-    return {"before": before, "after": _value(working, date, prices, names), "trades": results,
+    after = _value(working, date, prices, names)
+    _add_price_history(after, body["holdings"], series)
+    return {"before": before, "after": after, "trades": results,
             "summary": {"tradeCount": len(results),
                         "totalBuyValue": sum(row["tradeValue"] for row in results if row["action"] == "BUY"),
                         "totalSellValue": sum(row["tradeValue"] for row in results if row["action"] == "SELL"),

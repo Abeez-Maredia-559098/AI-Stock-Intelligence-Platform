@@ -1,0 +1,13 @@
+const router=require('express').Router(),books=require('../services/portfolioBooks'),explore=require('../services/exploration');
+const handler=fn=>async(req,res,next)=>{try{res.json(await fn(req));}catch(e){next(e);}};
+router.get('/portfolios',handler(r=>books.list(r.query.kind)));
+router.post('/portfolios',handler(r=>books.create(r.body)));
+router.get('/portfolios/:id',handler(r=>books.detail(r.params.id)));
+router.put('/portfolios/:id',handler(r=>books.update(r.params.id,r.body)));
+router.post('/portfolios/:id/snapshot',handler(r=>books.capture(r.params.id)));
+router.post('/portfolios/:id/events',handler(r=>books.act(r.params.id,r.body)));
+router.post('/portfolio-risk',handler(r=>require('../services/portfolioRiskInsights').report(r.body)));
+router.get('/compare',handler(r=>explore.comparison(r.query)));
+router.get('/errors',handler(r=>explore.errors(r.query)));
+router.get('/news-timeline/:symbol',handler(r=>require('../services/newsTimeline').timeline(r.params.symbol,r.query.id)));
+module.exports=router;

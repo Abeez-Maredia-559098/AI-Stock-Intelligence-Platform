@@ -1,0 +1,254 @@
+[
+  {
+    "family": "Fine blend/upward cutoff/sizes",
+    "tested": 3025,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Single direction/regime/group cutoff",
+    "tested": 2592,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Paired fine direction-cell cutoffs",
+    "tested": 2376,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "SPY-momentum-specific confidence",
+    "tested": 1944,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Stock-momentum-specific confidence",
+    "tested": 1296,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Direction-cell probability blend",
+    "tested": 1620,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Paired direction-cell probability blend",
+    "tested": 3168,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Three-classifier probability blend",
+    "tested": 270,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Log-odds blend and cutoff shift",
+    "tested": 270,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Group/regime magnitude-cap multiplier",
+    "tested": 378,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Up/down reversal-size asymmetry",
+    "tested": 225,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Confidence-excess reversal size",
+    "tested": 108,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Joint underlying calibration and hybrid",
+    "tested": 3374,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Matched calibration correction: stock volatility",
+    "tested": 225,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Matched calibration correction: SPY regime",
+    "tested": 225,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Matched calibration correction: joint stock/SPY regime",
+    "tested": 225,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Three-cell confidence adjustments",
+    "tested": 10560,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Observed-volume confidence",
+    "tested": 1296,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Range-to-volatility confidence",
+    "tested": 1296,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Five-peer intraday-breadth confidence",
+    "tested": 864,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Fixed probability temperature",
+    "tested": 189,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Volume percentile and directional adjustments",
+    "tested": 21167,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Additional volume-conditioned cell adjustment",
+    "tested": 3240,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Smooth volume-confidence adjustment",
+    "tested": 1080,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Volume-percentile ramp",
+    "tested": 480,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Volume-conditioned probability blend",
+    "tested": 1296,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Volume-conditioned magnitude cap",
+    "tested": 144,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Volume-conditioned forecast sizes",
+    "tested": 450,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Volume and range corroboration",
+    "tested": 486,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Volume-matched stock calibration",
+    "tested": 150,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Joint local confidence surface",
+    "tested": 21608,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Smooth confidence-dependent reversal magnitude",
+    "tested": 432,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Joint SPY horizon and directional confidence",
+    "tested": 14175,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Two-horizon SPY confirmation",
+    "tested": 324,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Training-percentile SPY momentum cutoff",
+    "tested": 540,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Fine upward-only SPY cutoff and sizes",
+    "tested": 7875,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Signal-strength-conditioned upward confidence",
+    "tested": 324,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Small-forecast directional reversal sizes",
+    "tested": 225,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Fine calibration around 45/55 baseline",
+    "tested": 8100,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Direction-dependent calibration bias",
+    "tested": 225,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Volatility-dependent global bias share",
+    "tested": 243,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Power-shaped forecast magnitude",
+    "tested": 54,
+    "qualified": 0,
+    "best": null
+  }
+]

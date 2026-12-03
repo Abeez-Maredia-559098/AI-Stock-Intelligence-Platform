@@ -1,0 +1,128 @@
+{
+  "Global shrinkage": null,
+  "Bias strength": null,
+  "Stock-median bias": [
+    "Stock-median bias share 1; size 0.25",
+    [
+      [
+        1.1372036385683748,
+        583,
+        1116
+      ],
+      [
+        1.0924260065216689,
+        775,
+        1512
+      ]
+    ]
+  ],
+  "Mean-bias": null,
+  "SPY-regime bias": [
+    "SPY-regime bias share 1; size 0.1",
+    [
+      [
+        1.139156514237369,
+        589,
+        1116
+      ],
+      [
+        1.0938154671105766,
+        756,
+        1512
+      ]
+    ]
+  ],
+  "Stock/SPY-regime bias": [
+    "Stock/SPY-regime bias share 1; size 0.25",
+    [
+      [
+        1.137173146999605,
+        585,
+        1116
+      ],
+      [
+        1.093036986577171,
+        753,
+        1512
+      ]
+    ]
+  ],
+  "Recent": null,
+  "Weighted-median": null,
+  "Validation-tuned": null,
+  "Affine": [
+    "Affine slope 0.1 with calibrated intercept",
+    [
+      [
+        1.1374413065592854,
+        605,
+        1116
+      ],
+      [
+        1.09292267518065,
+        777,
+        1512
+      ]
+    ]
+  ],
+  "CatBoost direction": [
+    "CatBoost direction; reversal confidence 0.5; size 0.5",
+    [
+      [
+        1.1381769113156068,
+        576,
+        1116
+      ],
+      [
+        1.0922910093176776,
+        771,
+        1512
+      ]
+    ]
+  ],
+  "Pooled logistic C=0.1": [
+    "Pooled logistic C=0.1; reversal confidence 0.5; size 0.1",
+    [
+      [
+        1.140116831055676,
+        578,
+        1116
+      ],
+      [
+        1.092765881284546,
+        778,
+        1512
+      ]
+    ]
+  ],
+  "Pooled logistic C=1": [
+    "Pooled logistic C=1; reversal confidence 0.5; size 0.1",
+    [
+      [
+        1.1400708205867849,
+        571,
+        1116
+      ],
+      [
+        1.0927034093697556,
+        782,
+        1512
+      ]
+    ]
+  ],
+  "Stock logistic": [
+    "Stock logistic; reversal confidence 0.55; size 0.1",
+    [
+      [
+        1.1397031075264832,
+        572,
+        1116
+      ],
+      [
+        1.0930642288075645,
+        782,
+        1512
+      ]
+    ]
+  ]
+}

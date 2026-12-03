@@ -31,7 +31,7 @@ class FastPredictionSaveTests(unittest.TestCase):
             store._prepared_save(signed, "alice", "AAPL", "ridge", "open_to_close")
 
     def test_all_models_reuse_verified_forecast_and_confirm_in_one_mutation(self):
-        for model in ("ridge", "hist_gradient_boosting", "hybrid"):
+        for model in ("ridge", "hist_gradient_boosting", "hybrid", "peer_confirmed_ridge", "pooled_catboost", "self_learning_catboost"):
             row = {"_id": "id", "key": "key", "ticker": "AAPL", "modelType": model, "targetKey": "open_to_close",
                    "modelHash": "hash", "signalDate": "2026-07-02", "predictedReturn": .02}
             record = dict(self.record)

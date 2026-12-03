@@ -1,0 +1,9 @@
+{
+  "model": "peer_confirmed_ridge",
+  "rule_version": "calm_middle_0175_0100_size6_v1",
+  "historical_parity": {"period": "2025-11-05 to 2026-11-05", "forecasts": 1512, "correct": 825, "mae_pp": 1.0902321313006489},
+  "artifact_smoke": {"ticker": "AAPL", "modelReady": true, "artifactIntegrity": "verified", "saved_input_date": "2026-11-10"},
+  "scope": ["AAPL", "MSFT", "NVDA", "JPM", "XOM", "JNJ"],
+  "target": "open_to_close",
+  "note": "Historical scores are pooled exploratory research. The app refreshes all peers before searching. No fresh holdout or live accuracy claim is made."
+}

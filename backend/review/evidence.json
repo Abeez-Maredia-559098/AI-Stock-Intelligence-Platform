@@ -1,0 +1,152 @@
+{
+  "generatedAt": "2026-10-18T03:36:07.939Z",
+  "storage": {
+    "priceRows": 1223776,
+    "stocks": 505,
+    "latestPriceDate": "2026-10-16"
+  },
+  "modelB": {
+    "total": 503,
+    "ready": 496,
+    "categories": {
+      "sec_missing": 501,
+      "historical_news": 6,
+      "training": 6,
+      "live_news": 1
+    }
+  },
+  "successful": {
+    "symbol": "ZTS",
+    "status": "completed",
+    "error": null,
+    "last_forecast": "2026-10-16"
+  },
+  "skipped": {
+    "symbol": "ECHO",
+    "issues": [
+      {
+        "code": "historical_news",
+        "stage": "history",
+        "horizonDays": 1,
+        "blocking": true,
+        "message": "1-session Model B has 96 eligible training rows; at least 100 with recent prior news are required."
+      },
+      {
+        "code": "training",
+        "stage": "train",
+        "horizonDays": 1,
+        "blocking": true,
+        "message": "No saved 1-session Model B. Train after input coverage is ready."
+      },
+      {
+        "code": "historical_news",
+        "stage": "history",
+        "horizonDays": 5,
+        "blocking": true,
+        "message": "5-session Model B has 95 eligible training rows; at least 100 with recent prior news are required."
+      },
+      {
+        "code": "training",
+        "stage": "train",
+        "horizonDays": 5,
+        "blocking": true,
+        "message": "No saved 5-session Model B. Train after input coverage is ready."
+      },
+      {
+        "code": "sec_missing",
+        "stage": "sec",
+        "blocking": false,
+        "message": "No SEC filing dates stored. Current Model B can run, but this does not establish that no filings occurred."
+      }
+    ]
+  },
+  "evaluated": {
+    "id": 1992,
+    "symbol": "ZTS",
+    "variant": "market",
+    "as_of_date": "2026-10-14",
+    "horizon": "next_trading_day",
+    "predicted_return_pct": -0.21984964609146118,
+    "predicted_price": 75.1244761149723,
+    "actual_return_pct": 4.157254901523659,
+    "actual_close": 78.41999816894531,
+    "direction_correct": 0,
+    "created_at": "2026-10-14 23:55:40",
+    "evaluated_at": "2026-10-16 22:06:55",
+    "outcome_date": null
+  },
+  "integrity": {
+    "complete": 503,
+    "issues": 0,
+    "supportedYears": [
+      2025,
+      2026,
+      2027,
+      2028
+    ]
+  },
+  "daily": {
+    "matchedOutcomes": 1496,
+    "dates": 3,
+    "scores": [
+      {
+        "method": "market",
+        "count": 1496,
+        "mae": 1.8316197314512739,
+        "rmse": 2.6898886535609177,
+        "directionalAccuracy": 52.74064171122995
+      },
+      {
+        "method": "zero_return",
+        "count": 1496,
+        "mae": 1.794213170436901,
+        "rmse": 2.59639789043114,
+        "directionalAccuracy": 0
+      }
+    ],
+    "wins": [
+      {
+        "method": "market",
+        "beating": 238,
+        "tied": 0,
+        "behind": 262,
+        "compared": 500
+      }
+    ]
+  },
+  "weekly": {
+    "matchedOutcomes": 0,
+    "dates": 0,
+    "scores": [
+      {
+        "method": "market",
+        "count": 0,
+        "mae": null,
+        "rmse": null,
+        "directionalAccuracy": null
+      },
+      {
+        "method": "zero_return",
+        "count": 0,
+        "mae": null,
+        "rmse": null,
+        "directionalAccuracy": null
+      }
+    ],
+    "wins": [
+      {
+        "method": "market",
+        "beating": 0,
+        "tied": 0,
+        "behind": 0,
+        "compared": 0
+      }
+    ]
+  },
+  "limits": [
+    "Operational completion does not demonstrate predictive accuracy.",
+    "Historical news availability remains retrospective/unverified.",
+    "Five-session outcomes require every expected session price.",
+    "Research resume reuses frozen inputs and completed stock/seed results."
+  ]
+}

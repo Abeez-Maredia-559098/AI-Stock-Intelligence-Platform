@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict');
+const fs=require('fs'),path=require('path');
+const monitor=require('../services/crashMonitor'),replay=require('../services/crashReplay');
+const dir=path.join(__dirname,'..','crash-data');
+const prices=monitor.csv(fs.readFileSync(path.join(dir,'sp500.csv'),'utf8'),'index');
+const vix=monitor.csv(fs.readFileSync(path.join(dir,'vix.csv'),'utf8'),'VIX');
+const result=replay.buildReplay(prices,vix,'2020-02-19');
+assert(result.rows.some(r=>r.date==='2020-03-23'));
+const peak=result.rows.find(r=>r.date==='2020-02-19');assert(Math.abs(peak.drawdown)<1e-9);
+const trough=result.rows.find(r=>r.date==='2020-03-23');assert(Math.abs(trough.drawdown-result.episode.drawdown)<1e-9);
+assert(result.rows.every(r=>r.sma200>0));
+const recovery=replay.buildReplay(prices,vix,'2020-02-19','recovery');assert.equal(recovery.through,'2020-08-18');
+const old=replay.buildReplay(prices,vix,'1987-08-25');assert(old.rows.every(r=>r.vix===null&&r.band==='Incomplete'));
+const cutoff=prices.findIndex(r=>r.date==='2020-03-23');
+const limited=replay.buildReplay(prices.slice(0,cutoff+1),vix.filter(v=>v.date<='2020-03-23'),'2020-02-19');
+assert.deepEqual(limited.rows.find(r=>r.date===peak.date),peak,'Earlier price, moving average and signals cannot depend on future rows');
+assert.throws(()=>replay.buildReplay(prices,vix,'1900-01-01'),/Select a peak/);
+assert.throws(()=>replay.buildReplay(prices,vix,'2020-02-19','invalid'),/View must/);
+for(const e of monitor.getAnalysis().episodes){const r=replay.buildReplay(prices,vix,e.peakDate);assert(r.rows.length>0);assert(r.rows.some(row=>row.date===e.peakDate));}
+console.log('PASS: every episode, peak and trough drawdowns, recovery window, causal snapshots, missing VIX and invalid selections');

@@ -11,6 +11,7 @@
 import type * as datasets from "../datasets.js";
 import type * as insiderTransactions from "../insiderTransactions.js";
 import type * as marketWatch from "../marketWatch.js";
+import type * as notifications from "../notifications.js";
 import type * as predictions from "../predictions.js";
 import type * as spikeResearch from "../spikeResearch.js";
 import type * as spikeWatch from "../spikeWatch.js";
@@ -25,6 +26,7 @@ declare const fullApi: ApiFromModules<{
   datasets: typeof datasets;
   insiderTransactions: typeof insiderTransactions;
   marketWatch: typeof marketWatch;
+  notifications: typeof notifications;
   predictions: typeof predictions;
   spikeResearch: typeof spikeResearch;
   spikeWatch: typeof spikeWatch;

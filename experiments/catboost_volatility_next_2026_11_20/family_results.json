@@ -1,0 +1,161 @@
+{
+  "Fine group confidence and blend": {
+    "tested": 6299,
+    "qualified": 141,
+    "best": [
+      "Confidence 0.615/0.615/0.55; flip 3; keep 1; CB share 0.9",
+      [
+        [
+          1.1347145681381505,
+          622,
+          1116
+        ],
+        [
+          1.0899597414800186,
+          816,
+          1512
+        ]
+      ]
+    ]
+  },
+  "Group-specific reversal size": {
+    "tested": 1125,
+    "qualified": 0,
+    "best": null
+  },
+  "Group-specific retained size": {
+    "tested": 1500,
+    "qualified": 0,
+    "best": null
+  },
+  "Group-specific probability blend": {
+    "tested": 1000,
+    "qualified": 0,
+    "best": null
+  },
+  "Direction-specific group thresholds": {
+    "tested": 432,
+    "qualified": 0,
+    "best": null
+  },
+  "Direction-specific group thresholds paired": {
+    "tested": 1440,
+    "qualified": 4,
+    "best": [
+      "Direction-specific group thresholds: Cells 4/5; shifts -0.025/-0.025; flip 3; keep 1",
+      [
+        [
+          1.1347145681381505,
+          622,
+          1116
+        ],
+        [
+          1.0900461289531975,
+          815,
+          1512
+        ]
+      ]
+    ]
+  },
+  "SPY-regime-specific group thresholds": {
+    "tested": 432,
+    "qualified": 3,
+    "best": [
+      "SPY-regime-specific group thresholds: Cell 5; shift -0.025; flip 5; keep 0.75",
+      [
+        [
+          1.134765172373241,
+          622,
+          1116
+        ],
+        [
+          1.090192863866402,
+          816,
+          1512
+        ]
+      ]
+    ]
+  },
+  "SPY-regime-specific group thresholds paired": {
+    "tested": 1440,
+    "qualified": 42,
+    "best": [
+      "SPY-regime-specific group thresholds: Cells 3/5; shifts -0.025/-0.025; flip 5; keep 0.75",
+      [
+        [
+          1.1344752613361926,
+          623,
+          1116
+        ],
+        [
+          1.0901261892431253,
+          816,
+          1512
+        ]
+      ]
+    ]
+  },
+  "Weekday-specific group thresholds": {
+    "tested": 360,
+    "qualified": 5,
+    "best": [
+      "Group 2 weekday 1; threshold shift -0.025; flip 5; keep 0.75",
+      [
+        [
+          1.134395021800207,
+          620,
+          1116
+        ],
+        [
+          1.0893467238822907,
+          815,
+          1512
+        ]
+      ]
+    ]
+  },
+  "Group-specific calibration caps": {
+    "tested": 2304,
+    "qualified": 0,
+    "best": null
+  },
+  "Group-specific disagreement blend": {
+    "tested": 768,
+    "qualified": 0,
+    "best": null
+  },
+  "Three-classifier group-gated blend": {
+    "tested": 288,
+    "qualified": 0,
+    "best": null
+  },
+  "Volatility-specific raw scales": {
+    "tested": 1152,
+    "qualified": 3,
+    "best": [
+      "Raw scale 0.1/0.075/0.075; recency mix 0.75; flip 4; keep 0.75",
+      [
+        [
+          1.1344235845689856,
+          621,
+          1116
+        ],
+        [
+          1.0902604319933569,
+          814,
+          1512
+        ]
+      ]
+    ]
+  },
+  "Volatility-matched stock correction": {
+    "tested": 300,
+    "qualified": 0,
+    "best": null
+  },
+  "Weekday-matched stock correction": {
+    "tested": 216,
+    "qualified": 0,
+    "best": null
+  }
+}

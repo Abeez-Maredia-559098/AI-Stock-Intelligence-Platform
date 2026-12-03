@@ -21,7 +21,9 @@ from uuid import uuid4
 from types import SimpleNamespace
 
 import pandas as pd
+from .security import secure_service_url, reject_service_redirect
 import requests
+from .http_client import http
 
 _cache = OrderedDict()
 _cache_size = 0
@@ -35,9 +37,9 @@ def rpc(kind, function, args):
     load_environment()
     if not configured():
         raise RuntimeError("Convex data storage is not configured. Set CONVEX_URL and PREDICTION_STORE_SECRET.")
-    response = requests.post(os.environ["CONVEX_URL"].rstrip("/") + "/api/" + kind,
-        json={"path": "datasets:" + function, "args": {**args, "secret": os.environ["PREDICTION_STORE_SECRET"]}, "format": "json"}, timeout=60)
-    response.raise_for_status()
+    response = http.post(secure_service_url(os.environ["CONVEX_URL"]) + "/api/" + kind,
+        json={"path": "datasets:" + function, "args": {**args, "secret": os.environ["PREDICTION_STORE_SECRET"]}, "format": "json"}, timeout=60, allow_redirects=False)
+    reject_service_redirect(response)
     result = response.json()
     if result.get("status") != "success":
         detail = str(result.get("errorMessage", "Unknown database error")).replace(os.environ["PREDICTION_STORE_SECRET"], "[redacted]")
@@ -84,8 +86,8 @@ def read_bytes(key, meta=None):
         if digest in _cache:
             _cache.move_to_end(digest)
             return _cache[digest]
-    response = requests.get(meta["url"], timeout=90)
-    response.raise_for_status()
+    response = http.get(meta["url"], timeout=90)
+    reject_service_redirect(response)
     packed = response.content
     if hashlib.sha256(packed).hexdigest() != meta["sha256"]:
         raise RuntimeError(f"Convex upload integrity failed: {key}")
@@ -109,8 +111,8 @@ def write_bytes(key, content, modified_at=None):
         return current
     packed = gzip.compress(content, mtime=0)
     upload = rpc("mutation", "uploadUrl", {})
-    response = requests.post(upload, data=packed, headers={"Content-Type": "application/gzip"}, timeout=120)
-    response.raise_for_status()
+    response = http.post(upload, data=packed, headers={"Content-Type": "application/gzip"}, timeout=120, allow_redirects=False)
+    reject_service_redirect(response)
     return rpc("mutation", "commit", {"key": key, "storageId": response.json()["storageId"],
         "sha256": hashlib.sha256(packed).hexdigest(), "contentSha256": digest, "size": len(content),
         "modifiedAt": (time.time() if modified_at is None else modified_at) * 1000,

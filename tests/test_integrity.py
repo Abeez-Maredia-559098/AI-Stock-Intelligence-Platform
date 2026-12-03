@@ -259,7 +259,7 @@ class ShortHistoryTests(unittest.TestCase):
 
 
 class StockDirectoryTests(unittest.TestCase):
-    def test_directory_uses_cached_names_and_only_local_symbols(self):
+    def test_directory_uses_current_constituent_snapshot(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             fundamentals = root / "fundamentals"
@@ -269,7 +269,7 @@ class StockDirectoryTests(unittest.TestCase):
             (fundamentals / "company_tickers.json").write_text(json.dumps({"0": {"ticker": "AAPL", "title": "Apple Inc."}, "1": {"ticker": "NVDA", "title": "NVIDIA CORP"}, "2": {"ticker": "BRK.B", "title": "Berkshire Hathaway Inc."}}))
             (root / "companies.json").write_text(json.dumps({"NVDA": "Nvidia"}))
             with patch.object(dashboard_server.sp500_ml, "FUNDAMENTAL_DIR", fundamentals), patch.object(dashboard_server.sp500_ml, "DATA_DIR", prices), patch.object(dashboard_server.sp500_ml, "_price_files", return_value=[prices / "AAPL.csv", prices / "BRK-B.csv", prices / "NVDA.csv"]):
-                self.assertEqual(dashboard_server._read_stock_directory()["stocks"], [{"ticker": "AAPL", "name": "Apple Inc."}, {"ticker": "BRK-B", "name": "Berkshire Hathaway Inc."}, {"ticker": "NVDA", "name": "Nvidia"}])
+                self.assertEqual(dashboard_server._read_stock_directory()["stocks"], [{"ticker": "NVDA", "name": "Nvidia", "sector": None}])
 
     def test_price_update_caches_company_names_and_normalizes_symbols(self):
         from sp500_ml.data import get_sp500_tickers

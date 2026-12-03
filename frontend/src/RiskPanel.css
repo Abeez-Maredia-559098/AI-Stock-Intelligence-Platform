@@ -121,3 +121,39 @@
 @media (max-width: 450px) { .spike-panel .anomaly-signals { grid-template-columns: 1fr; } }
 
 .historical-risk .risk-view-switch{margin-bottom:12px;}
+
+.forecast-history .price-scale-label{font-size:10px}
+
+
+
+
+.forecast-history .risk-price-readout{margin-top:8px}
+
+.forecast-history .historical-date-label{font-size:11px}
+
+.forecast-history .historical-incident-target{cursor:pointer;transition:opacity .12s}.forecast-history .historical-incident-target:focus-visible{outline:none}.forecast-history .historical-incident-target:focus-visible .historical-date-label{font-weight:700}
+
+.forecast-history .incident-label-checkbox{display:block;width:11px;height:11px;margin:0;padding:0;cursor:pointer;box-sizing:border-box}
+
+.forecast-history .history-controls{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:10px 0}
+.forecast-history .history-controls .historical-event-toggle{margin:0;flex-shrink:0}
+.forecast-history .history-range-options{display:flex;align-items:center;gap:0;flex-wrap:wrap}
+.forecast-history .history-range-options button{position:relative;border:0;border-right:1px solid var(--border,#444);border-radius:0;background:transparent;color:var(--muted,#aaa);font:inherit;font-size:.85rem;padding:6px 13px;min-height:30px;cursor:pointer}
+.forecast-history .history-range-options button:last-child{border-right:0}
+.forecast-history .history-range-options button[aria-pressed="true"]{color:var(--chart,#8bb5ff);font-weight:600}
+.forecast-history .history-range-options button[aria-pressed="true"]::after{content:"";position:absolute;bottom:0;left:25%;right:25%;height:3px;border-radius:3px;background:currentColor}
+.forecast-history .history-range-options button:focus-visible{outline:2px solid var(--chart,#8bb5ff);outline-offset:2px}
+
+.forecast-history .history-custom-dates{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0 16px}
+.forecast-history .history-custom-dates label{display:flex;align-items:center;gap:8px;font-size:.85rem}
+.forecast-history .history-custom-dates input{width:auto;max-width:100%;font:inherit;padding:7px 10px;color:inherit;background:var(--panel,#171717);border:1px solid var(--border,#444);border-radius:6px;color-scheme:dark}
+.forecast-history .history-range-error{color:#f99;font-size:.9rem}
+
+/* The chart uses its price cursor to show focus instead of a surrounding box. */
+.forecast-history svg[role="slider"],.forecast-history svg[role="slider"]:focus,.forecast-history svg[role="slider"]:focus-visible{outline:none;box-shadow:none;border:0}
+
+.forecast-history .historical-incident-target,.forecast-history .historical-incident-target:focus,.forecast-history .historical-incident-target:focus-visible{outline:none!important;box-shadow:none!important}
+
+.forecast-history .history-range-return{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 14px;margin:8px 0 12px;font-size:.85rem}.forecast-history .history-range-return strong{font-size:1.15rem}.forecast-history .history-range-return>span{color:var(--muted,#aaa)}
+
+.forecast-history .incident-source-link{cursor:pointer}.forecast-history .incident-source-link:hover text,.forecast-history .incident-source-link:focus-visible text{text-decoration:underline;font-weight:700}

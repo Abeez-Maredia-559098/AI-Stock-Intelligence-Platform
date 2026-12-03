@@ -32,6 +32,8 @@ def main() -> None:
             "feature-ablate",
             "list",
             "train",
+            "train-pooled-catboost",
+            "predict-pooled-catboost",
             "predict",
             "run",
             "paper-trade",
@@ -92,7 +94,23 @@ def main() -> None:
     if args.ridge_alpha <= 0:
         parser.error("--ridge-alpha must be greater than zero")
 
-    if args.command == "update":
+    if args.command in {"train-pooled-catboost", "predict-pooled-catboost"}:
+        import json
+        from .pooled_catboost import predict_pooled, train_pooled
+
+        try:
+            if args.command == "train-pooled-catboost":
+                if not args.tickers:
+                    parser.error("--tickers is required for pooled CatBoost training")
+                result = train_pooled(args.tickers, args.target)
+            else:
+                if not args.ticker:
+                    parser.error("--ticker is required for pooled CatBoost prediction")
+                result = predict_pooled(args.ticker, args.target)
+        except (ValueError, FileNotFoundError, ModuleNotFoundError) as error:
+            parser.error(str(error))
+        print(json.dumps(result, indent=2))
+    elif args.command == "update":
         update_data()
     elif args.command == "list":
         list_tickers()

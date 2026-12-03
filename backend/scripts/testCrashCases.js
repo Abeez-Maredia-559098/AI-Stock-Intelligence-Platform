@@ -1,0 +1,33 @@
+const assert=require('node:assert/strict'),fs=require('fs'),path=require('path');
+const monitor=require('../services/crashMonitor'),cases=require('../services/crashCases');
+const dir=path.join(__dirname,'..','crash-data');
+const prices=monitor.csv(fs.readFileSync(path.join(dir,'sp500.csv'),'utf8'),'index');
+const vix=monitor.csv(fs.readFileSync(path.join(dir,'vix.csv'),'utf8'),'VIX');
+const study=cases.buildStudy(prices,vix),validation=monitor.getAnalysis().validation;
+assert.equal(study.cases.length,validation.count);
+assert.equal(study.counts.false_alarm,validation.falseAlarms);
+assert.equal(study.counts.detected+study.counts.false_alarm,validation.warnings);
+assert.equal(study.counts.detected+study.counts.missed,validation.events);
+assert.equal(Object.values(study.counts).reduce((a,b)=>a+b,0),study.cases.length);
+assert.equal(cases.category({warning:true,event:true}),'detected');
+assert.equal(cases.category({warning:false,event:true}),'missed');
+assert.equal(cases.category({warning:true,event:false}),'false_alarm');
+assert.equal(cases.category({warning:false,event:false}),'quiet');
+for(const c of study.cases){
+ const detail=cases.detail(study,c.date),row=detail.rows[detail.startIndex];
+ assert.equal(row.date,c.date);assert.equal(row.returnPct,0);
+ const future=detail.rows.filter(r=>r.relativeSession>0);
+ assert.equal(future.length,63);assert.equal(future.at(-1).date,c.through);
+ const hit=future.find(r=>r.close/c.close<=.9);
+ assert.equal(Boolean(hit),c.event);assert.equal(hit?.date||null,c.firstHitDate);
+ const f=study.features.find(f=>f.date===c.date);assert.deepEqual(c.signals,f.signals);
+ if(c.firstHitDate)assert.equal(c.sessionsToHit,hit.relativeSession);
+ assert(Math.abs(Math.min(...future.map(r=>r.returnPct))-c.lowestReturnPct)<1e-10);
+}
+const sample=study.cases[0],cut=prices.findIndex(p=>p.date===sample.date);
+const earlier=monitor.features(prices.slice(0,cut+1),vix.filter(v=>v.date<=sample.date)).at(-1);
+assert.deepEqual(earlier.signals,sample.signals,'Start signals must not depend on future prices');
+assert.throws(()=>cases.detail(study,'1900-01-01'),/Select a date/);
+assert.throws(()=>cases.detail(study,''),/Select a date/);
+console.log('PASS: same validation counts, all four classifications, exact future windows, first-hit dates, lowest returns, causal start signals and invalid dates');
+console.log(JSON.stringify({checks:study.cases.length,counts:study.counts},null,2));

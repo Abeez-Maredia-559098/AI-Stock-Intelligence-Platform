@@ -1,0 +1,3 @@
+from pathlib import Path
+p=Path('C:/stock-intelligence-yahoo-sqlite/.hybrid_learning/hybrid_feedback.py');s=p.read_text().replace('VALUES(?,?,?,?,?,?,?,?,?,?,NULL,NULL)','VALUES(?,?,?,?,?,?,?,?,?,NULL,NULL)');p.write_text(s)
+p=Path('C:/stock-intelligence-yahoo-sqlite/.hybrid_learning/test_hybrid_feedback.py');s=p.read_text().replace('VALUES(?,?,?,?,?,?,?,?,?,?,?,?)','VALUES(?,?,?,?,?,?,?,?,?,?,?)');p.write_text(s)

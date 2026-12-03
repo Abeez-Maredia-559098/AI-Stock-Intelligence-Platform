@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict'),fs=require('fs'),path=require('path');
+const report=require('../services/crashResearchReport');
+const snapshot=report.collectReport('2025-01-13'),html=report.renderHtml(snapshot);
+assert.equal(snapshot.selectedCase.selected.category,'missed');
+assert.equal(snapshot.selectedCase.timeline.leadSessions,19);
+assert.equal(snapshot.cases.count,Object.values(snapshot.cases.counts).reduce((a,b)=>a+b,0));
+assert.equal(snapshot.cases.count,snapshot.analysis.validation.count);
+assert.equal(snapshot.cases.counts.false_alarm,snapshot.analysis.validation.falseAlarms);
+assert(snapshot.provenance.inputs.every(i=>/^[a-f0-9]{64}$/.test(i.sha256)));
+assert.match(html,/<!doctype html>/);assert.match(html,/did not outperform/);
+assert.match(html,/2025-01-13/);assert.match(html,/19 sessions before target/);
+assert.match(html,/Appendix: all sampled checks/);assert.match(html,/<svg/);
+assert(!/<script|<iframe|<img|<link\b/i.test(html),'Report must have no embedded scripts or external assets');
+assert.equal(report.collectReport().selectedCase,null);
+assert.throws(()=>report.collectReport('bogus'),/Select a date/);
+assert.equal(report.escape('<script>"&'), '&lt;script&gt;&quot;&amp;');
+const hostile=structuredClone(snapshot);hostile.provenance.fetchedAt='<script>alert(1)</script>';
+const safe=report.renderHtml(hostile);assert(!safe.includes('<script>'));assert(safe.includes('&lt;script&gt;'));
+const roundtrip=JSON.parse(JSON.stringify(snapshot));assert.equal(roundtrip.analysis.validation.brier,snapshot.analysis.validation.brier);
+if(process.argv.includes('--sample')){const dir=path.join(__dirname,'..','research-report-samples');fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'sp500-case-2025-01-13.html'),html);}
+console.log('PASS: matching validation totals, selected timeline, input hashes, printable offline HTML, JSON precision, optional case, invalid date and escaped content');

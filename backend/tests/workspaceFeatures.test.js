@@ -1,0 +1,43 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('fs'),path=require('path');
+const root=fs.mkdtempSync(path.join(__dirname,'tmp-workspace-'));
+process.env.SQLITE_PATH=path.join(root,'fixture.sqlite');
+const {pool}=require('../database/db'),books=require('../services/portfolioBooks');
+const date=offset=>new Date(Date.now()-offset*86400000).toISOString().slice(0,10);
+test('saved portfolios, cash-flow returns, paper trades and comparison evidence',async()=>{
+ try{
+  await pool.execute('INSERT INTO companies(symbol,company,sector) VALUES(?,?,?)',['AAA','Alpha','Technology']);
+  await pool.execute('INSERT INTO companies(symbol,company,sector) VALUES(?,?,?)',['BBB','Beta','Health Care']);
+  for(const s of ['AAA','BBB'])await pool.execute('INSERT INTO stock_prices(symbol,date,close) VALUES(?,?,?)',[s,date(3),10]);
+  let saved=await books.create({name:'Investor',holdings:[{symbol:'AAA',shares:10,avgPrice:8}],cash:100});
+  assert.equal(saved.history.at(-1).equity,200);
+  for(const [s,close] of [['AAA',11],['BBB',9]])await pool.execute('INSERT INTO stock_prices(symbol,date,close) VALUES(?,?,?)',[s,date(2),close]);
+  saved=await books.capture(saved.id);assert.ok(Math.abs(saved.history.at(-1).returnPct-5)<1e-8);
+  saved=await books.act(saved.id,{kind:'DEPOSIT',amount:100,revision:saved.revision,requestId:'deposit-test-1'});
+  assert.equal(saved.cash,200);assert.equal(saved.history.at(-1).equity,310);assert.ok(Math.abs(saved.history.at(-1).returnPct-5)<1e-8);
+  saved=await books.act(saved.id,{kind:'WITHDRAW',amount:50,revision:saved.revision,requestId:'withdraw-test-1'});
+  assert.ok(Math.abs(saved.history.at(-1).returnPct-5)<1e-8);
+  await assert.rejects(books.update(saved.id,{name:'Investor',revision:1,holdings:[]}),e=>e.status===409);
+  saved=await books.update(saved.id,{name:'Investor updated',revision:saved.revision,holdings:[{symbol:'AAA',shares:5,avgPrice:8}]});
+  assert.equal(saved.history.at(-1).reset_basis,1);assert.equal(saved.history.at(-1).returnPct,0);
+  let paper=await books.create({kind:'paper',name:'Trader',cash:1000});
+  const order={kind:'BUY',symbol:'AAA',shares:10,fee:2,revision:paper.revision,requestId:'paper-order-1'};
+  paper=await books.act(paper.id,order);assert.equal(paper.cash,888);assert.equal(paper.holdings[0].shares,10);assert.ok(Math.abs(paper.history.at(-1).returnPct+.2)<1e-8);
+  const repeated=await books.act(paper.id,order);assert.equal(repeated.events.length,1);assert.equal(repeated.cash,888);
+  const before=JSON.stringify(await books.detail(paper.id));
+  await assert.rejects(books.act(paper.id,{...order,kind:'SELL',shares:11,revision:paper.revision,requestId:'paper-order-2'}),/Not enough shares/);
+  await assert.rejects(books.act(paper.id,{...order,shares:10000,revision:paper.revision,requestId:'paper-order-3'}),/Not enough simulated cash/);
+  assert.equal(JSON.stringify(await books.detail(paper.id)),before,'failed trades roll back balances, snapshots and events');
+  paper=await books.act(paper.id,{...order,kind:'SELL',shares:10,fee:1,revision:paper.revision,requestId:'paper-order-4'});
+  assert.equal(paper.cash,997);assert.equal(paper.holdings.length,0);
+  const count=paper.history.length;await books.capture(paper.id);assert.equal((await books.detail(paper.id)).history.length,count,'unchanged values are not duplicated');
+  assert.equal((await books.list('saved')).length,1);assert.equal((await books.list('paper')).length,1);
+  await assert.rejects(books.create({name:'Duplicate',holdings:[{symbol:'AAA',shares:1,avgPrice:2},{symbol:'AAA',shares:1,avgPrice:2}]}),/unique/);
+  const compared=await require('../services/exploration').comparison({symbols:'AAA,BBB',sessions:21});
+  assert.equal(compared.sessions,1);assert.equal(compared.series[0].points[0].index,100);assert.ok(Math.abs(compared.series[0].returnPct-10)<1e-8);assert.ok(Math.abs(compared.series[1].returnPct+10)<1e-8);
+  await assert.rejects(require('../services/exploration').comparison({symbols:'AAA,ZZZ'}),/matching/);
+  const {marketConditions}=require('../services/exploration');
+  const index=Array.from({length:23},(_,i)=>({date:'fixture-'+i,close:100+i}));
+  const context=marketConditions(index);assert.equal(context.has('fixture-20'),false);assert.equal(context.get('fixture-21'),'Rising market · lower volatility');
+  assert.equal(marketConditions([...index,{date:'future',close:1000}]).get('fixture-21'),context.get('fixture-21'),'later index outcomes cannot change earlier context');
+ }finally{await pool.end();fs.rmSync(root,{recursive:true,force:true});}
+});

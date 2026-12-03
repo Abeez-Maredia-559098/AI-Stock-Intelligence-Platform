@@ -5,22 +5,25 @@ import unittest
 from unittest.mock import patch
 import dashboard_server as server
 
-class StockDirectoryTests(unittest.TestCase):
-    def test_names_and_sectors_use_normalized_tickers(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            facts = root / 'fundamentals'
-            facts.mkdir()
-            (root / 'companies.json').write_text(json.dumps({'BRK-B': 'Berkshire Hathaway'}))
-            (facts / 'sector_map.json').write_text(json.dumps({'BRK.B': {'sector': 'Financials'}}))
-            with patch.object(server.sp500_ml, 'FUNDAMENTAL_DIR', facts), patch.object(server.sp500_ml, 'DATA_DIR', root / 'prices'), patch.object(server.sp500_ml, '_price_files', return_value=[root / 'BRK-B.csv']):
-                result = server._read_stock_directory()['stocks']
-            self.assertEqual(result, [{'ticker':'BRK-B','name':'Berkshire Hathaway','sector':'Financials'}])
 
-    def test_invalid_sector_metadata_does_not_break_symbol_search(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            (root / 'sector_map.json').write_text('not valid json')
-            with patch.object(server.sp500_ml, 'FUNDAMENTAL_DIR', root), patch.object(server.sp500_ml, 'DATA_DIR', root / 'prices'), patch.object(server.sp500_ml, '_price_files', return_value=[root / 'AAA.csv']):
-                result = server._read_stock_directory()['stocks']
-            self.assertEqual(result[0], {'ticker':'AAA','name':'AAA','sector':None})
+class StockDirectoryTests(unittest.TestCase):
+    def test_constituent_metadata_avoids_price_dataset_listing(self):
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as folder:
+            root=Path(folder); fundamental=root/"fundamentals"; fundamental.mkdir()
+            (root/"companies.json").write_text(json.dumps({"AMD":"Advanced Micro Devices","BRK.B":"Berkshire Hathaway"}),encoding="utf-8")
+            (fundamental/"sector_map.json").write_text(json.dumps({"AMD":{"sector":"Information Technology"}}),encoding="utf-8")
+            with patch.object(server.sp500_ml,"DATA_DIR",root/"prices"),patch.object(server.sp500_ml,"FUNDAMENTAL_DIR",fundamental),patch.object(server.sp500_ml,"_price_files",side_effect=AssertionError("No dataset listing needed")):
+                result=server._load_stock_directory()
+            self.assertEqual([s["ticker"] for s in result["stocks"]],["AMD","BRK-B"])
+            self.assertEqual(result["stocks"][0]["sector"],"Information Technology")
+
+    def test_missing_constituent_snapshot_keeps_inventory_fallback(self):
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as folder:
+            root=Path(folder);fundamental=root/"fundamentals";fundamental.mkdir()
+            (fundamental/"company_tickers.json").write_text(json.dumps({"0":{"ticker":"AMD","title":"Advanced Micro Devices"}}),encoding="utf-8")
+            with patch.object(server.sp500_ml,"DATA_DIR",root/"prices"),patch.object(server.sp500_ml,"FUNDAMENTAL_DIR",fundamental),patch.object(server.sp500_ml,"_price_files",return_value=[Path("AMD.csv")]):
+                result=server._load_stock_directory()
+            self.assertEqual(result["stocks"],[{"ticker":"AMD","name":"Advanced Micro Devices","sector":None}])
+
+
+if __name__=="__main__": unittest.main()

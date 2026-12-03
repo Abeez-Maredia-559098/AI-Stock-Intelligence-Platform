@@ -1,0 +1,110 @@
+{
+  "Joint slope/half-life/bias blends": {
+    "tested": 4949,
+    "qualified": 0,
+    "best": null
+  },
+  "Two-half-life stock blend": {
+    "tested": 162,
+    "qualified": 0,
+    "best": null
+  },
+  "Alternative recency curves": {
+    "tested": 144,
+    "qualified": 0,
+    "best": null
+  },
+  "Truncated recency window": {
+    "tested": 36,
+    "qualified": 0,
+    "best": null
+  },
+  "Old-observation weight floor": {
+    "tested": 36,
+    "qualified": 0,
+    "best": null
+  },
+  "Weighted mean/median stock blend": {
+    "tested": 54,
+    "qualified": 0,
+    "best": null
+  },
+  "Weighted stock residual quantile": {
+    "tested": 90,
+    "qualified": 0,
+    "best": null
+  },
+  "Global residual quantile": {
+    "tested": 120,
+    "qualified": 0,
+    "best": null
+  },
+  "Recency-weighted global correction": {
+    "tested": 60,
+    "qualified": 0,
+    "best": null
+  },
+  "Daily-centred weighted stock bias": {
+    "tested": 12,
+    "qualified": 0,
+    "best": null
+  },
+  "Uncertainty-aware recency blend": {
+    "tested": 15,
+    "qualified": 0,
+    "best": null
+  },
+  "Robust bias-deviation cap": {
+    "tested": 18,
+    "qualified": 0,
+    "best": null
+  },
+  "Condition-matched recency: stock volatility": {
+    "tested": 60,
+    "qualified": 0,
+    "best": null
+  },
+  "Condition-matched recency: SPY regime": {
+    "tested": 60,
+    "qualified": 0,
+    "best": null
+  },
+  "Condition-matched recency: weekday": {
+    "tested": 60,
+    "qualified": 1,
+    "best": [
+      "weekday boost 2; expert share 0.5; slope 0.125",
+      [
+        [
+          1.1362398781316072,
+          615,
+          1116
+        ],
+        [
+          1.091025533795127,
+          809,
+          1512
+        ]
+      ]
+    ]
+  },
+  "Classifier reversal with magnitude cap": {
+    "tested": 2016,
+    "qualified": 38,
+    "best": [
+      "CatBoost direction; confidence 0.65; flip 2; keep 0.75; cap q 1",
+      [
+        [
+          1.1357557929435849,
+          616,
+          1116
+        ],
+        [
+          1.0906897913776459,
+          808,
+          1512
+        ]
+      ]
+    ]
+  }
+}

@@ -8,11 +8,12 @@ import time
 import requests
 from websockets.sync.client import connect
 
-with tempfile.TemporaryDirectory(prefix="sp500-auth-smoke-") as directory:
+with tempfile.TemporaryDirectory(prefix="sp500-auth-smoke-", ignore_cleanup_errors=True) as directory:
     profile = Path(directory)
     browser = subprocess.Popen([
         r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
         "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+            "--disable-background-networking", "--disable-component-update", "--disable-extensions",
         "--remote-debugging-port=0", "--user-data-dir=" + str(profile), "http://127.0.0.1:5173",
     ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW)
     connection = None

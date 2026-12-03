@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createStockDirectoryLoader} from "./stockDirectoryLoader.ts";
+import {createStockDirectoryLoader, readCachedStockDirectory} from "./stockDirectoryLoader.ts";
 
 const directory = {stocks:[{ticker:"AAPL",name:"Apple Inc.",sector:"Information Technology"}]};
 test("parallel views share one request and reuse fresh company metadata", async () => {
@@ -29,4 +29,15 @@ test("one cancelled consumer does not cancel another and failures remain retryab
   const retry=createStockDirectoryLoader();
   await assert.rejects(retry(async()=>{throw new Error("offline");}));
   assert.deepEqual(await retry(async()=>Response.json(directory)),directory);
+});
+
+
+test("public snapshot is available immediately and stale or malformed snapshots are ignored", () => {
+  const storage = value => ({getItem: () => value});
+  assert.deepEqual(readCachedStockDirectory(storage(JSON.stringify({savedAt: 100, directory})),200),directory);
+  assert.equal(readCachedStockDirectory(storage(JSON.stringify({savedAt: 100, directory})),100+24*60*60*1000),undefined);
+  assert.equal(readCachedStockDirectory(storage(JSON.stringify({savedAt: 300, directory})),200),undefined);
+  assert.equal(readCachedStockDirectory(storage("broken"),200),undefined);
+  assert.equal(readCachedStockDirectory(storage(JSON.stringify({savedAt: 100,directory:{stocks:[null]}})),200),undefined);
+  assert.equal(readCachedStockDirectory({getItem:()=>{throw new Error("blocked");}},200),undefined);
 });

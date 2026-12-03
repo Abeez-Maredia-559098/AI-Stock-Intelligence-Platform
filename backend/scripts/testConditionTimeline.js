@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict');
+const fs=require('fs'),path=require('path');
+const {buildTimeline}=require('../services/conditionTimeline');
+const cases=require('../services/crashCases'),monitor=require('../services/crashMonitor');
+const row=(session,band,ret=0,complete=true)=>({date:`session-${session}`,relativeSession:session,band,returnPct:ret,score:band==='Elevated'?3:band==='Watch'?2:0,complete});
+let t=buildTimeline([row(-1,'Elevated'),row(0,'Normal'),row(1,'Watch',-1),row(2,'Elevated',-3),row(3,'Elevated',-10)],'session-3');
+assert.equal(t.firstStress.session,1);assert.equal(t.firstElevated.session,2);assert.equal(t.leadSessions,1);assert.match(t.timing,/after the first close below/);
+t=buildTimeline([row(0,'Elevated'),row(1,'Elevated',-10)],'session-1');assert.equal(t.firstElevated.session,0);assert.equal(t.leadSessions,1);assert.match(t.timing,/before both/);
+t=buildTimeline([row(0,'Normal'),row(1,'Elevated',-10)],'session-1');assert.equal(t.leadSessions,0);assert.match(t.timing,/same close/);
+assert.equal(t.lastElevatedBeforeTarget,null,'Same-close conditions cannot provide prior warning');
+t=buildTimeline([row(0,'Normal'),row(1,'Normal',-10),row(2,'Elevated',-12)],'session-1');assert.equal(t.leadSessions,-1);assert.match(t.timing,/only after/);
+t=buildTimeline([row(0,'Normal'),row(1,'Incomplete',-10,false)],'session-1');assert.equal(t.firstElevated,null);assert.equal(t.missingSessions,1);assert.equal(t.leadSessions,null);
+t=buildTimeline([row(0,'Watch'),row(1,'Normal'),row(2,'Watch'),row(3,'Elevated')],null);assert.equal(t.transitions.length,4);assert.equal(t.firstStress.session,0);assert.equal(t.leadSessions,null);
+const dir=path.join(__dirname,'..','crash-data');
+const p=monitor.csv(fs.readFileSync(path.join(dir,'sp500.csv'),'utf8'),'index'),v=monitor.csv(fs.readFileSync(path.join(dir,'vix.csv'),'utf8'),'VIX');
+const study=cases.buildStudy(p,v);
+for(const c of study.cases){const d=cases.detail(study,c.date),daily=d.rows.filter(r=>r.relativeSession>=0);assert.equal(daily.length,64);assert.equal(d.timeline.target?.date||null,c.firstHitDate);for(const r of daily){const f=study.features.find(f=>f.date===r.date);assert.deepEqual(r.signals,f.signals);assert.equal(r.band,f.complete?f.band:'Incomplete');}assert.equal(cases.overview(study).counts.false_alarm,study.validation.falseAlarms);}
+const d=cases.detail(study,'2025-01-13'),selected=d.rows.find(r=>r.date==='2025-03-10'),cut=p.findIndex(r=>r.date===selected.date);
+assert.equal(d.timeline.leadSessions,19);assert.equal(d.timeline.lastLeadSessions,1);
+assert.deepEqual(selected.signals,monitor.features(p.slice(0,cut+1),v.filter(r=>r.date<=selected.date)).at(-1).signals,'Daily conditions cannot use later prices');
+console.log('PASS: before-target, same-session, after-target, already-active, missing-input and transition cases; all real validation windows and causal daily signals');
+console.log(JSON.stringify({case:d.selected.date,timeline:d.timeline},null,2));

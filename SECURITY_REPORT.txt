@@ -1,0 +1,105 @@
+SECURITY AUDIT AND HARDENING REPORT
+Date: 2026-11-27
+Project: C:\Stock Intelligence Project
+
+RESULT
+The current app was hardened and the exercised regression checks pass. This is
+not a security certification or a claim that all vulnerabilities are eliminated.
+No production deployment, provider credential rotation or account-data migration
+was performed. No real notification email was sent.
+
+FIXED / VERIFIED FINDINGS
+1. npm reported 12 findings in the frontend dependency tree (3 high, 9 moderate).
+   Compatible npm audit fixes were applied without --force, major-version changes
+   or dependency install scripts. Root and frontend audits now report zero known
+   findings. Original manifests are retained in tmp/security-before/.
+  vite: 8.3.1 -> 8.4.0
+  eslint: 10.11.0 -> 10.15.0
+  typescript-eslint: 8.71.0 -> 8.74.0
+  source-map-js: 1.2.1 -> 1.2.4
+  zod: 4.6.5 -> 4.6.7
+2. OSV checked 59 installed Python packages. Only the old pip 23.2.1 tool was
+   affected. It was upgraded to pip 26.3; the repeated scan reports zero affected
+   packages. Runtime/model packages were not upgraded. pip check passes.
+3. Cloud service calls now reject insecure remote HTTP origins and malformed
+   configured origins (embedded credentials, query strings, fragments and paths).
+   Intentional HTTP loopback development remains supported where previously used.
+4. Credential-bearing POSTs to Convex/Resend refuse redirects, including redirects
+   that would replay a POST body. Service credentials and verification contents
+   are not forwarded to a redirected destination.
+5. Internal failures on stock-directory, quote, state and price-refresh endpoints
+   no longer expose raw provider exceptions. Unexpected hosted failures return a
+   generic JSON error. Authentication and actionable input errors remain usable.
+6. Training diagnostics redact configured secret/token/password/API-key values
+   BEFORE shortening the message. Resend and API Ninjas keys are covered alongside
+   the original model/storage credentials. Returned API error strings are redacted.
+7. Local and hosted private API responses explicitly use Cache-Control: no-store,
+   X-Content-Type-Options: nosniff and Referrer-Policy: no-referrer. Tests include
+   unauthorized responses and unhandled hosted 500 responses, which are emitted
+   outside the normal Starlette middleware stack.
+8. Current configured private server credentials were absent from the built
+   frontend and from 247 Git blobs. No environment/private-key files were listed
+   as tracked by the current repository. This does not prove that every unknown
+   or previously retired credential is absent from all files or old archives.
+
+VERIFICATION
+- 582 Python tests passed in the project's .venv after final corrections.
+- 103 JavaScript/Convex/frontend-logic tests passed.
+- Ten focused security regression tests passed, including reproduced failures
+  observed before the fixes.
+- Frontend lint, TypeScript checks and production build passed with updated npm
+  dependencies. Vite's existing bundle-size advisory remains non-blocking.
+- Full isolated Edge browser regression passed: models/periods, chart ranges,
+  saved results, email preference/verification controls, data update controls,
+  portfolio charts, simulation and both PDF downloads; mobile/desktop and themes.
+- Actual signed-out startup passed: Clerk sign-in visible, stock UI hidden,
+  anonymous API reads/writes rejected, no stock requests before sign-in.
+- Independent read-only review found two omissions (market-scan URL validation
+  and outer hosted 500 headers). Both were reproduced, fixed and verified; the
+  reviewer re-ran the focused tests and reported no remaining blockers in them.
+- Windows Edge profile cleanup encountered a background-file race after browser
+  assertions passed; the test runner now disables unnecessary background features
+  and tolerates temporary-profile cleanup races. The repeated browser run passed.
+
+EXISTING SAFEGUARDS RETAINED
+Clerk signature/issuer/audience/origin/expiry checks; user ownership boundaries;
+Convex service-secret requirements; notification verification/cooldown/attempt
+limits; idempotent result delivery; bounded upload sizes and expanded XLSX size;
+input normalization; restricted source fetches; argument-list subprocess calls;
+model integrity verification; bounded training queues. Email and in-app alerts
+remain supported. Removed SMS delivery was not re-enabled.
+
+LIMITS / DEPLOYMENT REQUIREMENTS
+- The work covers the current Python/Convex/Vite app. Preserved legacy backend
+  prototypes, their archived dependencies, the operating system and hosting
+  infrastructure are outside this completed audit.
+- Live signed-in production flows, actual email delivery and every provider's
+  production configuration were not exercised. Account and provider paths use
+  isolated tests where writes or billable actions would otherwise occur.
+- This was not a destructive penetration test, exhaustive fuzzing or a long soak/
+  load test. Known-advisory databases cannot detect every unknown vulnerability.
+- Public hosting still requires HTTPS, appropriate proxy/firewall/rate limits,
+  protected environment variables and backups. No hosting settings were changed.
+- Serialized joblib models remain trusted server-side artifacts, not untrusted
+  user uploads; never allow arbitrary users to publish executable model artifacts.
+- Frontend-wide CSP/framing changes were not imposed blindly because the app uses
+  Clerk and external source flows. Those require testing against the real host.
+- Restart local backend/frontend processes to use the changes. A hosted copy
+  needs redeployment before these changes protect it.
+
+EVIDENCE / REPEAT CHECKS
+Evidence JSON and logs: tmp/security-*.json and tmp/security-*.log
+Focused tests: tests/test_security.py
+Shared guards: sp500_ml/security.py
+From the project directory in PowerShell:
+  & ".\.venv\Scripts\python.exe" -B -m unittest discover -s tests -p "test_*.py"
+  node --experimental-strip-types --test tests/*.test.mjs frontend/src/*.test.mjs
+  npm audit
+  npm audit --prefix frontend
+  npm run lint --prefix frontend
+  npm run build --prefix frontend
+
+ADVISORY / AUDIT REFERENCES
+https://github.com/advisories/GHSA-698v-4r3x-3vcv
+https://github.com/advisories/GHSA-mrhx-c7xc-m3w5
+https://google.github.io/osv.dev/api/

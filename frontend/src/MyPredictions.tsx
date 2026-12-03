@@ -1,7 +1,9 @@
+import {Info} from "lucide-react";
+import "./HistoricalEvents.css";
 import {loadStockDirectory} from "./stockDirectoryLoader";
 import {StockIdentity} from "./StockIdentity";
 import {FORECAST_PERIODS, periodLabel} from "./forecastPeriods";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useAuthenticatedFetch } from "./useAuthenticatedFetch";
 import { stockResponse } from "./stockResponse";
 import "./MyPredictions.css";
@@ -19,6 +21,7 @@ const date = (value: string) => new Intl.DateTimeFormat("en-US", {month: "short"
 type Summary = {wins: number; losses: number; pending: number; unknown: number; total: number};
 
 function PredictionCard({prediction, onChecked}: {prediction: Prediction; onChecked: () => void}) {
+  const modelInfoId = useId();
   const apiFetch = useAuthenticatedFetch();
   const [result, setResult] = useState<Prediction | null>(null);
   const [busy, setBusy] = useState(false);
@@ -41,21 +44,23 @@ function PredictionCard({prediction, onChecked}: {prediction: Prediction; onChec
   const win = settled && Math.sign(row.predictedReturn) === Math.sign(row.actualReturn!);
   return <li className="saved-prediction-card">
     <div className="my-prediction-title"><h3><StockIdentity ticker={row.ticker}/></h3><span>{row.status === "settled" ? "Completed" : "Pending"}</span></div>
-    <p>{row.modelType === "ridge" ? "Ridge regression" : row.modelType === "hist_gradient_boosting" ? "Gradient Boosting" : row.modelType === "hybrid" ? "Hybrid (experimental)" : row.modelType} · {periodLabel(row.targetKey)}</p>
-    <dl><div><dt>Predicted move</dt><dd>{percent(row.predictedReturn)}</dd></div><div><dt>Signal date</dt><dd className="saved-date">{date(row.signalDate)}</dd></div></dl>
+    <p>{row.modelType === "ridge" ? "Ridge regression" : row.modelType === "hist_gradient_boosting" ? "Gradient Boosting" : row.modelType === "hybrid" ? "Hybrid (experimental)" : row.modelType === "peer_confirmed_ridge" ? "Peer-confirmed Ridge" : row.modelType === "self_learning_catboost" ? "Self-learning CatBoost hybrid" : row.modelType === "pooled_catboost" ? "Pooled CatBoost" : row.modelType} · {periodLabel(row.targetKey)}</p>
+    <dl><div><dt>Predicted move</dt><dd className={row.predictedReturn>0?"positive":row.predictedReturn<0?"negative":""}>{percent(row.predictedReturn)}</dd></div><div><dt>Signal date</dt><dd className="saved-date">{date(row.signalDate)}</dd></div></dl>
     <p>Ends {date(row.exitDate)} · Saved {new Date(row._creationTime).toLocaleDateString()}</p>
     <button type="button" className="check-prediction-result" disabled={busy} onClick={() => void check()}>{busy ? "Checking…" : result ? "Check results again" : "Check results"}</button>
     {error && <p role="alert">{error}</p>}
     {result && <div className="saved-result" aria-live="polite"><strong className={settled ? win ? "prediction-win" : "prediction-loss" : ""}>{settled ? win ? "Win — direction matched" : "Loss — direction did not match" : "Awaiting actual results"}</strong>
-      <dl><div><dt>Predicted</dt><dd>{percent(row.predictedReturn)}</dd></div><div><dt>Actual</dt><dd>{settled ? percent(row.actualReturn) : "Pending"}</dd></div></dl>
+      <dl><div><dt>Predicted</dt><dd className={row.predictedReturn>0?"positive":row.predictedReturn<0?"negative":""}>{percent(row.predictedReturn)}</dd></div><div><dt>Actual</dt><dd className={settled&&row.actualReturn!>0?"positive":settled&&row.actualReturn!<0?"negative":""}>{settled ? percent(row.actualReturn) : "Pending"}</dd></div></dl>
       {!settled && <p>Results are collected after the forecast period ends, with at least one hour allowed for closing prices. Check again later.</p>}
-      <p className="my-prediction-created" title={row.modelHash}>Model {row.modelHash.slice(0, 8)} · Before trading costs.</p>
+      <p className="my-prediction-created"><span>Model version {row.modelHash.slice(0, 8)} · Before trading costs.</span><button type="button" className="backtest-info-button model-version-info" popoverTarget={modelInfoId} aria-haspopup="dialog" aria-label="About model versions and trading costs"><Info size={16} aria-hidden="true"/></button></p>
+      <div id={modelInfoId} popover="auto" role="dialog" aria-label="About model versions and trading costs" className="chart-info-popup"><strong>Model version</strong><p>This short code identifies the saved trained model used for this prediction. It helps distinguish model versions; it is not an accuracy or confidence score.</p><p>Self-learning corrections are tracked separately from this trained-model code.</p><strong>Before trading costs</strong><p>The displayed result excludes fees and other trading costs.</p></div>
     </div>}
   </li>;
 }
 
 export default function MyPredictions({refreshKey}: {refreshKey: number}) {
   const apiFetch = useAuthenticatedFetch();
+  const resultsInfoId = useId();
   const [refresh, setRefresh] = useState(0);
   const [filter, setFilter] = useState<PredictionFilter>("all");
   const [session, setSession] = useState<SessionFilter>("all");
@@ -140,9 +145,10 @@ export default function MyPredictions({refreshKey}: {refreshKey: number}) {
 
   return <section aria-labelledby="my-predictions-heading">
     <header><h2 id="my-predictions-heading">Saved Predictions</h2>
-      <button type="button" onClick={() => setRefresh(value => value + 1)} aria-label="Refresh your predictions">Refresh</button>
+      <div className="position-view-actions"><button type="button" className="backtest-info-button" popoverTarget={resultsInfoId} aria-haspopup="dialog" aria-label="How wins and losses are counted"><Info size={17} aria-hidden="true"/></button><button type="button" onClick={() => setRefresh(value => value + 1)} aria-label="Refresh your predictions">Refresh</button></div>
     </header>
-    <p>All your saved forecasts, with individual result checks.</p>
+    <div id={resultsInfoId} popover="auto" role="dialog" aria-label="How wins and losses are counted" className="chart-info-popup"><p>All your saved forecasts, with individual result checks.</p><p>Wins and losses measure whether the predicted direction matched the actual move, across all companies, models, and forecast periods. Pending results are excluded.{summary?.unknown ? ` ${summary.unknown} completed records have unavailable results and are excluded.` : ""}</p></div>
+
     <div className="prediction-overall" role="group" aria-label="Filter saved predictions">
       <button type="button" className="prediction-filter" data-filter="wins" aria-pressed={filter === "wins"} onClick={() => setFilter("wins")}><span>Overall wins</span><strong className="prediction-win">{summary?.wins ?? "—"}</strong></button>
       <button type="button" className="prediction-filter" data-filter="losses" aria-pressed={filter === "losses"} onClick={() => setFilter("losses")}><span>Overall losses</span><strong className="prediction-loss">{summary?.losses ?? "—"}</strong></button>
@@ -151,11 +157,10 @@ export default function MyPredictions({refreshKey}: {refreshKey: number}) {
     </div>
     {!summary && !summaryError && <p role="status">Counting results across your complete history…</p>}
     {summaryError && <p role="alert">{summaryError}</p>}
-    <p>Wins and losses measure whether the predicted direction matched the actual move, across all companies, models, and forecast periods. Pending results are excluded.{summary?.unknown ? ` ${summary.unknown} completed records have unavailable results and are excluded.` : ""}</p>
     <div className="prediction-filter-bar">
       <label className="prediction-session-filter">Find a stock<input type="search" placeholder="Company name or stock code" value={stockSearch} onChange={event => setStockSearch(event.target.value)} /></label>
       <label className="prediction-session-filter">Forecast period<select value={session} onChange={event => setSession(event.target.value as SessionFilter)}><option value="all">All sessions</option>{FORECAST_PERIODS.map(period => <option key={period.key} value={period.key}>{period.label}</option>)}</select></label>
-      <label className="prediction-session-filter">Model<select value={model} onChange={event => setModel(event.target.value as ModelFilter)}><option value="all">All models</option><option value="ridge">Ridge regression</option><option value="hist_gradient_boosting">Gradient Boosting</option><option value="hybrid">Hybrid (experimental)</option></select></label>
+      <label className="prediction-session-filter">Model<select value={model} onChange={event => setModel(event.target.value as ModelFilter)}><option value="all">All models</option><option value="peer_confirmed_ridge">Peer-confirmed Ridge</option><option value="self_learning_catboost">Self-learning CatBoost hybrid</option><option value="ridge">Ridge regression</option><option value="hist_gradient_boosting">Gradient Boosting</option><option value="hybrid">Hybrid (experimental)</option></select></label>
     </div>
     {directoryError && <p role="status">Company names could not be loaded. Search by stock code, or refresh to retry.</p>}
     {!page ? <p role="status">Loading your predictions…</p> : <>

@@ -1,0 +1,2017 @@
+{
+  "models": [
+    "zero_return",
+    "training_mean",
+    "training_median",
+    "last_return",
+    "linear",
+    "ridge",
+    "lasso",
+    "elastic_net",
+    "bayesian_ridge",
+    "huber",
+    "knn",
+    "svr",
+    "random_forest",
+    "extra_trees",
+    "gradient_boosting",
+    "hist_gradient_boosting",
+    "xgboost",
+    "lightgbm",
+    "catboost",
+    "mlp"
+  ],
+  "results": {
+    "development": {
+      "zero_return": {
+        "stocks": {
+          "AAPL": {
+            "count": 501,
+            "mae": 1.1565099180641751,
+            "rmse": 1.7578615586901316,
+            "directionalAccuracy": 0.19960079840319359,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 1.1565099180641751,
+                "rmse": 1.7578615586901316,
+                "directionalAccuracy": 0.19960079840319359,
+                "meanPrediction": 0.0
+              }
+            }
+          },
+          "MSFT": {
+            "count": 501,
+            "mae": 0.9753359459444952,
+            "rmse": 1.3976256909971838,
+            "directionalAccuracy": 0.0,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 0.9753359459444952,
+                "rmse": 1.3976256909971838,
+                "directionalAccuracy": 0.0,
+                "meanPrediction": 0.0
+              }
+            }
+          }
+        },
+        "relativeMae": 1.0,
+        "meanMae": 1.065922932004335
+      },
+      "training_mean": {
+        "stocks": {
+          "AAPL": {
+            "count": 501,
+            "mae": 1.150967870597692,
+            "rmse": 1.7567623553888878,
+            "directionalAccuracy": 54.49101796407185,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 1.150967870597692,
+                "rmse": 1.7567623553888878,
+                "directionalAccuracy": 54.49101796407185,
+                "meanPrediction": 0.12028842655844936
+              }
+            }
+          },
+          "MSFT": {
+            "count": 501,
+            "mae": 0.9718688150168981,
+            "rmse": 1.3967255263498648,
+            "directionalAccuracy": 53.89221556886228,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 0.9718688150168981,
+                "rmse": 1.3967255263498648,
+                "directionalAccuracy": 53.89221556886228,
+                "meanPrediction": 0.10661961252149803
+              }
+            }
+          }
+        },
+        "relativeMae": 0.9958265741066092,
+        "meanMae": 1.0614183428072952
+      },
+      "training_median": {
+        "stocks": {
+          "AAPL": {
+            "count": 501,
+            "mae": 1.1520225189738205,
+            "rmse": 1.7566677305897607,
+            "directionalAccuracy": 54.49101796407185,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 1.1520225189738205,
+                "rmse": 1.7566677305897607,
+                "directionalAccuracy": 54.49101796407185,
+                "meanPrediction": 0.11828875339158401
+              }
+            }
+          },
+          "MSFT": {
+            "count": 501,
+            "mae": 0.9719082798369975,
+            "rmse": 1.3966850097944805,
+            "directionalAccuracy": 53.89221556886228,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 0.9719082798369975,
+                "rmse": 1.3966850097944805,
+                "directionalAccuracy": 53.89221556886228,
+                "meanPrediction": 0.10571853143953168
+              }
+            }
+          }
+        },
+        "relativeMae": 0.9963027671701643,
+        "meanMae": 1.061965399405409
+      },
+      "last_return": {
+        "stocks": {
+          "AAPL": {
+            "count": 501,
+            "mae": 1.5897427877560852,
+            "rmse": 2.429319363597675,
+            "directionalAccuracy": 52.29540918163673,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 1.5897427877560852,
+                "rmse": 2.429319363597675,
+                "directionalAccuracy": 52.29540918163673,
+                "meanPrediction": 0.08704826864361839
+              }
+            }
+          },
+          "MSFT": {
+            "count": 501,
+            "mae": 1.4629514969615443,
+            "rmse": 1.9923204207270997,
+            "directionalAccuracy": 49.30139720558882,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 1.4629514969615443,
+                "rmse": 1.9923204207270997,
+                "directionalAccuracy": 49.30139720558882,
+                "meanPrediction": 0.06449036400677784
+              }
+            }
+          }
+        },
+        "relativeMae": 1.437274965526301,
+        "meanMae": 1.5263471423588149
+      },
+      "linear": {
+        "stocks": {
+          "AAPL": {
+            "count": 501,
+            "mae": 1.1784922011763292,
+            "rmse": 1.790156868259958,
+            "directionalAccuracy": 49.9001996007984,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 1.1784922011763292,
+                "rmse": 1.790156868259958,
+                "directionalAccuracy": 49.9001996007984,
+                "meanPrediction": 0.14415406495649363
+              }
+            }
+          },
+          "MSFT": {
+            "count": 501,
+            "mae": 0.9962042604025848,
+            "rmse": 1.4146775649238725,
+            "directionalAccuracy": 48.50299401197605,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 0.9962042604025848,
+                "rmse": 1.4146775649238725,
+                "directionalAccuracy": 48.50299401197605,
+                "meanPrediction": 0.11622059265727987
+              }
+            }
+          }
+        },
+        "relativeMae": 1.0202017293934438,
+        "meanMae": 1.087348230789457
+      },
+      "ridge": {
+        "stocks": {
+          "AAPL": {
+            "count": 501,
+            "mae": 1.1609960418607896,
+            "rmse": 1.7664918820482978,
+            "directionalAccuracy": 53.89221556886228,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 1.1609960418607896,
+                "rmse": 1.7664918820482978,
+                "directionalAccuracy": 53.89221556886228,
+                "meanPrediction": 0.1334982426782688
+              }
+            }
+          },
+          "MSFT": {
+            "count": 501,
+            "mae": 0.9821142855144591,
+            "rmse": 1.400574913881899,
+            "directionalAccuracy": 52.29540918163673,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 0.9821142855144591,
+                "rmse": 1.400574913881899,
+                "directionalAccuracy": 52.29540918163673,
+                "meanPrediction": 0.11285925142482518
+              }
+            }
+          }
+        },
+        "relativeMae": 1.0054143837073353,
+        "meanMae": 1.0715551636876244
+      },
+      "lasso": {
+        "stocks": {
+          "AAPL": {
+            "count": 501,
+            "mae": 1.1686744566799794,
+            "rmse": 1.7763043028579388,
+            "directionalAccuracy": 51.69660678642715,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 1.1686744566799794,
+                "rmse": 1.7763043028579388,
+                "directionalAccuracy": 51.69660678642715,
+                "meanPrediction": 0.13797006594177927
+              }
+            }
+          },
+          "MSFT": {
+            "count": 501,
+            "mae": 0.9885886813209822,
+            "rmse": 1.4075908683517762,
+            "directionalAccuracy": 51.896207584830336,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 0.9885886813209822,
+                "rmse": 1.4075908683517762,
+                "directionalAccuracy": 51.896207584830336,
+                "meanPrediction": 0.11341592164438187
+              }
+            }
+          }
+        },
+        "relativeMae": 1.0120530924303588,
+        "meanMae": 1.0786315690004808
+      },
+      "elastic_net": {
+        "stocks": {
+          "AAPL": {
+            "count": 501,
+            "mae": 1.1723635844286913,
+            "rmse": 1.7811561931071425,
+            "directionalAccuracy": 51.29740518962076,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 1.1723635844286913,
+                "rmse": 1.7811561931071425,
+                "directionalAccuracy": 51.29740518962076,
+                "meanPrediction": 0.1422391041278475
+              }
+            }
+          },
+          "MSFT": {
+            "count": 501,
+            "mae": 0.990748954605315,
+            "rmse": 1.4097354748211963,
+            "directionalAccuracy": 50.898203592814376,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 0.990748954605315,
+                "rmse": 1.4097354748211963,
+                "directionalAccuracy": 50.898203592814376,
+                "meanPrediction": 0.11325694444804826
+              }
+            }
+          }
+        },
+        "relativeMae": 1.0147554832536492,
+        "meanMae": 1.0815562695170031
+      },
+      "bayesian_ridge": {
+        "stocks": {
+          "AAPL": {
+            "count": 501,
+            "mae": 1.1651285948238412,
+            "rmse": 1.767560685306113,
+            "directionalAccuracy": 53.69261477045908,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 1.1651285948238412,
+                "rmse": 1.767560685306113,
+                "directionalAccuracy": 53.69261477045908,
+                "meanPrediction": 0.138357770163482
+              }
+            }
+          },
+          "MSFT": {
+            "count": 501,
+            "mae": 0.9879289772576852,
+            "rmse": 1.405680986508246,
+            "directionalAccuracy": 50.49900199600798,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 0.9879289772576852,
+                "rmse": 1.405680986508246,
+                "directionalAccuracy": 50.49900199600798,
+                "meanPrediction": 0.11518961561278557
+              }
+            }
+          }
+        },
+        "relativeMae": 1.0101818981240782,
+        "meanMae": 1.0765287860407633
+      },
+      "huber": {
+        "stocks": {
+          "AAPL": {
+            "count": 501,
+            "mae": 1.1649638042537247,
+            "rmse": 1.7682667800257676,
+            "directionalAccuracy": 52.29540918163673,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 1.1649638042537247,
+                "rmse": 1.7682667800257676,
+                "directionalAccuracy": 52.29540918163673,
+                "meanPrediction": 0.148809986477453
+              }
+            }
+          },
+          "MSFT": {
+            "count": 501,
+            "mae": 0.9868562294747597,
+            "rmse": 1.4042993671997546,
+            "directionalAccuracy": 53.093812375249506,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 0.9868562294747597,
+                "rmse": 1.4042993671997546,
+                "directionalAccuracy": 53.093812375249506,
+                "meanPrediction": 0.15896918514872577
+              }
+            }
+          }
+        },
+        "relativeMae": 1.009560715770693,
+        "meanMae": 1.0759100168642421
+      },
+      "knn": {
+        "stocks": {
+          "AAPL": {
+            "count": 501,
+            "mae": 1.1582117821805933,
+            "rmse": 1.7656412881791481,
+            "directionalAccuracy": 53.293413173652695,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 1.1582117821805933,
+                "rmse": 1.7656412881791481,
+                "directionalAccuracy": 53.293413173652695,
+                "meanPrediction": 0.12309484887307344
+              }
+            }
+          },
+          "MSFT": {
+            "count": 501,
+            "mae": 0.9907288442081174,
+            "rmse": 1.4139414684791007,
+            "directionalAccuracy": 49.700598802395206,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 0.9907288442081174,
+                "rmse": 1.4139414684791007,
+                "directionalAccuracy": 49.700598802395206,
+                "meanPrediction": 0.09947945460303613
+              }
+            }
+          }
+        },
+        "relativeMae": 1.008626850874517,
+        "meanMae": 1.0744703131943554
+      },
+      "svr": {
+        "stocks": {
+          "AAPL": {
+            "count": 501,
+            "mae": 1.171952252399329,
+            "rmse": 1.7802378386530817,
+            "directionalAccuracy": 50.29940119760479,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 1.171952252399329,
+                "rmse": 1.7802378386530817,
+                "directionalAccuracy": 50.29940119760479,
+                "meanPrediction": 0.13541307081995466
+              }
+            }
+          },
+          "MSFT": {
+            "count": 501,
+            "mae": 0.9824871815205919,
+            "rmse": 1.407429587663769,
+            "directionalAccuracy": 50.49900199600798,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 0.9824871815205919,
+                "rmse": 1.407429587663769,
+                "directionalAccuracy": 50.49900199600798,
+                "meanPrediction": 0.0964652978678825
+              }
+            }
+          }
+        },
+        "relativeMae": 1.010342302540459,
+        "meanMae": 1.0772197169599604
+      },
+      "random_forest": {
+        "stocks": {
+          "AAPL": {
+            "count": 501,
+            "mae": 1.166655855145438,
+            "rmse": 1.776213080916922,
+            "directionalAccuracy": 53.42648037258815,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 1.1659777937688867,
+                "rmse": 1.7761501158388509,
+                "directionalAccuracy": 53.093812375249506,
+                "meanPrediction": 0.122887874034214
+              },
+              "29": {
+                "count": 501,
+                "mae": 1.164208201533535,
+                "rmse": 1.7758604583213218,
+                "directionalAccuracy": 54.49101796407185,
+                "meanPrediction": 0.124094943265503
+              },
+              "47": {
+                "count": 501,
+                "mae": 1.169781570133892,
+                "rmse": 1.7766286685905937,
+                "directionalAccuracy": 52.69461077844312,
+                "meanPrediction": 0.12071953290208419
+              }
+            }
+          },
+          "MSFT": {
+            "count": 501,
+            "mae": 0.9893110628503222,
+            "rmse": 1.4126216205800761,
+            "directionalAccuracy": 50.29940119760479,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 0.9885706457011636,
+                "rmse": 1.4107602428744233,
+                "directionalAccuracy": 50.49900199600798,
+                "meanPrediction": 0.10070771935474633
+              },
+              "29": {
+                "count": 501,
+                "mae": 0.989920833898347,
+                "rmse": 1.4153573585770727,
+                "directionalAccuracy": 50.69860279441117,
+                "meanPrediction": 0.09564048684129112
+              },
+              "47": {
+                "count": 501,
+                "mae": 0.9894417089514563,
+                "rmse": 1.4117472602887327,
+                "directionalAccuracy": 49.700598802395206,
+                "meanPrediction": 0.09614739154482063
+              }
+            }
+          }
+        },
+        "relativeMae": 1.0115507043065715,
+        "meanMae": 1.07798345899788
+      },
+      "extra_trees": {
+        "stocks": {
+          "AAPL": {
+            "count": 501,
+            "mae": 1.1538481293753924,
+            "rmse": 1.7629849594725562,
+            "directionalAccuracy": 53.82568196939454,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 1.1541073260017434,
+                "rmse": 1.7640971297676558,
+                "directionalAccuracy": 54.49101796407185,
+                "meanPrediction": 0.1177475931508543
+              },
+              "29": {
+                "count": 501,
+                "mae": 1.1532962614035622,
+                "rmse": 1.7620344560969998,
+                "directionalAccuracy": 53.293413173652695,
+                "meanPrediction": 0.11735540681600469
+              },
+              "47": {
+                "count": 501,
+                "mae": 1.1541408007208713,
+                "rmse": 1.762823292553013,
+                "directionalAccuracy": 53.69261477045908,
+                "meanPrediction": 0.11840082567234307
+              }
+            }
+          },
+          "MSFT": {
+            "count": 501,
+            "mae": 0.9784565894968044,
+            "rmse": 1.4000024620381915,
+            "directionalAccuracy": 52.0292747837658,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 0.9787597513712117,
+                "rmse": 1.400335631936969,
+                "directionalAccuracy": 51.09780439121756,
+                "meanPrediction": 0.10279761774170913
+              },
+              "29": {
+                "count": 501,
+                "mae": 0.9784877662830089,
+                "rmse": 1.400079147262662,
+                "directionalAccuracy": 52.69461077844312,
+                "meanPrediction": 0.09976215763601318
+              },
+              "47": {
+                "count": 501,
+                "mae": 0.9781222508361925,
+                "rmse": 1.399592606914943,
+                "directionalAccuracy": 52.29540918163673,
+                "meanPrediction": 0.10016079678569352
+              }
+            }
+          }
+        },
+        "relativeMae": 1.0004489937393992,
+        "meanMae": 1.0661523594360984
+      },
+      "gradient_boosting": {
+        "stocks": {
+          "AAPL": {
+            "count": 501,
+            "mae": 1.1631317279973439,
+            "rmse": 1.7812602971843274,
+            "directionalAccuracy": 53.69261477045908,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 1.1631317279973439,
+                "rmse": 1.7812602971843274,
+                "directionalAccuracy": 53.69261477045908,
+                "meanPrediction": 0.1254412810110578
+              },
+              "29": {
+                "count": 501,
+                "mae": 1.1631317279973437,
+                "rmse": 1.7812602971843274,
+                "directionalAccuracy": 53.69261477045908,
+                "meanPrediction": 0.1254412810110578
+              },
+              "47": {
+                "count": 501,
+                "mae": 1.1631317279973439,
+                "rmse": 1.7812602971843274,
+                "directionalAccuracy": 53.69261477045908,
+                "meanPrediction": 0.1254412810110578
+              }
+            }
+          },
+          "MSFT": {
+            "count": 501,
+            "mae": 0.9808387883788791,
+            "rmse": 1.3988316308597117,
+            "directionalAccuracy": 51.69660678642715,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 0.9808387883788791,
+                "rmse": 1.398831630859712,
+                "directionalAccuracy": 51.69660678642715,
+                "meanPrediction": 0.11087738339541225
+              },
+              "29": {
+                "count": 501,
+                "mae": 0.9808387883788791,
+                "rmse": 1.398831630859712,
+                "directionalAccuracy": 51.69660678642715,
+                "meanPrediction": 0.11087738339541223
+              },
+              "47": {
+                "count": 501,
+                "mae": 0.9808387883788791,
+                "rmse": 1.398831630859712,
+                "directionalAccuracy": 51.69660678642715,
+                "meanPrediction": 0.11087738339541223
+              }
+            }
+          }
+        },
+        "relativeMae": 1.0056838403029325,
+        "meanMae": 1.0719852581881115
+      },
+      "hist_gradient_boosting": {
+        "stocks": {
+          "AAPL": {
+            "count": 501,
+            "mae": 1.1590326398123056,
+            "rmse": 1.7636340106680837,
+            "directionalAccuracy": 54.29141716566866,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 1.1590326398123056,
+                "rmse": 1.7636340106680835,
+                "directionalAccuracy": 54.29141716566866,
+                "meanPrediction": 0.12244956865319279
+              },
+              "29": {
+                "count": 501,
+                "mae": 1.1590326398123056,
+                "rmse": 1.7636340106680835,
+                "directionalAccuracy": 54.29141716566866,
+                "meanPrediction": 0.12244956865319279
+              },
+              "47": {
+                "count": 501,
+                "mae": 1.1590326398123056,
+                "rmse": 1.7636340106680835,
+                "directionalAccuracy": 54.29141716566866,
+                "meanPrediction": 0.12244956865319279
+              }
+            }
+          },
+          "MSFT": {
+            "count": 501,
+            "mae": 0.980074124166688,
+            "rmse": 1.408623594391839,
+            "directionalAccuracy": 52.49500998003992,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 0.9800741241666879,
+                "rmse": 1.408623594391839,
+                "directionalAccuracy": 52.49500998003992,
+                "meanPrediction": 0.10269410214683054
+              },
+              "29": {
+                "count": 501,
+                "mae": 0.9800741241666879,
+                "rmse": 1.408623594391839,
+                "directionalAccuracy": 52.49500998003992,
+                "meanPrediction": 0.10269410214683054
+              },
+              "47": {
+                "count": 501,
+                "mae": 0.9800741241666879,
+                "rmse": 1.408623594391839,
+                "directionalAccuracy": 52.49500998003992,
+                "meanPrediction": 0.10269410214683054
+              }
+            }
+          }
+        },
+        "relativeMae": 1.0035196595780351,
+        "meanMae": 1.069553381989497
+      },
+      "xgboost": {
+        "stocks": {
+          "AAPL": {
+            "count": 501,
+            "mae": 1.1635836694905086,
+            "rmse": 1.7733472767773624,
+            "directionalAccuracy": 53.027278775781774,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 1.162218534567466,
+                "rmse": 1.7716329814044707,
+                "directionalAccuracy": 52.69461077844312,
+                "meanPrediction": 0.12624074021870635
+              },
+              "29": {
+                "count": 501,
+                "mae": 1.1610479868694505,
+                "rmse": 1.770913410700636,
+                "directionalAccuracy": 53.49301397205589,
+                "meanPrediction": 0.12359580603110308
+              },
+              "47": {
+                "count": 501,
+                "mae": 1.1674844870346097,
+                "rmse": 1.7774954382269812,
+                "directionalAccuracy": 52.8942115768463,
+                "meanPrediction": 0.12759051453940265
+              }
+            }
+          },
+          "MSFT": {
+            "count": 501,
+            "mae": 0.9851060509793775,
+            "rmse": 1.404733701040686,
+            "directionalAccuracy": 52.96074517631405,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 0.9838986504473088,
+                "rmse": 1.4035896733841826,
+                "directionalAccuracy": 53.093812375249506,
+                "meanPrediction": 0.10683583276055404
+              },
+              "29": {
+                "count": 501,
+                "mae": 0.9860130271467026,
+                "rmse": 1.405815114799734,
+                "directionalAccuracy": 52.69461077844312,
+                "meanPrediction": 0.10943826150029207
+              },
+              "47": {
+                "count": 501,
+                "mae": 0.9854064753441211,
+                "rmse": 1.4047963149381408,
+                "directionalAccuracy": 53.093812375249506,
+                "meanPrediction": 0.10656719234872641
+              }
+            }
+          }
+        },
+        "relativeMae": 1.0080668165801916,
+        "meanMae": 1.074344860234943
+      },
+      "lightgbm": {
+        "stocks": {
+          "AAPL": {
+            "count": 501,
+            "mae": 1.158539986930909,
+            "rmse": 1.7643574712695085,
+            "directionalAccuracy": 54.49101796407185,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 1.158539986930909,
+                "rmse": 1.7643574712695085,
+                "directionalAccuracy": 54.49101796407185,
+                "meanPrediction": 0.12535701438471608
+              },
+              "29": {
+                "count": 501,
+                "mae": 1.158539986930909,
+                "rmse": 1.7643574712695085,
+                "directionalAccuracy": 54.49101796407185,
+                "meanPrediction": 0.12535701438471608
+              },
+              "47": {
+                "count": 501,
+                "mae": 1.158539986930909,
+                "rmse": 1.7643574712695085,
+                "directionalAccuracy": 54.49101796407185,
+                "meanPrediction": 0.12535701438471608
+              }
+            }
+          },
+          "MSFT": {
+            "count": 501,
+            "mae": 1.0008100255714627,
+            "rmse": 1.4266000134683143,
+            "directionalAccuracy": 47.90419161676647,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 1.0008100255714627,
+                "rmse": 1.4266000134683146,
+                "directionalAccuracy": 47.90419161676647,
+                "meanPrediction": 0.10578501194407944
+              },
+              "29": {
+                "count": 501,
+                "mae": 1.0008100255714627,
+                "rmse": 1.4266000134683146,
+                "directionalAccuracy": 47.90419161676647,
+                "meanPrediction": 0.10578501194407944
+              },
+              "47": {
+                "count": 501,
+                "mae": 1.0008100255714627,
+                "rmse": 1.4266000134683146,
+                "directionalAccuracy": 47.90419161676647,
+                "meanPrediction": 0.10578501194407944
+              }
+            }
+          }
+        },
+        "relativeMae": 1.0139368012475474,
+        "meanMae": 1.0796750062511857
+      },
+      "catboost": {
+        "stocks": {
+          "AAPL": {
+            "count": 501,
+            "mae": 1.151937901394797,
+            "rmse": 1.7666066982918256,
+            "directionalAccuracy": 53.559547571523616,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 1.151563820639329,
+                "rmse": 1.7664528443853567,
+                "directionalAccuracy": 53.293413173652695,
+                "meanPrediction": 0.10424794981430109
+              },
+              "29": {
+                "count": 501,
+                "mae": 1.15164999181431,
+                "rmse": 1.7661383547709033,
+                "directionalAccuracy": 53.69261477045908,
+                "meanPrediction": 0.10817727826962575
+              },
+              "47": {
+                "count": 501,
+                "mae": 1.1525998917307516,
+                "rmse": 1.767228895719217,
+                "directionalAccuracy": 53.69261477045908,
+                "meanPrediction": 0.1068847553052804
+              }
+            }
+          },
+          "MSFT": {
+            "count": 501,
+            "mae": 0.9800685091480824,
+            "rmse": 1.4035641909199874,
+            "directionalAccuracy": 52.827677977378585,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 0.980202238368286,
+                "rmse": 1.404379318431501,
+                "directionalAccuracy": 52.69461077844312,
+                "meanPrediction": 0.10243888170054952
+              },
+              "29": {
+                "count": 501,
+                "mae": 0.9796750132264757,
+                "rmse": 1.40267798128077,
+                "directionalAccuracy": 52.49500998003992,
+                "meanPrediction": 0.10284922128429748
+              },
+              "47": {
+                "count": 501,
+                "mae": 0.9803282758494853,
+                "rmse": 1.403635273047691,
+                "directionalAccuracy": 53.293413173652695,
+                "meanPrediction": 0.09779024419268827
+              }
+            }
+          }
+        },
+        "relativeMae": 1.000449475593649,
+        "meanMae": 1.0660032052714397
+      },
+      "mlp": {
+        "stocks": {
+          "AAPL": {
+            "count": 501,
+            "mae": 1.1838741669090969,
+            "rmse": 1.7993194411757765,
+            "directionalAccuracy": 48.835662009314696,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 1.179654955993517,
+                "rmse": 1.7988525268307813,
+                "directionalAccuracy": 50.49900199600798,
+                "meanPrediction": 0.060989467404578314
+              },
+              "29": {
+                "count": 501,
+                "mae": 1.1883652013992347,
+                "rmse": 1.7962402568733566,
+                "directionalAccuracy": 48.30339321357285,
+                "meanPrediction": 0.018302241288965147
+              },
+              "47": {
+                "count": 501,
+                "mae": 1.1836023433345388,
+                "rmse": 1.8028655398231912,
+                "directionalAccuracy": 47.70459081836327,
+                "meanPrediction": 0.0456734002092987
+              }
+            }
+          },
+          "MSFT": {
+            "count": 501,
+            "mae": 1.0071797217597769,
+            "rmse": 1.4403489821243178,
+            "directionalAccuracy": 49.56753160345975,
+            "seedMetrics": {
+              "11": {
+                "count": 501,
+                "mae": 1.0016538883453667,
+                "rmse": 1.4353764055737552,
+                "directionalAccuracy": 52.09580838323353,
+                "meanPrediction": 0.08942578715456374
+              },
+              "29": {
+                "count": 501,
+                "mae": 1.0017654727537117,
+                "rmse": 1.4356663360170328,
+                "directionalAccuracy": 50.29940119760479,
+                "meanPrediction": 0.08930181537068906
+              },
+              "47": {
+                "count": 501,
+                "mae": 1.0181198041802515,
+                "rmse": 1.4500042047821655,
+                "directionalAccuracy": 46.30738522954092,
+                "meanPrediction": 0.05388122150582324
+              }
+            }
+          }
+        },
+        "relativeMae": 1.028155045926885,
+        "meanMae": 1.0955269443344369
+      },
+      "always_up": {
+        "directionalAccuracy": 54.191616766467064,
+        "count": 1002
+      }
+    },
+    "confirmation": {
+      "zero_return": {
+        "stocks": {
+          "AAPL": {
+            "count": 183,
+            "mae": 1.2285414374489885,
+            "rmse": 1.6882366685887735,
+            "directionalAccuracy": 0.0,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.2285414374489885,
+                "rmse": 1.6882366685887735,
+                "directionalAccuracy": 0.0,
+                "meanPrediction": 0.0
+              }
+            }
+          },
+          "MSFT": {
+            "count": 183,
+            "mae": 1.5780132027734488,
+            "rmse": 2.3006351963669083,
+            "directionalAccuracy": 0.0,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.5780132027734488,
+                "rmse": 2.3006351963669083,
+                "directionalAccuracy": 0.0,
+                "meanPrediction": 0.0
+              }
+            }
+          }
+        },
+        "relativeMae": 1.0,
+        "meanMae": 1.4032773201112185
+      },
+      "training_mean": {
+        "stocks": {
+          "AAPL": {
+            "count": 183,
+            "mae": 1.2232024414868599,
+            "rmse": 1.6834632799164908,
+            "directionalAccuracy": 53.551912568306015,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.2232024414868599,
+                "rmse": 1.6834632799164908,
+                "directionalAccuracy": 53.551912568306015,
+                "meanPrediction": 0.07667495549914873
+              }
+            }
+          },
+          "MSFT": {
+            "count": 183,
+            "mae": 1.581279351331907,
+            "rmse": 2.3016801941493132,
+            "directionalAccuracy": 49.18032786885246,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.581279351331907,
+                "rmse": 2.3016801941493132,
+                "directionalAccuracy": 49.18032786885246,
+                "meanPrediction": 0.05867560206994882
+              }
+            }
+          }
+        },
+        "relativeMae": 0.9988619924215398,
+        "meanMae": 1.4022408964093835
+      },
+      "training_median": {
+        "stocks": {
+          "AAPL": {
+            "count": 183,
+            "mae": 1.2214380452387472,
+            "rmse": 1.6824962376623696,
+            "directionalAccuracy": 53.551912568306015,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.2214380452387472,
+                "rmse": 1.6824962376623696,
+                "directionalAccuracy": 53.551912568306015,
+                "meanPrediction": 0.10906055201248323
+              }
+            }
+          },
+          "MSFT": {
+            "count": 183,
+            "mae": 1.5812580212078267,
+            "rmse": 2.3015369758016258,
+            "directionalAccuracy": 49.18032786885246,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.5812580212078267,
+                "rmse": 2.3015369758016258,
+                "directionalAccuracy": 49.18032786885246,
+                "meanPrediction": 0.05989757857303986
+              }
+            }
+          }
+        },
+        "relativeMae": 0.9981371481136636,
+        "meanMae": 1.4013480332232868
+      },
+      "last_return": {
+        "stocks": {
+          "AAPL": {
+            "count": 183,
+            "mae": 1.8100368013881258,
+            "rmse": 2.345555917420425,
+            "directionalAccuracy": 46.994535519125684,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.8100368013881258,
+                "rmse": 2.345555917420425,
+                "directionalAccuracy": 46.994535519125684,
+                "meanPrediction": 0.1313572713395455
+              }
+            }
+          },
+          "MSFT": {
+            "count": 183,
+            "mae": 2.222086078259581,
+            "rmse": 3.0854170715244615,
+            "directionalAccuracy": 51.36612021857923,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 2.222086078259581,
+                "rmse": 3.0854170715244615,
+                "directionalAccuracy": 51.36612021857923,
+                "meanPrediction": 0.04516707699381812
+              }
+            }
+          }
+        },
+        "relativeMae": 1.4407380176107063,
+        "meanMae": 2.0160614398238534
+      },
+      "linear": {
+        "stocks": {
+          "AAPL": {
+            "count": 183,
+            "mae": 1.220654498717054,
+            "rmse": 1.6835678604468034,
+            "directionalAccuracy": 50.27322404371585,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.220654498717054,
+                "rmse": 1.6835678604468034,
+                "directionalAccuracy": 50.27322404371585,
+                "meanPrediction": 0.07103347328017931
+              }
+            }
+          },
+          "MSFT": {
+            "count": 183,
+            "mae": 1.597055573231034,
+            "rmse": 2.313333811312717,
+            "directionalAccuracy": 48.63387978142077,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.597055573231034,
+                "rmse": 2.313333811312717,
+                "directionalAccuracy": 48.63387978142077,
+                "meanPrediction": 0.07191736344492518
+              }
+            }
+          }
+        },
+        "relativeMae": 1.0028237747142335,
+        "meanMae": 1.4088550359740442
+      },
+      "ridge": {
+        "stocks": {
+          "AAPL": {
+            "count": 183,
+            "mae": 1.2201704350757265,
+            "rmse": 1.6820525593080098,
+            "directionalAccuracy": 54.09836065573771,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.2201704350757265,
+                "rmse": 1.6820525593080098,
+                "directionalAccuracy": 54.09836065573771,
+                "meanPrediction": 0.07491269444498186
+              }
+            }
+          },
+          "MSFT": {
+            "count": 183,
+            "mae": 1.5896638241583165,
+            "rmse": 2.3064805934857917,
+            "directionalAccuracy": 49.18032786885246,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.5896638241583165,
+                "rmse": 2.3064805934857917,
+                "directionalAccuracy": 49.18032786885246,
+                "meanPrediction": 0.06956542191212421
+              }
+            }
+          }
+        },
+        "relativeMae": 1.0002846610409801,
+        "meanMae": 1.4049171296170215
+      },
+      "lasso": {
+        "stocks": {
+          "AAPL": {
+            "count": 183,
+            "mae": 1.2228351079222088,
+            "rmse": 1.684514365252097,
+            "directionalAccuracy": 50.81967213114754,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.2228351079222088,
+                "rmse": 1.684514365252097,
+                "directionalAccuracy": 50.81967213114754,
+                "meanPrediction": 0.07247482478190684
+              }
+            }
+          },
+          "MSFT": {
+            "count": 183,
+            "mae": 1.5956216744482314,
+            "rmse": 2.311194348445812,
+            "directionalAccuracy": 48.08743169398907,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.5956216744482314,
+                "rmse": 2.311194348445812,
+                "directionalAccuracy": 48.08743169398907,
+                "meanPrediction": 0.0694534655351243
+              }
+            }
+          }
+        },
+        "relativeMae": 1.0032569168625884,
+        "meanMae": 1.4092283911852201
+      },
+      "elastic_net": {
+        "stocks": {
+          "AAPL": {
+            "count": 183,
+            "mae": 1.221680036548853,
+            "rmse": 1.6839231548474156,
+            "directionalAccuracy": 50.81967213114754,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.221680036548853,
+                "rmse": 1.6839231548474156,
+                "directionalAccuracy": 50.81967213114754,
+                "meanPrediction": 0.07186771780081665
+              }
+            }
+          },
+          "MSFT": {
+            "count": 183,
+            "mae": 1.596271907867695,
+            "rmse": 2.3124202967342113,
+            "directionalAccuracy": 48.63387978142077,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.596271907867695,
+                "rmse": 2.3124202967342113,
+                "directionalAccuracy": 48.63387978142077,
+                "meanPrediction": 0.07221062531248709
+              }
+            }
+          }
+        },
+        "relativeMae": 1.002992847344219,
+        "meanMae": 1.408975972208274
+      },
+      "bayesian_ridge": {
+        "stocks": {
+          "AAPL": {
+            "count": 183,
+            "mae": 1.2230516731164764,
+            "rmse": 1.6833761353755707,
+            "directionalAccuracy": 53.551912568306015,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.2230516731164764,
+                "rmse": 1.6833761353755707,
+                "directionalAccuracy": 53.551912568306015,
+                "meanPrediction": 0.07666016370176443
+              }
+            }
+          },
+          "MSFT": {
+            "count": 183,
+            "mae": 1.5855102324711505,
+            "rmse": 2.304898953820753,
+            "directionalAccuracy": 47.540983606557376,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.5855102324711505,
+                "rmse": 2.304898953820753,
+                "directionalAccuracy": 47.540983606557376,
+                "meanPrediction": 0.06441802720273224
+              }
+            }
+          }
+        },
+        "relativeMae": 1.0001412038643211,
+        "meanMae": 1.4042809527938136
+      },
+      "huber": {
+        "stocks": {
+          "AAPL": {
+            "count": 183,
+            "mae": 1.2188040272132719,
+            "rmse": 1.6782150941480478,
+            "directionalAccuracy": 48.63387978142077,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.2188040272132719,
+                "rmse": 1.6782150941480478,
+                "directionalAccuracy": 48.63387978142077,
+                "meanPrediction": 0.09380825680661378
+              }
+            }
+          },
+          "MSFT": {
+            "count": 183,
+            "mae": 1.5929771760179867,
+            "rmse": 2.309693986639874,
+            "directionalAccuracy": 46.994535519125684,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.5929771760179867,
+                "rmse": 2.309693986639874,
+                "directionalAccuracy": 46.994535519125684,
+                "meanPrediction": 0.06819957540219695
+              }
+            }
+          }
+        },
+        "relativeMae": 1.000778400462325,
+        "meanMae": 1.4058906016156292
+      },
+      "knn": {
+        "stocks": {
+          "AAPL": {
+            "count": 183,
+            "mae": 1.2406050845088008,
+            "rmse": 1.6979799337626018,
+            "directionalAccuracy": 48.63387978142077,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.2406050845088008,
+                "rmse": 1.6979799337626018,
+                "directionalAccuracy": 48.63387978142077,
+                "meanPrediction": 0.10045657958028405
+              }
+            }
+          },
+          "MSFT": {
+            "count": 183,
+            "mae": 1.5706272977203941,
+            "rmse": 2.302035158873354,
+            "directionalAccuracy": 52.459016393442624,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.5706272977203941,
+                "rmse": 2.302035158873354,
+                "directionalAccuracy": 52.459016393442624,
+                "meanPrediction": 0.07392996969525888
+              }
+            }
+          }
+        },
+        "relativeMae": 1.0025694891394845,
+        "meanMae": 1.4056161911145975
+      },
+      "svr": {
+        "stocks": {
+          "AAPL": {
+            "count": 183,
+            "mae": 1.2132174294518416,
+            "rmse": 1.6823127055151783,
+            "directionalAccuracy": 53.00546448087432,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.2132174294518416,
+                "rmse": 1.6823127055151783,
+                "directionalAccuracy": 53.00546448087432,
+                "meanPrediction": 0.12444344607287074
+              }
+            }
+          },
+          "MSFT": {
+            "count": 183,
+            "mae": 1.5663558258865635,
+            "rmse": 2.289890890418104,
+            "directionalAccuracy": 49.18032786885246,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.5663558258865635,
+                "rmse": 2.289890890418104,
+                "directionalAccuracy": 49.18032786885246,
+                "meanPrediction": 0.11146933585286971
+              }
+            }
+          }
+        },
+        "relativeMae": 0.990069644863865,
+        "meanMae": 1.3897866276692026
+      },
+      "random_forest": {
+        "stocks": {
+          "AAPL": {
+            "count": 183,
+            "mae": 1.219706220338771,
+            "rmse": 1.6698381926660624,
+            "directionalAccuracy": 49.72677595628415,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.2204690503270934,
+                "rmse": 1.6740209261754526,
+                "directionalAccuracy": 48.63387978142077,
+                "meanPrediction": 0.060626430487173484
+              },
+              "29": {
+                "count": 183,
+                "mae": 1.2198432977173808,
+                "rmse": 1.6660792658311487,
+                "directionalAccuracy": 51.36612021857923,
+                "meanPrediction": 0.06483117766246202
+              },
+              "47": {
+                "count": 183,
+                "mae": 1.218806312971839,
+                "rmse": 1.6694143859915855,
+                "directionalAccuracy": 49.18032786885246,
+                "meanPrediction": 0.06540851066513881
+              }
+            }
+          },
+          "MSFT": {
+            "count": 183,
+            "mae": 1.613609836635573,
+            "rmse": 2.3287780922007904,
+            "directionalAccuracy": 46.26593806921676,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.615267393615913,
+                "rmse": 2.32566311061321,
+                "directionalAccuracy": 45.90163934426229,
+                "meanPrediction": 0.11585110721587527
+              },
+              "29": {
+                "count": 183,
+                "mae": 1.612970359973677,
+                "rmse": 2.3308920900414956,
+                "directionalAccuracy": 46.994535519125684,
+                "meanPrediction": 0.1073546212974509
+              },
+              "47": {
+                "count": 183,
+                "mae": 1.6125917563171295,
+                "rmse": 2.329779075947664,
+                "directionalAccuracy": 45.90163934426229,
+                "meanPrediction": 0.10991318892754538
+              }
+            }
+          }
+        },
+        "relativeMae": 1.0076831247696727,
+        "meanMae": 1.416658028487172
+      },
+      "extra_trees": {
+        "stocks": {
+          "AAPL": {
+            "count": 183,
+            "mae": 1.2200045036207694,
+            "rmse": 1.6779833578782661,
+            "directionalAccuracy": 53.18761384335155,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.2211875132311354,
+                "rmse": 1.6783990586105042,
+                "directionalAccuracy": 53.551912568306015,
+                "meanPrediction": 0.07667405358463661
+              },
+              "29": {
+                "count": 183,
+                "mae": 1.217505658504735,
+                "rmse": 1.6753860277353747,
+                "directionalAccuracy": 53.00546448087432,
+                "meanPrediction": 0.08000800357674605
+              },
+              "47": {
+                "count": 183,
+                "mae": 1.2213203391264376,
+                "rmse": 1.6801649872889193,
+                "directionalAccuracy": 53.00546448087432,
+                "meanPrediction": 0.07691583177035297
+              }
+            }
+          },
+          "MSFT": {
+            "count": 183,
+            "mae": 1.591596038797251,
+            "rmse": 2.3111682254578816,
+            "directionalAccuracy": 44.990892531876135,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.5923475953763724,
+                "rmse": 2.309281165716019,
+                "directionalAccuracy": 45.3551912568306,
+                "meanPrediction": 0.09090487864655084
+              },
+              "29": {
+                "count": 183,
+                "mae": 1.5905309772812397,
+                "rmse": 2.31221526285186,
+                "directionalAccuracy": 45.3551912568306,
+                "meanPrediction": 0.08741917695504503
+              },
+              "47": {
+                "count": 183,
+                "mae": 1.5919095437341408,
+                "rmse": 2.3120082478057657,
+                "directionalAccuracy": 44.26229508196721,
+                "meanPrediction": 0.09087333740018773
+              }
+            }
+          }
+        },
+        "relativeMae": 1.000829359336926,
+        "meanMae": 1.40580027120901
+      },
+      "gradient_boosting": {
+        "stocks": {
+          "AAPL": {
+            "count": 183,
+            "mae": 1.2206470813379096,
+            "rmse": 1.673163586859613,
+            "directionalAccuracy": 54.09836065573771,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.2206470813379096,
+                "rmse": 1.673163586859613,
+                "directionalAccuracy": 54.09836065573771,
+                "meanPrediction": 0.0521114764409574
+              },
+              "29": {
+                "count": 183,
+                "mae": 1.2206470813379096,
+                "rmse": 1.673163586859613,
+                "directionalAccuracy": 54.09836065573771,
+                "meanPrediction": 0.052111476440957406
+              },
+              "47": {
+                "count": 183,
+                "mae": 1.2206470813379096,
+                "rmse": 1.673163586859613,
+                "directionalAccuracy": 54.09836065573771,
+                "meanPrediction": 0.0521114764409574
+              }
+            }
+          },
+          "MSFT": {
+            "count": 183,
+            "mae": 1.6144141961948482,
+            "rmse": 2.337489743737333,
+            "directionalAccuracy": 42.62295081967213,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.6144141961948482,
+                "rmse": 2.3374897437373336,
+                "directionalAccuracy": 42.62295081967213,
+                "meanPrediction": 0.13068024007158932
+              },
+              "29": {
+                "count": 183,
+                "mae": 1.6144141961948482,
+                "rmse": 2.337489743737333,
+                "directionalAccuracy": 42.62295081967213,
+                "meanPrediction": 0.13068024007158932
+              },
+              "47": {
+                "count": 183,
+                "mae": 1.6144141961948482,
+                "rmse": 2.337489743737333,
+                "directionalAccuracy": 42.62295081967213,
+                "meanPrediction": 0.13068024007158932
+              }
+            }
+          }
+        },
+        "relativeMae": 1.0083209073114974,
+        "meanMae": 1.4175306387663789
+      },
+      "hist_gradient_boosting": {
+        "stocks": {
+          "AAPL": {
+            "count": 183,
+            "mae": 1.2274532753692884,
+            "rmse": 1.6762966293556978,
+            "directionalAccuracy": 48.08743169398907,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.2274532753692884,
+                "rmse": 1.6762966293556976,
+                "directionalAccuracy": 48.08743169398907,
+                "meanPrediction": 0.04765585946922209
+              },
+              "29": {
+                "count": 183,
+                "mae": 1.2274532753692884,
+                "rmse": 1.6762966293556976,
+                "directionalAccuracy": 48.08743169398907,
+                "meanPrediction": 0.04765585946922209
+              },
+              "47": {
+                "count": 183,
+                "mae": 1.2274532753692884,
+                "rmse": 1.6762966293556976,
+                "directionalAccuracy": 48.08743169398907,
+                "meanPrediction": 0.04765585946922209
+              }
+            }
+          },
+          "MSFT": {
+            "count": 183,
+            "mae": 1.6401404040145628,
+            "rmse": 2.3418660616275386,
+            "directionalAccuracy": 45.3551912568306,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.6401404040145628,
+                "rmse": 2.3418660616275386,
+                "directionalAccuracy": 45.3551912568306,
+                "meanPrediction": 0.11830216704085283
+              },
+              "29": {
+                "count": 183,
+                "mae": 1.6401404040145628,
+                "rmse": 2.3418660616275386,
+                "directionalAccuracy": 45.3551912568306,
+                "meanPrediction": 0.11830216704085283
+              },
+              "47": {
+                "count": 183,
+                "mae": 1.6401404040145628,
+                "rmse": 2.3418660616275386,
+                "directionalAccuracy": 45.3551912568306,
+                "meanPrediction": 0.11830216704085283
+              }
+            }
+          }
+        },
+        "relativeMae": 1.0192423928078183,
+        "meanMae": 1.4337968396919256
+      },
+      "xgboost": {
+        "stocks": {
+          "AAPL": {
+            "count": 183,
+            "mae": 1.2218633003960804,
+            "rmse": 1.678749571823639,
+            "directionalAccuracy": 50.455373406193075,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.2236618583088497,
+                "rmse": 1.6798309984913966,
+                "directionalAccuracy": 51.36612021857923,
+                "meanPrediction": 0.04497580482501058
+              },
+              "29": {
+                "count": 183,
+                "mae": 1.2219199430050591,
+                "rmse": 1.677459567188666,
+                "directionalAccuracy": 49.72677595628415,
+                "meanPrediction": 0.037617859790671636
+              },
+              "47": {
+                "count": 183,
+                "mae": 1.2200080998743323,
+                "rmse": 1.6789581497908541,
+                "directionalAccuracy": 50.27322404371585,
+                "meanPrediction": 0.04333229398016457
+              }
+            }
+          },
+          "MSFT": {
+            "count": 183,
+            "mae": 1.623962984434141,
+            "rmse": 2.3338512833103633,
+            "directionalAccuracy": 46.448087431693985,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.6206389306066928,
+                "rmse": 2.332798410419629,
+                "directionalAccuracy": 44.26229508196721,
+                "meanPrediction": 0.1004863514703612
+              },
+              "29": {
+                "count": 183,
+                "mae": 1.6279228273051893,
+                "rmse": 2.3403011902269335,
+                "directionalAccuracy": 49.18032786885246,
+                "meanPrediction": 0.11104833742837762
+              },
+              "47": {
+                "count": 183,
+                "mae": 1.6233271953905406,
+                "rmse": 2.328454249284528,
+                "directionalAccuracy": 45.90163934426229,
+                "meanPrediction": 0.1177812231096434
+              }
+            }
+          }
+        },
+        "relativeMae": 1.0118414652544043,
+        "meanMae": 1.4229131424151107
+      },
+      "lightgbm": {
+        "stocks": {
+          "AAPL": {
+            "count": 183,
+            "mae": 1.2294090136203437,
+            "rmse": 1.6819202263942055,
+            "directionalAccuracy": 48.08743169398907,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.2294090136203437,
+                "rmse": 1.6819202263942055,
+                "directionalAccuracy": 48.08743169398907,
+                "meanPrediction": 0.039711695398091724
+              },
+              "29": {
+                "count": 183,
+                "mae": 1.2294090136203437,
+                "rmse": 1.6819202263942055,
+                "directionalAccuracy": 48.08743169398907,
+                "meanPrediction": 0.039711695398091724
+              },
+              "47": {
+                "count": 183,
+                "mae": 1.2294090136203437,
+                "rmse": 1.6819202263942055,
+                "directionalAccuracy": 48.08743169398907,
+                "meanPrediction": 0.039711695398091724
+              }
+            }
+          },
+          "MSFT": {
+            "count": 183,
+            "mae": 1.6285644087988944,
+            "rmse": 2.336233756262438,
+            "directionalAccuracy": 46.994535519125684,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.6285644087988944,
+                "rmse": 2.336233756262438,
+                "directionalAccuracy": 46.994535519125684,
+                "meanPrediction": 0.11435101115614027
+              },
+              "29": {
+                "count": 183,
+                "mae": 1.6285644087988944,
+                "rmse": 2.336233756262438,
+                "directionalAccuracy": 46.994535519125684,
+                "meanPrediction": 0.11435101115614027
+              },
+              "47": {
+                "count": 183,
+                "mae": 1.6285644087988944,
+                "rmse": 2.336233756262438,
+                "directionalAccuracy": 46.994535519125684,
+                "meanPrediction": 0.11435101115614027
+              }
+            }
+          }
+        },
+        "relativeMae": 1.0163704503348536,
+        "meanMae": 1.428986711209619
+      },
+      "catboost": {
+        "stocks": {
+          "AAPL": {
+            "count": 183,
+            "mae": 1.2200816049321912,
+            "rmse": 1.6846371526436519,
+            "directionalAccuracy": 54.6448087431694,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.2189660973700176,
+                "rmse": 1.6850958894778156,
+                "directionalAccuracy": 54.09836065573771,
+                "meanPrediction": 0.05004187791395012
+              },
+              "29": {
+                "count": 183,
+                "mae": 1.2197348343640009,
+                "rmse": 1.684239995947751,
+                "directionalAccuracy": 55.73770491803278,
+                "meanPrediction": 0.05479642303049048
+              },
+              "47": {
+                "count": 183,
+                "mae": 1.2215438830625551,
+                "rmse": 1.6845755725053888,
+                "directionalAccuracy": 54.09836065573771,
+                "meanPrediction": 0.05112088898010912
+              }
+            }
+          },
+          "MSFT": {
+            "count": 183,
+            "mae": 1.601962345187359,
+            "rmse": 2.321969155086698,
+            "directionalAccuracy": 46.448087431693985,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.601025701046535,
+                "rmse": 2.3188792283617015,
+                "directionalAccuracy": 48.08743169398907,
+                "meanPrediction": 0.11521046981441016
+              },
+              "29": {
+                "count": 183,
+                "mae": 1.6031787309656962,
+                "rmse": 2.323554000526349,
+                "directionalAccuracy": 43.169398907103826,
+                "meanPrediction": 0.10478331895287132
+              },
+              "47": {
+                "count": 183,
+                "mae": 1.6016826035498462,
+                "rmse": 2.323474236372043,
+                "directionalAccuracy": 48.08743169398907,
+                "meanPrediction": 0.09892052420938453
+              }
+            }
+          }
+        },
+        "relativeMae": 1.004145345532941,
+        "meanMae": 1.411021975059775
+      },
+      "mlp": {
+        "stocks": {
+          "AAPL": {
+            "count": 183,
+            "mae": 1.2400977217295763,
+            "rmse": 1.7058847420272745,
+            "directionalAccuracy": 49.18032786885246,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.2387404592302715,
+                "rmse": 1.7077145377345437,
+                "directionalAccuracy": 51.36612021857923,
+                "meanPrediction": 0.0476074649968685
+              },
+              "29": {
+                "count": 183,
+                "mae": 1.2381707502371717,
+                "rmse": 1.7038333425408367,
+                "directionalAccuracy": 48.63387978142077,
+                "meanPrediction": 0.08292669398009918
+              },
+              "47": {
+                "count": 183,
+                "mae": 1.2433819557212862,
+                "rmse": 1.7061063458064427,
+                "directionalAccuracy": 47.540983606557376,
+                "meanPrediction": 0.06239275331211783
+              }
+            }
+          },
+          "MSFT": {
+            "count": 183,
+            "mae": 1.5777402576116468,
+            "rmse": 2.3269050193378584,
+            "directionalAccuracy": 51.91256830601093,
+            "seedMetrics": {
+              "11": {
+                "count": 183,
+                "mae": 1.5817704853840096,
+                "rmse": 2.325307307799907,
+                "directionalAccuracy": 49.72677595628415,
+                "meanPrediction": 0.12265681093575204
+              },
+              "29": {
+                "count": 183,
+                "mae": 1.5946329312385807,
+                "rmse": 2.354217151953323,
+                "directionalAccuracy": 53.551912568306015,
+                "meanPrediction": 0.15399227327579118
+              },
+              "47": {
+                "count": 183,
+                "mae": 1.5568173562123502,
+                "rmse": 2.3011905982603453,
+                "directionalAccuracy": 52.459016393442624,
+                "meanPrediction": 0.09002675849829617
+              }
+            }
+          }
+        },
+        "relativeMae": 1.0046167699626158,
+        "meanMae": 1.4089189896706116
+      },
+      "always_up": {
+        "directionalAccuracy": 51.36612021857923,
+        "count": 366
+      }
+    }
+  },
+  "selectedOnDevelopment": "extra_trees",
+  "versions": {
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1",
+    "lightgbm": "4.7.0",
+    "catboost": "1.2.10",
+    "numpy": "2.4.2"
+  },
+  "inputSha256": "480b083087f600c078bcb7e6f101496c62e08412d05986754d9eb4047bbfe865",
+  "symbols": [
+    "AAPL",
+    "MSFT"
+  ],
+  "baselines": [
+    "zero_return",
+    "training_mean",
+    "training_median",
+    "last_return"
+  ],
+  "seeds": [
+    11,
+    29,
+    47
+  ],
+  "featureNames": [
+    "return_1d_pct",
+    "return_5d_pct",
+    "sma_5_gap_pct",
+    "sma_20_gap_pct",
+    "volatility_10d",
+    "volume_ratio_20d",
+    "daily_range_pct"
+  ],
+  "methodology": {
+    "target": "Next trading-session closing return, percentage points",
+    "development": [
+      "2024-01-01",
+      "2025-12-31"
+    ],
+    "confirmation": [
+      "2026-01-01",
+      "2026-09-25"
+    ],
+    "max_train_rows": 1260,
+    "retrain": "Quarterly, at first common as-of date of each quarter",
+    "labels": "Training targetDate strictly before first forecast asOfDate in each fold",
+    "features": "Same existing seven market-only features for every model",
+    "primary_metric": "MAE; rank by equal-stock mean MAE / zero-return MAE on development only",
+    "seeds": [
+      11,
+      29,
+      47
+    ],
+    "no_tuning": true,
+    "live_deployment": false,
+    "confirmation_caveat": "These historical dates have been explored in this project; this is chronological confirmation, not a certified untouched test. Do not select a different winner after viewing confirmation."
+  },
+  "periods": {
+    "development": {
+      "asOfFrom": "2024-01-02",
+      "asOfThrough": "2025-12-30",
+      "targetThrough": "2025-12-31"
+    },
+    "confirmation": {
+      "asOfFrom": "2026-01-02",
+      "asOfThrough": "2026-09-24",
+      "targetThrough": "2026-09-25"
+    }
+  },
+  "alwaysUp": {
+    "development": {
+      "AAPL": {
+        "count": 501,
+        "directionalAccuracy": 54.49101796407186
+      },
+      "MSFT": {
+        "count": 501,
+        "directionalAccuracy": 53.89221556886228
+      }
+    },
+    "confirmation": {
+      "AAPL": {
+        "count": 183,
+        "directionalAccuracy": 53.55191256830601
+      },
+      "MSFT": {
+        "count": 183,
+        "directionalAccuracy": 49.18032786885246
+      }
+    }
+  }
+}

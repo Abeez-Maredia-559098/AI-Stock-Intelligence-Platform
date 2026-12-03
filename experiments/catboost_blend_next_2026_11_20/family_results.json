@@ -1,0 +1,138 @@
+{
+  "Fine blend/confidence/sizes": {
+    "tested": 2969,
+    "qualified": 0,
+    "best": null
+  },
+  "Direction-specific confidence": {
+    "tested": 324,
+    "qualified": 0,
+    "best": null
+  },
+  "SPY-regime confidence": {
+    "tested": 324,
+    "qualified": 0,
+    "best": null
+  },
+  "Stock-volatility confidence": {
+    "tested": 576,
+    "qualified": 26,
+    "best": [
+      "Confidence low/mid/high 0.625/0.625/0.575; flip 4; keep 0.75",
+      [
+        [
+          1.1347986373408598,
+          618,
+          1116
+        ],
+        [
+          1.0903196487694147,
+          813,
+          1512
+        ]
+      ]
+    ]
+  },
+  "Weekday confidence": {
+    "tested": 225,
+    "qualified": 1,
+    "best": [
+      "Weekday 2 confidence 0.55; flip 2; keep 0.75",
+      [
+        [
+          1.1353140664793122,
+          619,
+          1116
+        ],
+        [
+          1.0903326822707415,
+          812,
+          1512
+        ]
+      ]
+    ]
+  },
+  "SPY-regime probability blend": {
+    "tested": 864,
+    "qualified": 0,
+    "best": null
+  },
+  "Volatility-specific probability blend": {
+    "tested": 1000,
+    "qualified": 0,
+    "best": null
+  },
+  "Direction-specific probability blend": {
+    "tested": 864,
+    "qualified": 3,
+    "best": [
+      "CB share up/down 0.9/1; confidence 0.6; flip 4; keep 0.75",
+      [
+        [
+          1.1343530269009523,
+          618,
+          1116
+        ],
+        [
+          1.0903554321053548,
+          810,
+          1512
+        ]
+      ]
+    ]
+  },
+  "Three-classifier probability blend": {
+    "tested": 576,
+    "qualified": 0,
+    "best": null
+  },
+  "Log-odds probability averaging": {
+    "tested": 180,
+    "qualified": 0,
+    "best": null
+  },
+  "Disagreement-specific blending": {
+    "tested": 216,
+    "qualified": 1,
+    "best": [
+      "Disagreement CB share 0.85; confidence 0.6; flip 3; keep 0.75",
+      [
+        [
+          1.1353265850214929,
+          618,
+          1116
+        ],
+        [
+          1.0904177031007665,
+          810,
+          1512
+        ]
+      ]
+    ]
+  },
+  "Confidence-linked reversal size": {
+    "tested": 96,
+    "qualified": 0,
+    "best": null
+  },
+  "Confirmation gate: Own-stock": {
+    "tested": 126,
+    "qualified": 0,
+    "best": null
+  },
+  "Confirmation gate: Peer": {
+    "tested": 126,
+    "qualified": 0,
+    "best": null
+  },
+  "Confirmation gate: Own-and-peer": {
+    "tested": 126,
+    "qualified": 0,
+    "best": null
+  },
+  "Joint bias calibration and hybrid gate": {
+    "tested": 8099,
+    "qualified": 0,
+    "best": null
+  }
+}

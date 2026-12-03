@@ -1,0 +1,162 @@
+{
+  "Fine slope/stock-bias blend": {
+    "tested": 860,
+    "qualified": 0,
+    "best": null
+  },
+  "Post-calibration size": {
+    "tested": 7,
+    "qualified": 0,
+    "best": null
+  },
+  "Correction strength plus size": {
+    "tested": 24,
+    "qualified": 0,
+    "best": null
+  },
+  "Global/stock residual quantiles": {
+    "tested": 146,
+    "qualified": 0,
+    "best": null
+  },
+  "Daily-centred stock residuals": {
+    "tested": 30,
+    "qualified": 0,
+    "best": null
+  },
+  "Global/stock mean-median mix": {
+    "tested": 124,
+    "qualified": 0,
+    "best": null
+  },
+  "Dispersion-based stock shrinkage": {
+    "tested": 25,
+    "qualified": 0,
+    "best": null
+  },
+  "Recent stock bias": {
+    "tested": 100,
+    "qualified": 3,
+    "best": [
+      "Recent stock 20d share 0.25; slope 0.075",
+      [
+        [
+          1.1358878740475191,
+          611,
+          1116
+        ],
+        [
+          1.0914471566497563,
+          793,
+          1512
+        ]
+      ]
+    ]
+  },
+  "Recent global bias": {
+    "tested": 100,
+    "qualified": 0,
+    "best": null
+  },
+  "Recent global and stock bias": {
+    "tested": 100,
+    "qualified": 6,
+    "best": [
+      "Recent both 20d share 0.25; slope 0.075",
+      [
+        [
+          1.1355045457838224,
+          609,
+          1116
+        ],
+        [
+          1.0911985399963524,
+          800,
+          1512
+        ]
+      ]
+    ]
+  },
+  "Recency-weighted stock bias": {
+    "tested": 75,
+    "qualified": 24,
+    "best": [
+      "Weighted stock half 40; share 0.75; slope 0.1",
+      [
+        [
+          1.1364221968345718,
+          613,
+          1116
+        ],
+        [
+          1.0910468176421886,
+          807,
+          1512
+        ]
+      ]
+    ]
+  },
+  "Recency-weighted both biases": {
+    "tested": 75,
+    "qualified": 21,
+    "best": [
+      "Weighted both half 20; share 0.5; slope 0.1",
+      [
+        [
+          1.135794296603884,
+          614,
+          1116
+        ],
+        [
+          1.0909061203624446,
+          805,
+          1512
+        ]
+      ]
+    ]
+  },
+  "Conditional stock bias: Weekday": {
+    "tested": 5,
+    "qualified": 0,
+    "best": null
+  },
+  "Conditional stock bias: SPY regime": {
+    "tested": 5,
+    "qualified": 0,
+    "best": null
+  },
+  "Conditional stock bias: Stock signal-session direction": {
+    "tested": 5,
+    "qualified": 0,
+    "best": null
+  },
+  "Classifier direction and sizes": {
+    "tested": 960,
+    "qualified": 13,
+    "best": [
+      "CatBoost direction; confidence 0.6; flipped 2; kept 0.75",
+      [
+        [
+          1.1360913868120652,
+          611,
+          1116
+        ],
+        [
+          1.0909269621916553,
+          791,
+          1512
+        ]
+      ]
+    ]
+  },
+  "Classifier probability tilt": {
+    "tested": 72,
+    "qualified": 0,
+    "best": null
+  },
+  "Calibration-selected parameters": {
+    "tested": 3,
+    "qualified": 0,
+    "best": null
+  }
+}

@@ -18,3 +18,25 @@ predictions.csv
 restore_points/
 clerk-nextjs/
 *.log
+
+# Generated legacy research data, local reports and preserved merge archives
+/backend/sp500-ablation/
+/backend/storage/
+/backend/backtest-runs/
+/backend/batch-runs/
+/backend/models-backup-*/
+/backend/news-backfill-cache/
+/backend/news-history-tests/
+/backend/news-provider-tests/
+/backend/finbert-ablation-runs/
+/backend/finbert-history-tests/
+/backend/finbert-research-runs/
+/backend/finbert-tests/
+/backend/finviz-provider-tests/
+/backend/crash-data/
+/backend/sec-history/
+/backend/svr-forward-trial/
+/merged-original-stock-intelligence-yahoo-sqlite/
+/output/
+/outputs/
+/tmp/

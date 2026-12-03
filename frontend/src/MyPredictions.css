@@ -28,7 +28,7 @@
 .prediction-session-filter { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 14px; color: var(--muted); }
 .prediction-session-filter select, .prediction-session-filter input { width: auto; min-width: 150px; max-width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--surface-soft); font: inherit; }
 .prediction-session-filter select { cursor: pointer; }
-.saved-predictions-page .my-prediction-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.saved-predictions-page .my-prediction-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 20px; }
 .saved-predictions-page .saved-prediction-card { border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); padding: 24px; min-width: 0; }
 .saved-predictions-page .saved-date { font-size: 16px; }
 .saved-predictions-page .check-prediction-result { width: 100%; padding: 12px; border-color: #3b82f6; background: color-mix(in srgb, #3b82f6 12%, var(--surface)); }
@@ -46,7 +46,9 @@
 .my-prediction-title span { color: var(--muted); font-size: 14px; }
 .my-predictions dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
 .my-predictions dd { margin: 5px 0 0; font-size: 18px; font-weight: 600; }
-.my-prediction-created { margin-bottom: 0; }
+.my-prediction-created { margin-bottom: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.my-predictions .model-version-info { border: 0; background: transparent; box-shadow: none; padding: 3px; color: var(--muted); }
+.my-predictions .model-version-info:hover { color: var(--ink); }
 .my-predictions-more { width: 100%; margin-top: 12px; }
 .my-predictions button:disabled { opacity: .65; cursor: wait; }
 .sidebar-tabs { display: flex; gap: 6px; margin: -8px -8px 22px; }

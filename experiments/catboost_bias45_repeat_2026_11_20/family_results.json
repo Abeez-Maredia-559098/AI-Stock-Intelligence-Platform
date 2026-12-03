@@ -1,0 +1,26 @@
+[
+  {
+    "family": "Robust residual quantile calibration",
+    "tested": 5103,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Winsorized mean and median calibration blend",
+    "tested": 540,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "Volatility-cell additive calibration offsets",
+    "tested": 540,
+    "qualified": 0,
+    "best": null
+  },
+  {
+    "family": "SPY-regime additive calibration offsets",
+    "tested": 500,
+    "qualified": 0,
+    "best": null
+  }
+]

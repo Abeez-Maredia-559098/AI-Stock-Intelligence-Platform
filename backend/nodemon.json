@@ -1,0 +1,26 @@
+{
+  "watch": [
+    "server.js",
+    "routes",
+    "services",
+    "ml",
+    "jobs",
+    "database",
+    "research"
+  ],
+  "ext": "js,cjs,json",
+  "ignore": [
+    "svr-forward-trial/**",
+    ".svr-venv/**",
+    "models/**",
+    "node_modules/**",
+    "data/**",
+    "batch-runs/**",
+    "news-backfill-cache/**",
+    "sec-history/**",
+    "storage/**",
+    "*.sqlite",
+    "*.sqlite-*"
+  ],
+  "delay": "1000"
+}

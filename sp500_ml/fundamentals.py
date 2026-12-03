@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from functools import lru_cache
 import os
 from pathlib import Path
 
@@ -10,6 +11,7 @@ import pandas as pd
 from .cloud_data import read_csv
 from .cloud_data import write_csv
 import requests
+from .http_client import http
 
 from .data import _normalize_ticker
 from .feature_names import FUNDAMENTAL_FEATURES
@@ -44,6 +46,10 @@ def _fundamental_file(ticker: str) -> Path:
 def _fundamental_events_from_companyfacts(
     company_facts: dict, ticker: str | None = None
 ) -> pd.DataFrame:
+    # Filing dates repeat across concepts and amended filings.
+    @lru_cache(maxsize=8192)
+    def parse_date(value):
+        return pd.to_datetime(value, errors="coerce")
     gaap_facts = company_facts.get("facts", {}).get("us-gaap", {})
     event_series = {}
 
@@ -70,12 +76,12 @@ def _fundamental_events_from_companyfacts(
             for entry in units[unit]:
                 if entry.get("form") not in {"10-Q", "10-K", "10-Q/A", "10-K/A"}:
                     continue
-                filed = pd.to_datetime(entry.get("filed"), errors="coerce")
-                end = pd.to_datetime(entry.get("end"), errors="coerce")
+                filed = parse_date(entry.get("filed"))
+                end = parse_date(entry.get("end"))
                 if pd.isna(filed) or pd.isna(end):
                     continue
 
-                start = pd.to_datetime(entry.get("start"), errors="coerce")
+                start = parse_date(entry.get("start"))
                 record = {
                     "available_date": filed.normalize() + pd.Timedelta(days=1),
                     "end": end,
@@ -205,7 +211,7 @@ def update_fundamentals(ticker: str) -> None:
     if ticker_map_path.exists():
         ticker_map = json.loads(ticker_map_path.read_text(encoding="utf-8"))
     else:
-        response = requests.get(
+        response = http.get(
             "https://www.sec.gov/files/company_tickers.json", headers=headers, timeout=30
         )
         response.raise_for_status()
@@ -225,7 +231,7 @@ def update_fundamentals(ticker: str) -> None:
 
     cik = int(company["cik_str"])
     facts_url = f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
-    response = requests.get(facts_url, headers=headers, timeout=60)
+    response = http.get(facts_url, headers=headers, timeout=60)
     response.raise_for_status()
     events = _fundamental_events_from_companyfacts(response.json(), ticker)
     if events.empty:

@@ -1,0 +1,14 @@
+{
+  "files": 117,
+  "runtime": "Node.js 24+, SQLite",
+  "stockProvider": "Yahoo Finance",
+  "actualMySqlMigrationCompleted": false,
+  "tests": [
+    "Actual Yahoo AAPL/MSFT fetch and 2500-row sync",
+    "SQLite API startup with MySQL stopped",
+    "Model training/prediction writes",
+    "Frontend bundle build",
+    "Transactions/upserts/timezones",
+    "Fixture importer: IDs, extra fields and counts"
+  ]
+}

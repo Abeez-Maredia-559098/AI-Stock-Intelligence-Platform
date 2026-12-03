@@ -1,0 +1,77 @@
+SOFTWARE QA REPORT - 2026-11-27
+Project: C:\Stock Intelligence Project
+
+RESULT
+The automated suites and the exercised browser scenarios pass after fixes.
+This is a bounded regression audit, not proof of bug-free software.
+
+VERIFIED CHECKS
+- Python: 572 tests passed, including the added request-validation cases.
+  Repeated with the system interpreter and the project's .venv interpreter.
+- JavaScript/TypeScript logic and Convex handlers: 103 tests passed.
+- ESLint: passed, no errors.
+- TypeScript and Vite production build: passed.
+- Project Python imports and pip check: passed; no broken requirements.
+- Actual signed-out startup: Clerk form visible, stock UI hidden, no stock data
+  requests before sign-in, anonymous API reads/writes rejected.
+- Isolated real Edge browser: all five frontend model selections; all seven
+  forecast periods; automatic refresh of already-open forecasts; training status
+  fixture; confirmed forecast saving and hybrid receipt consistency.
+- Price-history presets and invalid custom dates; decline and incline selection,
+  keyboard and pointer inspection; missing SPY and no-incline states.
+- Saved-prediction navigation, individual checks and independent card heights.
+- Notifications: inbox, mark read, verification controls and saved email opt-in.
+  Delivery and verification endpoints used fixtures; no real email was sent.
+- Data status: manual/automatic mode, start, pause, resume, stop, current status.
+  Update jobs/providers were fixtures in the browser. Python tests exercise job
+  checkpointing, resumption, retry, incremental planning and parallel workers.
+- Portfolio analysis, linked bubble labels, endpoint stock selection and clearing
+  on leaving the graph, invalid empty trades, and successful what-if simulation.
+- Both PDF exports downloaded with eight representative stocks. PDF chart pages
+  rendered for visual review; a previously blank simulation allocation chart and
+  dimmed pie slices were fixed. Analysis has five pages; simulation seven.
+- 375px and 1280px browser layouts checked in light and dark themes.
+
+FIXES
+1. Already-open forecasts now refresh when the user changes model or period,
+   avoiding stale results under the newly selected controls.
+2. Local POST routes require a JSON object and enforce bounded nonnegative input
+   lengths. Invalid arrays/scalars/null and malformed JSON are rejected as client
+   errors. Negative price-refresh lengths are rejected before reading the stream.
+3. Data-status effects defer startup until mount is committed and cancel timers
+   and requests on cleanup. Aborted checks do not publish stale loading results;
+   cancellation resets planning state.
+4. Trade-action helpers moved out of the component module, fixing Fast Refresh
+   lint errors without changing trade highlighting.
+5. PDF charts render in a standalone clone with zero scroll offsets rather than
+   inheriting dashboard grid/scroll layout. Donuts export all slices at full
+   opacity, total value at the centre, and exact legend percentages; bubble
+   percentages export regardless of the active screen hover.
+6. Updated obsolete directory and browser assertions to current product behavior;
+   supplied valid asynchronous training and authenticated hybrid receipt fixtures.
+   Added reusable feature browser scenarios and request-validation regressions.
+
+LIMITS / NOT CLAIMED VERIFIED
+- End-to-end signed-in use with a real user's Clerk/Convex account, live shared
+  data writes, real Resend delivery, and provider rate-limit recovery against
+  Yahoo/SEC/news services were not performed. Those paths have isolated tests.
+- No all-503-stock live training run, new financial holdout evaluation, overnight
+  durability/soak test, exhaustive accessibility audit, or every browser/device.
+- Legacy imported Node/TensorFlow prototypes are not the current app and their
+  removed dependency environments were not restored or tested.
+- Vite reports its existing bundle-size advisory; build succeeds. This is a
+  performance advisory, not a failed correctness check.
+
+REPRODUCE
+From the project directory in PowerShell:
+  & ".\.venv\Scripts\python.exe" -B -m unittest discover -s tests -p "test_*.py"
+  node --experimental-strip-types --test tests/*.test.mjs frontend/src/*.test.mjs
+  npm run lint --prefix frontend
+  npm run build --prefix frontend
+  python -B -c "import runpy,sys; sys.argv=['tests/risk_browser_smoke.py','--tabs']; runpy.run_path('tests/risk_browser_smoke.py', run_name='__main__')"
+The browser fixture runner uses a temporary server/profile and does not sign into
+an account or send real email. Browser/PDF examples use synthetic test data.
+
+Evidence logs: tmp/qa/
+Generated PDF examples and rendered pages: tmp/qa-downloads/
+Restart the application servers to load the backend and frontend changes.

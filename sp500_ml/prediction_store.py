@@ -18,6 +18,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 import pandas as pd
+from .security import secure_service_url, reject_service_redirect
 import requests
 import yfinance as yf
 
@@ -28,7 +29,7 @@ log = logging.getLogger(__name__)
 _file_environment = {}
 _retry_forecasts = OrderedDict()
 _retry_lock = Lock()
-_SERVER_SETTINGS = {"CONVEX_URL", "PREDICTION_STORE_SECRET", "CLERK_JWT_ISSUER_DOMAIN", "CLERK_AUTHORIZED_PARTIES", "FINNHUB_API_KEY", "API_NINJAS_API_KEY", "SEC_USER_AGENT", "GEMINI_API_KEY", "GEMINI_ANALYSIS_MODEL"}
+_SERVER_SETTINGS = {"CONVEX_URL", "PREDICTION_STORE_SECRET", "CLERK_JWT_ISSUER_DOMAIN", "CLERK_AUTHORIZED_PARTIES", "FINNHUB_API_KEY", "API_NINJAS_API_KEY", "SEC_USER_AGENT", "GEMINI_API_KEY", "GEMINI_ANALYSIS_MODEL", "RESEND_API_KEY", "NOTIFICATION_EMAIL_FROM"}
 
 
 def load_environment():
@@ -96,18 +97,18 @@ def _prepared_save(value, user_id, ticker, model_type, target_key):
 
 def call(kind, name, arguments, token=None):
     load_environment()
-    url = os.environ["CONVEX_URL"].rstrip("/")
+    url = secure_service_url(os.environ["CONVEX_URL"])
     parsed = urlparse(url)
     if parsed.scheme != "https" and not (parsed.scheme == "http" and parsed.hostname in {"127.0.0.1", "localhost", "::1"}):
         raise ValueError("CONVEX_URL must use HTTPS")
     response = requests.post(f"{url}/api/{kind}", headers={"Authorization": f"Bearer {token}"} if token else {}, json={
         "path": f"predictions:{name}", "args": {**arguments, "secret": os.environ["PREDICTION_STORE_SECRET"]},
         "format": "json",
-    }, timeout=20)
+    }, timeout=20, allow_redirects=False)
     if response.status_code in (401, 403) and token:
         from .auth import AuthenticationError
         raise AuthenticationError("Convex could not verify your sign-in session. Refresh your session and try again.")
-    response.raise_for_status()
+    reject_service_redirect(response)
     body = response.json()
     if body.get("status") != "success":
         raise RuntimeError("Convex prediction operation failed; check the deployment function logs")
@@ -362,6 +363,11 @@ def worker():
             reconcile_once()
         except Exception:
             log.exception("Prediction comparison sync failed; retrying in an hour")
+        try:
+            from .notifications import dispatch_once
+            dispatch_once()
+        except Exception:
+            log.exception("Notification delivery worker failed; retrying in an hour")
         time.sleep(3600)
 
 

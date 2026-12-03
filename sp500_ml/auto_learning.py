@@ -300,6 +300,13 @@ def worker():
             run_once()
         except Exception:
             log.exception("Automatic learning worker failed; retrying in an hour")
+        try:
+            from .learning_dashboard import run_prepared
+            run_prepared()
+            from .peer_confirmed_ridge import run_prepared_learning
+            run_prepared_learning()
+        except Exception:
+            log.exception("Retained hybrid feedback cycle failed; retrying in an hour")
         time.sleep(3600)
 
 

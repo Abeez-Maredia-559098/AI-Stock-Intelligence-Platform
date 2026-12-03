@@ -168,3 +168,17 @@
 .save-confirmation-window span{color:var(--muted)}
 
 .price-history.forecast-history svg {height:auto;width:100%;display:block;}
+
+.result-metrics[hidden] { display: none; }
+.peer-benchmarks { width: 100%; border-collapse: collapse; margin-top: 14px; font-variant-numeric: tabular-nums; }
+.peer-benchmarks caption { text-align: left; color: var(--muted); padding-bottom: 12px; }
+.peer-benchmarks th, .peer-benchmarks td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); }
+.peer-benchmarks small { color: var(--muted); line-height: 1.6; }
+
+.peer-benchmarks .historical-test-label{display:inline-flex;align-items:center;gap:6px}.peer-benchmarks small{display:block;font-weight:400}.peer-benchmarks td strong{font-weight:600}.peer-benchmarks th .backtest-info-button{border:0;background:transparent;padding:3px}
+
+.result-metrics .learning-status-label{display:inline-flex;align-items:center;gap:6px}.learning-status-label .backtest-info-button{border:0;background:transparent;padding:3px}
+
+.learning-status-metrics{margin-top:16px}
+
+.result-metrics .metric-label{display:inline-flex;align-items:center;gap:6px}.metric-label .backtest-info-button{border:0;background:transparent;padding:3px;flex-shrink:0}

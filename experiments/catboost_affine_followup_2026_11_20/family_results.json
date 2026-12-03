@@ -1,0 +1,184 @@
+{
+  "Global slope": {
+    "tested": 10,
+    "qualified": 2,
+    "best": [
+      "Global raw slope 0.09",
+      [
+        [
+          1.13743950900061,
+          609,
+          1116
+        ],
+        [
+          1.092861990494603,
+          778,
+          1512
+        ]
+      ]
+    ]
+  },
+  "Post-calibration size": {
+    "tested": 6,
+    "qualified": 0,
+    "best": null
+  },
+  "Small offset and size": {
+    "tested": 40,
+    "qualified": 2,
+    "best": [
+      "Offset +0.0001; size 0.75",
+      [
+        [
+          1.1372193190714275,
+          608,
+          1116
+        ],
+        [
+          1.0926088085055021,
+          778,
+          1512
+        ]
+      ]
+    ]
+  },
+  "Stock bias": {
+    "tested": 35,
+    "qualified": 1,
+    "best": [
+      "Stock bias share 0.5; slope 0.125",
+      [
+        [
+          1.1367710319116482,
+          608,
+          1116
+        ],
+        [
+          1.092376369254406,
+          788,
+          1512
+        ]
+      ]
+    ]
+  },
+  "SPY-regime bias": {
+    "tested": 35,
+    "qualified": 0,
+    "best": null
+  },
+  "Stock/SPY-regime bias": {
+    "tested": 35,
+    "qualified": 0,
+    "best": null
+  },
+  "Mean/median blend": {
+    "tested": 35,
+    "qualified": 3,
+    "best": [
+      "Mean bias share 1; slope 0.1",
+      [
+        [
+          1.1373246721848465,
+          607,
+          1116
+        ],
+        [
+          1.0928902705610621,
+          780,
+          1512
+        ]
+      ]
+    ]
+  },
+  "Recent bias": {
+    "tested": 140,
+    "qualified": 0,
+    "best": null
+  },
+  "Weighted recent bias": {
+    "tested": 175,
+    "qualified": 2,
+    "best": [
+      "Bias half-life 40; share 0.1; slope 0.075",
+      [
+        [
+          1.1374064887825237,
+          607,
+          1116
+        ],
+        [
+          1.0927300763454297,
+          778,
+          1512
+        ]
+      ]
+    ]
+  },
+  "Regime-specific slopes": {
+    "tested": 49,
+    "qualified": 4,
+    "best": [
+      "Raw slope calm/hot 0.025/0.075",
+      [
+        [
+          1.1372625411695236,
+          608,
+          1116
+        ],
+        [
+          1.092735938574019,
+          778,
+          1512
+        ]
+      ]
+    ]
+  },
+  "Volatility-specific slopes": {
+    "tested": 125,
+    "qualified": 0,
+    "best": null
+  },
+  "Direction plus separate sizes": {
+    "tested": 720,
+    "qualified": 36,
+    "best": [
+      "Pooled logistic C=0.1; confidence 0.575; flip size 2; keep size 0.75",
+      [
+        [
+          1.1372643987213567,
+          608,
+          1116
+        ],
+        [
+          1.0922849505276715,
+          781,
+          1512
+        ]
+      ]
+    ]
+  },
+  "Small-forecast direction": {
+    "tested": 180,
+    "qualified": 15,
+    "best": [
+      "Pooled logistic C=1; confidence 0.6; size cap quantile 0.75; flip size 1.5",
+      [
+        [
+          1.137058405811979,
+          608,
+          1116
+        ],
+        [
+          1.0926384652136882,
+          780,
+          1512
+        ]
+      ]
+    ]
+  },
+  "Calibration-selected slope": {
+    "tested": 1,
+    "qualified": 0,
+    "best": null
+  }
+}

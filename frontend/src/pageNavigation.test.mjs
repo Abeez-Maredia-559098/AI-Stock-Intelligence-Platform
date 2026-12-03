@@ -22,3 +22,9 @@ test("navigation preserves hosting subpaths and unrelated query parameters", () 
   assert.equal(appPageUrl(href, "dashboard"), "/stocks/?theme=dark");
   assert.equal(appPageUrl(href, "predictions"), "/stocks/?theme=dark&view=predictions");
 });
+
+
+test("notifications navigation supports direct links and returning home",()=>{
+ assert.equal(readAppPage("http://localhost/?view=notifications"),"notifications");
+ assert.equal(appPageUrl("http://localhost/app/?view=notifications","dashboard"),"/app/");
+});

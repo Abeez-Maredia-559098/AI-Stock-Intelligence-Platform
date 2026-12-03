@@ -68,3 +68,25 @@ test("load more preserves the selected filter and rejects looping cursors", asyn
   assert.deepEqual(result.rows, [loss]);
   await assert.rejects(filteredPredictionPage(async () => ({rows: [pending], hasMore: true, cursor: "stuck"}), "wins"), /fully searched/);
 });
+
+test("peer-confirmed Ridge history stays distinct from Ridge and Hybrid", async () => {
+  const selected = {...win, ticker: "AAPL", modelType: "peer_confirmed_ridge", targetKey: "open_to_close"};
+  const result = await filteredPredictionPage(async () => ({
+    rows: [selected, {...selected, modelType: "ridge"}, {...selected, modelType: "hybrid"}],
+    hasMore: false, cursor: null,
+  }), "wins", null, "open_to_close", "peer_confirmed_ridge");
+  assert.deepEqual(result.rows, [selected]);
+});
+
+test("pooled CatBoost has its own saved-history filter",async()=>{
+ const selected={...win,ticker:"AMD",modelType:"pooled_catboost",targetKey:"open_to_close"};
+ const page=await filteredPredictionPage(async()=>({rows:[selected,{...selected,modelType:"ridge"}],hasMore:false,cursor:null}),"all",null,"all","pooled_catboost");
+ assert.deepEqual(page.rows,[selected]);
+});
+
+
+test("self-learning CatBoost has an isolated saved-history filter",async()=>{
+ const selected={...win,ticker:"AAPL",modelType:"self_learning_catboost",targetKey:"open_to_close"};
+ const page=await filteredPredictionPage(async()=>({rows:[selected,{...selected,modelType:"pooled_catboost"}],hasMore:false,cursor:null}),"all",null,"all","self_learning_catboost");
+ assert.deepEqual(page.rows,[selected]);
+});

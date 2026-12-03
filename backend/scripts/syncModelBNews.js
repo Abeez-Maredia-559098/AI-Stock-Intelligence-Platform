@@ -1,0 +1,1 @@
+require('dotenv').config({quiet:true});const args=process.argv.slice(2);const i=args.indexOf('--symbols');if(i>=0)process.env.MODEL_B_NEWS_SYMBOLS=args[i+1];require('../services/modelBNews').run(true).catch(e=>{console.error(e.message);process.exitCode=1;}).finally(()=>require('../database/db').pool.end());

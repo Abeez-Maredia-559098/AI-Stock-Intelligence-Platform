@@ -17,7 +17,7 @@ from .data import _drop_incomplete_session, _normalize_ticker, _price_files, _ti
 from .features import _available_features, _load_market_data, build_features
 from .fundamentals import _load_training_fundamentals
 from .models import (
-    MODEL_TYPES,
+    SINGLE_STOCK_MODEL_TYPES as MODEL_TYPES,
     MODEL_TARGET,
     MODEL_TARGETS,
     MODEL_TARGET_COLUMN,

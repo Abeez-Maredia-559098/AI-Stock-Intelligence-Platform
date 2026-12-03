@@ -493,3 +493,78 @@ The trial is separate from automatic frontend research until coverage is evaluat
 Analytical history starts on January 1, 2015. Cached date-indexed history is filtered on read, and price downloads and writes enforce the same boundary. Older forecast models require retraining before live use; saved predictions and archived artifacts are preserved.
 
 Forecast periods are 1, 5, 15, 21, 63, 126, and 252 exchange trading sessions. The month/year labels use 21/63/126/252-session approximations, not calendar-month anniversaries. Each period has a separate model artifact and forward-return target, from the next session's open to the selected session's close. Longer periods use correspondingly longer purging gaps during validation and tuning. Saved predictions settle only after their actual exchange-calendar exit date. Automatic model promotion still requires 60 completed non-overlapping outcomes, so long-horizon models can remain in the waiting state for many years.
+
+
+## Peer-confirmed Ridge
+
+The retained six-stock research rule is available in the dashboard's Model menu
+as **Peer-confirmed Ridge**, and through the existing training/prediction API.
+New browser selections default to it; existing saved model selections are retained.
+Select any stock in the app's S&P 500 directory and the next-session period.
+The selected stock gets its own Ridge/logistic fit. AAPL, MSFT, NVDA, JPM, XOM and
+JNJ remain fixed reference peers: a stock in that group uses the other five;
+other stocks use all six. The dashboard refreshes the selected stock, reference
+peers and market inputs, then trains the selected stock's panel artifact when
+needed. Other forecast periods remain available through the existing models.
+At least 180 common completed sessions are needed, including 100 training
+sessions before the purged calibration window. Very recently listed stocks may
+need more history before this model can produce a forecast.
+
+The original six-stock historical scores are shown only for the original six
+stocks, with their pooled-research label. Stocks outside that research panel
+have no asserted historical accuracy or MAE. Wider applicability is an extension
+of the tested rule, not a claim of equivalent performance across the index.
+
+Manual commands from the project root:
+
+    python -m sp500_ml train --ticker AAPL --model peer_confirmed_ridge
+    python -m sp500_ml predict --ticker AAPL --model peer_confirmed_ridge
+
+This is the frozen Ridge/logistic peer-confirmation rule, not CatBoost or the
+older Ridge/boosting Hybrid. It uses Ridge alpha 100; purged 60-session
+calibration; a 55% opposite-direction classifier threshold; stock-volatility
+specialists with C 0.1/0.4/0.1 and 2x matching-session weights; 50/50 own/peer
+confirmation; capped standardized intraday moves; inverse-volatility and
+exponential peer weights; calm-middle cutoffs -0.175 upward and +0.100 downward;
+and 6x magnitude for forecasts whose direction reverses. The middle cutoffs on
+volatile SPY days stay -0.15/+0.075. Calm-SPY downward cutoffs outside the middle
+group stay -0.25; other cutoffs are zero.
+
+Calibration outcomes must settle strictly before the prediction signal date.
+All six peer inputs must share a completed session. Missing peers and unsupported
+selections produce explicit errors. Artifacts use the same verified Convex
+generation publishing, fingerprints and signed forecast-saving flow as the
+existing application. Historical direction/MAE benchmarks are shown as pooled
+six-stock exploratory research, separately from trade metrics or live results.
+Repeated historical model selection means they are not fresh holdout evidence.
+The frozen rule does not apply the older Hybrid's online feedback adjustment.
+
+
+## Pooled CatBoost in the dashboard
+
+Choose **Pooled CatBoost** in the Model dropdown for next-session forecasts.
+It is the pooled MAE regressor with chronological bias correction, not the
+CatBoost direction classifier. Training uses the original AAPL/MSFT/NVDA/JPM/XOM/JNJ
+pool; the fitted model can be applied to other listed stocks. Dashboard models
+are prepared on demand and saved as separate, verified Convex generations with
+training provenance. The original command-line artifact
+models/pooled_catboost_open_to_close.joblib is preserved when using the dashboard.
+
+    python -m sp500_ml train --ticker AAPL --model pooled_catboost
+    python -m sp500_ml predict --ticker AAPL --model pooled_catboost
+
+The earlier train-pooled-catboost / predict-pooled-catboost commands remain
+available for the original experimental artifact. Dashboard evaluation labels
+do not claim a stock-specific fresh holdout score.
+
+### Retained hybrid feedback learning
+
+The experimental retained CatBoost/logistic hybrid now has a separate prospective feedback workflow. Run `python -m sp500_ml.hybrid_feedback` after saved-price refreshes, or `python -m sp500_ml.hybrid_feedback --watch` while the terminal is open. It learns an error correction on 20 completed sessions and promotes it only after improving both direction accuracy and MAE on 20 later shadow sessions. This does not change the dashboard's separate CatBoost regressor or retrain trees after each mistake. See [HYBRID_FEEDBACK.md](HYBRID_FEEDBACK.md) for setup, formulas and limitations.
+
+The dashboard now includes **Self-learning CatBoost hybrid**. Its Convex-backed feedback survives API restarts; the results panel shows learning progress and version. It runs on refreshed prediction requests and through the existing persistent learning worker. See [HYBRID_FEEDBACK.md](HYBRID_FEEDBACK.md#dashboard-integration).
+
+### Notifications
+
+Use the rightmost bell to open account-specific prediction-result notifications and choose verified email alerts. Resend requires backend credentials; in-app notices work independently. See [NOTIFICATIONS.md](NOTIFICATIONS.md) for setup, worker operation, verification and delivery-state details.
+
+Both Peer-confirmed Ridge and Self-learning CatBoost hybrid support every listed forecast period and share guarded prospective error-calibration learning. Models and learning histories are isolated per stock, model and period. See [HYBRID_FEEDBACK.md](HYBRID_FEEDBACK.md#all-period-support-and-peer-confirmed-ridge).

@@ -1,0 +1,252 @@
+[
+  {
+    "family": "Fine blend/upward cutoff/sizes",
+    "tested": 3025,
+    "qualified": 0,
+    "best_strict_qualifier": null
+  },
+  {
+    "family": "Single direction/regime/group cutoff",
+    "tested": 2592,
+    "qualified": 1,
+    "best_strict_qualifier": [
+      "Direction cell 11; shift -0.01; flip 5; keep 0.875; CB share 0.925",
+      [
+        [
+          1.1312791079907725,
+          635,
+          1116
+        ],
+        [
+          1.0877825856267263,
+          824,
+          1512
+        ]
+      ]
+    ]
+  },
+  {
+    "family": "Paired fine direction-cell cutoffs",
+    "tested": 2376,
+    "qualified": 0,
+    "best_strict_qualifier": null
+  },
+  {
+    "family": "SPY-momentum-specific confidence",
+    "tested": 1944,
+    "qualified": 0,
+    "best_strict_qualifier": null
+  },
+  {
+    "family": "Stock-momentum-specific confidence",
+    "tested": 1296,
+    "qualified": 0,
+    "best_strict_qualifier": null
+  },
+  {
+    "family": "Direction-cell probability blend",
+    "tested": 1620,
+    "qualified": 4,
+    "best_strict_qualifier": [
+      "Probability direction cell 11; CB share 1; flip 5; keep 0.875",
+      [
+        [
+          1.1312945168232982,
+          634,
+          1116
+        ],
+        [
+          1.0877138973028464,
+          824,
+          1512
+        ]
+      ]
+    ]
+  },
+  {
+    "family": "Paired direction-cell probability blend",
+    "tested": 3168,
+    "qualified": 66,
+    "best_strict_qualifier": [
+      "Probability directions 5/11; shares 0.85/1; flip 5",
+      [
+        [
+          1.1312945168232982,
+          634,
+          1116
+        ],
+        [
+          1.0876431877766088,
+          825,
+          1512
+        ]
+      ]
+    ]
+  },
+  {
+    "family": "Three-classifier probability blend",
+    "tested": 270,
+    "qualified": 0,
+    "best_strict_qualifier": null
+  },
+  {
+    "family": "Log-odds blend and cutoff shift",
+    "tested": 270,
+    "qualified": 0,
+    "best_strict_qualifier": null
+  },
+  {
+    "family": "Group/regime magnitude-cap multiplier",
+    "tested": 378,
+    "qualified": 0,
+    "best_strict_qualifier": null
+  },
+  {
+    "family": "Up/down reversal-size asymmetry",
+    "tested": 225,
+    "qualified": 0,
+    "best_strict_qualifier": null
+  },
+  {
+    "family": "Confidence-excess reversal size",
+    "tested": 108,
+    "qualified": 0,
+    "best_strict_qualifier": null
+  },
+  {
+    "family": "Joint underlying calibration and hybrid",
+    "tested": 3374,
+    "qualified": 2,
+    "best_strict_qualifier": [
+      "Raw 0.09; half 40; recency mix 0.7; global share 0.45; flip 6; keep 0.875",
+      [
+        [
+          1.1314728036184076,
+          634,
+          1116
+        ],
+        [
+          1.0878145258197758,
+          824,
+          1512
+        ]
+      ]
+    ]
+  },
+  {
+    "family": "Matched calibration correction: stock volatility",
+    "tested": 225,
+    "qualified": 0,
+    "best_strict_qualifier": null
+  },
+  {
+    "family": "Matched calibration correction: SPY regime",
+    "tested": 225,
+    "qualified": 0,
+    "best_strict_qualifier": null
+  },
+  {
+    "family": "Matched calibration correction: joint stock/SPY regime",
+    "tested": 225,
+    "qualified": 0,
+    "best_strict_qualifier": null
+  },
+  {
+    "family": "Three-cell confidence adjustments",
+    "tested": 10560,
+    "qualified": 210,
+    "best_strict_qualifier": [
+      "Direction cells 0/5/11; shifts -0.01/+0.01/-0.01; flip 5; keep 0.875",
+      [
+        [
+          1.1312791079907725,
+          635,
+          1116
+        ],
+        [
+          1.0877118761004883,
+          825,
+          1512
+        ]
+      ]
+    ]
+  },
+  {
+    "family": "Observed-volume confidence",
+    "tested": 1296,
+    "qualified": 0,
+    "best_strict_qualifier": null
+  },
+  {
+    "family": "Range-to-volatility confidence",
+    "tested": 1296,
+    "qualified": 0,
+    "best_strict_qualifier": null
+  },
+  {
+    "family": "Five-peer intraday-breadth confidence",
+    "tested": 864,
+    "qualified": 0,
+    "best_strict_qualifier": null
+  },
+  {
+    "family": "Fixed probability temperature",
+    "tested": 189,
+    "qualified": 0,
+    "best_strict_qualifier": null
+  },
+  {
+    "family": "Volume percentile and directional adjustments",
+    "tested": 21167,
+    "qualified": 0,
+    "best_strict_qualifier": null
+  },
+  {
+    "family": "Additional volume-conditioned cell adjustment",
+    "tested": 3240,
+    "qualified": 0,
+    "best_strict_qualifier": null
+  },
+  {
+    "family": "Smooth volume-confidence adjustment",
+    "tested": 1080,
+    "qualified": 0,
+    "best_strict_qualifier": null
+  },
+  {
+    "family": "Volume-percentile ramp",
+    "tested": 480,
+    "qualified": 0,
+    "best_strict_qualifier": null
+  },
+  {
+    "family": "Volume-conditioned probability blend",
+    "tested": 1296,
+    "qualified": 0,
+    "best_strict_qualifier": null
+  },
+  {
+    "family": "Volume-conditioned magnitude cap",
+    "tested": 144,
+    "qualified": 0,
+    "best_strict_qualifier": null
+  },
+  {
+    "family": "Volume-conditioned forecast sizes",
+    "tested": 450,
+    "qualified": 0,
+    "best_strict_qualifier": null
+  },
+  {
+    "family": "Volume and range corroboration",
+    "tested": 486,
+    "qualified": 0,
+    "best_strict_qualifier": null
+  },
+  {
+    "family": "Volume-matched stock calibration",
+    "tested": 150,
+    "qualified": 0,
+    "best_strict_qualifier": null
+  }
+]
