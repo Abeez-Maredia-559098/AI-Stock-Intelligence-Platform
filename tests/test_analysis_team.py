@@ -42,6 +42,47 @@ class ConsensusTests(unittest.TestCase):
         self.assertEqual(team.combine_reports([report(r, 0) for r in team.ROLES])["label"], "Neutral")
 
 
+class DisagreementExplainerTests(unittest.TestCase):
+    def explain(self, rows):
+        verdict = team.combine_reports(rows)
+        before = deepcopy((rows, verdict))
+        result = team._review_reports(rows, verdict)["explainer"]
+        self.assertEqual((rows, verdict), before)
+        return result
+
+    def test_opposing_views_explain_neutral_despite_positive_average(self):
+        rows = [report("technical", 1, summary="Price is above its moving average."),
+                report("fundamental", 1), report("sentiment", -.25)]
+        result = self.explain(rows)
+        self.assertEqual(result["state"], "opposed")
+        self.assertIn("Neutral", result["decision"])
+        self.assertIn("does not override", result["decision"])
+        self.assertEqual(result["perspectives"][0]["finding"], rows[0]["summary"])
+        self.assertEqual([r["direction"] for r in result["perspectives"]], ["Positive", "Positive", "Negative"])
+        self.assertIn("do not establish", result["context"])
+
+    def test_neutral_is_not_opposition_and_thresholds_are_inclusive(self):
+        result = self.explain([report("technical", .25), report("fundamental", .2499), report("sentiment", 0)])
+        self.assertEqual(result["state"], "no_consensus")
+        self.assertEqual(result["perspectives"][1]["direction"], "Neutral")
+        result = self.explain([report("technical", -.25), report("fundamental", -.3), report("sentiment", 0)])
+        self.assertEqual(result["state"], "consensus")
+        self.assertIn("Negative", result["decision"])
+
+    def test_missing_or_low_coverage_never_casts_a_direction_vote(self):
+        for bad in [None, report("sentiment", 1, confidence=.1), report("sentiment", None, status="error"), report("sentiment", float("inf"))]:
+            rows = [report("technical"), report("fundamental")] + ([bad] if bad else [])
+            result = self.explain(rows)
+            self.assertEqual(result["state"], "incomplete")
+            self.assertEqual(result["perspectives"][2]["direction"], "Unavailable")
+            self.assertIn("Insufficient evidence", result["decision"])
+
+    def test_all_neutral_is_distinct_from_a_consensus(self):
+        result = self.explain([report(r, 0) for r in team.ROLES])
+        self.assertEqual(result["state"], "no_consensus")
+        self.assertIn("No specialist", result["summary"])
+
+
 class OrchestratorTests(unittest.TestCase):
     def setUp(self):
         team._cache.clear()

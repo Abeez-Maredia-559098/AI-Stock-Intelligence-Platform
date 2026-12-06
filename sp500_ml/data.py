@@ -1,4 +1,5 @@
 """Price history download, Convex storage, and adjustment-drift detection."""
+
 from __future__ import annotations
 
 import re
@@ -19,6 +20,7 @@ import yfinance as yf
 from .paths import DATA_DIR
 
 from .history import START_DATE, since_start
+
 BATCH_SIZE = 25
 FULL_REFRESH_INTERVAL_DAYS = 180
 PRICE_COLUMN_ORDER = ["Open", "High", "Low", "Close", "Volume"]
@@ -46,7 +48,9 @@ def get_sp500_tickers() -> list[str]:
     """Read the current S&P 500 constituents from Wikipedia."""
     response = requests.get(
         "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies",
-        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"},
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"
+        },
         timeout=30,
     )
     response.raise_for_status()
@@ -55,12 +59,23 @@ def get_sp500_tickers() -> list[str]:
         attrs={"id": "constituents"},
     )
     if "GICS Sector" in tables[0].columns:
-        sector_names = {**{name: etf for etf, name in SECTOR_ETFS.items()},
-                        "Information Technology": "XLK", "Consumer Discretionary": "XLY",
-                        "Consumer Staples": "XLP", "Communication Services": "XLC", "Materials": "XLB"}
-        sectors = {str(row["Symbol"]).upper().replace(".", "-"):
-                   {"sector": str(row["GICS Sector"]), "etf": sector_names.get(str(row["GICS Sector"]))}
-                   for _, row in tables[0].iterrows()}
+        sector_names = {
+            **{name: etf for etf, name in SECTOR_ETFS.items()},
+            "Information Technology": "XLK",
+            "Consumer Discretionary": "XLY",
+            "Consumer Staples": "XLP",
+            "Communication Services": "XLC",
+            "Materials": "XLB",
+        }
+        sectors = {
+            str(row["Symbol"])
+            .upper()
+            .replace(".", "-"): {
+                "sector": str(row["GICS Sector"]),
+                "etf": sector_names.get(str(row["GICS Sector"])),
+            }
+            for _, row in tables[0].iterrows()
+        }
         sector_path = DATA_DIR.parent / "fundamentals" / "sector_map.json"
         sector_path.parent.mkdir(parents=True, exist_ok=True)
         sector_path.write_text(json.dumps(sectors))
@@ -73,7 +88,10 @@ def get_sp500_tickers() -> list[str]:
         path = DATA_DIR.parent / "companies.json"
         if isinstance(path, RemotePath):
             path.write_text(json.dumps(names, indent=2))
-            return [str(value).replace(".", "-") for value in tables[0]["Symbol"].drop_duplicates()]
+            return [
+                str(value).replace(".", "-")
+                for value in tables[0]["Symbol"].drop_duplicates()
+            ]
         temporary = path.with_name(f".{path.name}.{uuid4().hex}.tmp")
         try:
             temporary.write_text(json.dumps(names, indent=2), encoding="utf-8")
@@ -134,12 +152,17 @@ def _drop_incomplete_session(
     prices = since_start(prices)
     if prices.empty:
         return prices
-    current_time = pd.Timestamp.now(tz=ZoneInfo("America/New_York")) if now is None else pd.Timestamp(now)
+    current_time = (
+        pd.Timestamp.now(tz=ZoneInfo("America/New_York"))
+        if now is None
+        else pd.Timestamp(now)
+    )
     if current_time.tzinfo is None:
         current_time = current_time.tz_localize(ZoneInfo("America/New_York"))
     else:
         current_time = current_time.tz_convert(ZoneInfo("America/New_York"))
     from .sessions import _calendar
+
     today = current_time.normalize().tz_localize(None)
     calendar = _calendar(today.year)
     session = calendar.date_to_session(today, direction="previous")
@@ -212,7 +235,9 @@ def _download_batch(tickers: list[str], start: str) -> pd.DataFrame:
     )
 
 
-def _merge_price_history(old: pd.DataFrame, fresh: pd.DataFrame) -> tuple[pd.DataFrame, bool]:
+def _merge_price_history(
+    old: pd.DataFrame, fresh: pd.DataFrame
+) -> tuple[pd.DataFrame, bool]:
     """Merge freshly downloaded rows with stored history and flag adjustment drift.
 
     A split or dividend changes Yahoo's auto-adjust factor for all earlier
@@ -225,9 +250,8 @@ def _merge_price_history(old: pd.DataFrame, fresh: pd.DataFrame) -> tuple[pd.Dat
     drifted = False
     if not overlap.empty:
         relative_diff = (
-            (old.loc[overlap, "Close"] - fresh.loc[overlap, "Close"]).abs()
-            / old.loc[overlap, "Close"].replace(0, np.nan)
-        )
+            old.loc[overlap, "Close"] - fresh.loc[overlap, "Close"]
+        ).abs() / old.loc[overlap, "Close"].replace(0, np.nan)
         drifted = bool((relative_diff > 1e-4).any())
     combined = pd.concat([old, fresh])
     combined = combined[~combined.index.duplicated(keep="last")].sort_index()
@@ -246,7 +270,9 @@ def _price_files() -> list[Path]:
 def list_tickers() -> None:
     tickers = [path.stem for path in _price_files()]
     if not tickers:
-        raise RuntimeError("No local price data. Run `python -m sp500_ml update` first.")
+        raise RuntimeError(
+            "No local price data. Run `python -m sp500_ml update` first."
+        )
     print(" ".join(tickers))
 
 
@@ -270,9 +296,7 @@ def update_data() -> None:
         if not PRICE_COLUMNS.issubset(stored_columns) or refresh_due:
             full_history.append(ticker)
         else:
-            last_date = pd.to_datetime(
-                read_csv(path, usecols=["Date"])["Date"]
-            ).max()
+            last_date = pd.to_datetime(read_csv(path, usecols=["Date"])["Date"]).max()
             start = (last_date - pd.Timedelta(days=10)).strftime("%Y-%m-%d")
             incremental_batches.setdefault(start, []).append(ticker)
 
@@ -291,7 +315,9 @@ def update_data() -> None:
                 continue
 
             for ticker in batch:
-                fresh = _drop_incomplete_session(_extract_ticker(downloaded, ticker), now)
+                fresh = _drop_incomplete_session(
+                    _extract_ticker(downloaded, ticker), now
+                )
                 if fresh.empty:
                     print(f"No new Yahoo Finance data returned for {ticker}.")
                     continue
@@ -299,7 +325,9 @@ def update_data() -> None:
                 path = _ticker_file(ticker)
                 if path.exists() and start != START_DATE:
                     old = read_csv(path, parse_dates=["Date"], index_col="Date")
-                    old.index = pd.to_datetime(old.index, utc=True).tz_convert(None).normalize()
+                    old.index = (
+                        pd.to_datetime(old.index, utc=True).tz_convert(None).normalize()
+                    )
                     old = _drop_incomplete_session(old, now)
                     fresh, drifted = _merge_price_history(old, fresh)
                     if drifted:
@@ -325,9 +353,13 @@ def update_data() -> None:
                 print(f"Full re-download failed for {', '.join(batch)}: {error}")
                 continue
             for ticker in batch:
-                fresh = _drop_incomplete_session(_extract_ticker(downloaded, ticker), now)
+                fresh = _drop_incomplete_session(
+                    _extract_ticker(downloaded, ticker), now
+                )
                 if fresh.empty:
-                    print(f"No Yahoo Finance data returned for {ticker} during drift re-download.")
+                    print(
+                        f"No Yahoo Finance data returned for {ticker} during drift re-download."
+                    )
                     continue
                 _atomic_write_prices(fresh, _ticker_file(ticker))
                 _record_full_refresh(_ticker_file(ticker), now)

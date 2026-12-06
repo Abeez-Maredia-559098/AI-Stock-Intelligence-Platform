@@ -2,15 +2,24 @@ export async function stockResponse(response: Response) {
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
     const detail = payload?.error || payload?.detail;
-    throw new Error(typeof detail === "string" ? detail :
-      `The stock service returned HTTP ${response.status}. Check that the backend is running and try again.`);
+    throw new Error(
+      typeof detail === "string"
+        ? detail
+        : `The stock service returned HTTP ${response.status}. Check that the backend is running and try again.`,
+    );
   }
   if (!payload || typeof payload !== "object")
-    throw new Error("The stock service returned an invalid response. Check that the backend is running and try again.");
+    throw new Error(
+      "The stock service returned an invalid response. Check that the backend is running and try again.",
+    );
   return payload;
 }
 
-export function stockSearchError(reason: unknown, ticker: string, stage: string) {
+export function stockSearchError(
+  reason: unknown,
+  ticker: string,
+  stage: string,
+) {
   const message = reason instanceof Error ? reason.message : "";
   if (/No downloaded price history|No local data/.test(message))
     return `No saved price data for ${ticker}. Try another stock symbol.`;

@@ -1,4 +1,5 @@
 """ASGI entrypoint for the Vercel Python service."""
+
 from __future__ import annotations
 
 import subprocess
@@ -10,15 +11,27 @@ import dashboard_server
 import sp500_ml
 from sp500_ml.auth import authenticate, AuthenticationError
 
+
 def require_user(request: Request):
     try:
         request.state.auth_user = authenticate(request.headers.get("Authorization"))
     except AuthenticationError as error:
-        raise HTTPException(status_code=error.status, detail=redact_diagnostic(str(error)), headers={"WWW-Authenticate": "Bearer"}) from error
+        raise HTTPException(
+            status_code=error.status,
+            detail=redact_diagnostic(str(error)),
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from error
 
 
-app = FastAPI(title="S&P 500 Research API", dependencies=[Depends(require_user)], docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(
+    title="S&P 500 Research API",
+    dependencies=[Depends(require_user)],
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
+)
 from sp500_ml.security import PrivateAPIHeaders, redact_diagnostic
+
 app.add_middleware(PrivateAPIHeaders)
 
 
@@ -26,10 +39,18 @@ app.add_middleware(PrivateAPIHeaders)
 async def unexpected_server_error(request: Request, error: Exception):
     # Starlette's outer server-error handler emits this response outside normal
     # middleware, so apply the same private headers explicitly here.
-    from fastapi.responses import JSONResponse
-    return JSONResponse(status_code=500, content={"detail": "The service is temporarily unavailable. Please retry."},
-                        headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"})
 
+    from fastapi.responses import JSONResponse
+
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "The service is temporarily unavailable. Please retry."},
+        headers={
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+            "Referrer-Policy": "no-referrer",
+        },
+    )
 
 
 class MoveReasoningRequest(BaseModel):
@@ -37,54 +58,74 @@ class MoveReasoningRequest(BaseModel):
     kind: str
     date: str
     years: int = 5
-    threshold: float = .2
+    threshold: float = 0.2
 
 
 @app.post("/api/moves/reasoning")
 def movement_reasoning(body: MoveReasoningRequest):
     from sp500_ml.move_reasoning import explain_move
+
     try:
-        return explain_move(body.ticker, body.kind, body.date, body.years, body.threshold)
+        return explain_move(
+            body.ticker, body.kind, body.date, body.years, body.threshold
+        )
     except ValueError as error:
-        raise HTTPException(status_code=400, detail=redact_diagnostic(str(error))) from error
+        raise HTTPException(
+            status_code=400, detail=redact_diagnostic(str(error))
+        ) from error
     except Exception as error:
-        raise HTTPException(status_code=502, detail="Movement research is unavailable. Please retry.") from error
+        raise HTTPException(
+            status_code=502, detail="Movement research is unavailable. Please retry."
+        ) from error
 
 
 @app.get("/api/investment-risk")
 def investment_risk_scan():
     from sp500_ml.investment_risk import read_scan
+
     try:
         return read_scan()
     except Exception as error:
-        raise HTTPException(status_code=502, detail="Investment-risk data is temporarily unavailable.") from error
+        raise HTTPException(
+            status_code=502, detail="Investment-risk data is temporarily unavailable."
+        ) from error
 
 
 @app.post("/api/investment-risk/scan")
 def investment_risk_advance(restart: bool = False, recover: bool = False):
     from sp500_ml.investment_risk import scan_batch
+
     try:
         return scan_batch(restart=restart, recover=recover)
     except Exception as error:
-        raise HTTPException(status_code=502, detail="Investment-risk scan could not advance.") from error
+        raise HTTPException(
+            status_code=502, detail="Investment-risk scan could not advance."
+        ) from error
 
 
 @app.get("/api/investment-risk/financials")
 def investment_risk_financials(ticker: str, session: str):
     from sp500_ml.investment_risk import financial_health
+
     try:
         return financial_health(ticker, session)
     except Exception as error:
-        raise HTTPException(status_code=502, detail="SEC financial-health evidence is temporarily unavailable.") from error
+        raise HTTPException(
+            status_code=502,
+            detail="SEC financial-health evidence is temporarily unavailable.",
+        ) from error
 
 
 @app.get("/api/investment-risk/validation")
 def investment_risk_validation(ticker: str, session: str, years: int = 1):
     from sp500_ml.risk_validation import validation_report
+
     try:
         return validation_report(ticker, session, years)
     except Exception as error:
-        raise HTTPException(status_code=502, detail="Risk validation could not be verified.") from error
+        raise HTTPException(
+            status_code=502, detail="Risk validation could not be verified."
+        ) from error
 
 
 @app.get("/api/auth/me")
@@ -95,37 +136,50 @@ def current_user(request: Request):
 @app.get("/api/market-watch")
 def market_watch():
     from sp500_ml.market_watch import read_scan
+
     try:
         return read_scan()
     except Exception as error:
-        raise HTTPException(status_code=502, detail="The S&P 500 scan is temporarily unavailable.") from error
+        raise HTTPException(
+            status_code=502, detail="The S&P 500 scan is temporarily unavailable."
+        ) from error
 
 
 @app.post("/api/market-watch/scan")
 def advance_market_watch(restart: bool = False):
     from sp500_ml.market_watch import scan_batch
+
     try:
         return scan_batch(restart=restart)
     except Exception as error:
-        raise HTTPException(status_code=502, detail="The S&P 500 scan could not advance. Please retry.") from error
+        raise HTTPException(
+            status_code=502, detail="The S&P 500 scan could not advance. Please retry."
+        ) from error
 
 
 @app.get("/api/market-watch/indicator")
 def market_indicator(ticker: str, session: str):
     from sp500_ml.market_watch import read_indicator
+
     try:
         return read_indicator(ticker, session)
     except Exception as error:
-        raise HTTPException(status_code=502, detail="Indicator details are temporarily unavailable.") from error
+        raise HTTPException(
+            status_code=502, detail="Indicator details are temporarily unavailable."
+        ) from error
 
 
 @app.get("/api/market-watch/context")
 def market_indicator_context(ticker: str, session: str):
     from sp500_ml.risk_indicators import sec_context
+
     try:
         return sec_context(ticker, session)
     except Exception as error:
-        raise HTTPException(status_code=502, detail="SEC context is temporarily unavailable; missing evidence is unknown.") from error
+        raise HTTPException(
+            status_code=502,
+            detail="SEC context is temporarily unavailable; missing evidence is unknown.",
+        ) from error
 
 
 class ActionRequest(BaseModel):
@@ -144,14 +198,22 @@ class TeamAnalysisRequest(BaseModel):
 @app.post("/api/analysis-team")
 def analyze_team(body: TeamAnalysisRequest) -> dict:
     from sp500_ml.analysis_team import run_analysis, AnalysisBusyError
+
     try:
         return run_analysis(body.ticker, use_ai=body.use_ai)
     except AnalysisBusyError as error:
-        raise HTTPException(status_code=429, detail=redact_diagnostic(str(error))) from error
+        raise HTTPException(
+            status_code=429, detail=redact_diagnostic(str(error))
+        ) from error
     except ValueError as error:
-        raise HTTPException(status_code=400, detail=redact_diagnostic(str(error))) from error
+        raise HTTPException(
+            status_code=400, detail=redact_diagnostic(str(error))
+        ) from error
     except Exception as error:
-        raise HTTPException(status_code=502, detail="Stock analysis is temporarily unavailable. Please try again.") from error
+        raise HTTPException(
+            status_code=502,
+            detail="Stock analysis is temporarily unavailable. Please try again.",
+        ) from error
 
 
 @app.get("/api/stocks")
@@ -162,59 +224,105 @@ def read_stocks() -> dict:
 @app.post("/api/predictions")
 def track_prediction(body: ActionRequest, request: Request) -> dict:
     from sp500_ml.prediction_store import track
-    if body.model_type not in sp500_ml.MODEL_TYPES or body.target_key not in sp500_ml.MODEL_TARGETS:
+
+    if (
+        body.model_type not in sp500_ml.MODEL_TYPES
+        or body.target_key not in sp500_ml.MODEL_TARGETS
+    ):
         raise HTTPException(status_code=400, detail="Unsupported model or period")
     try:
-        return track(sp500_ml._normalize_ticker(body.ticker), body.model_type, body.target_key, token=request.state.auth_user.token, user_id=request.state.auth_user.user_id, save_forecast=body.save_forecast)
+        return track(
+            sp500_ml._normalize_ticker(body.ticker),
+            body.model_type,
+            body.target_key,
+            token=request.state.auth_user.token,
+            user_id=request.state.auth_user.user_id,
+            save_forecast=body.save_forecast,
+        )
     except AuthenticationError as error:
-        raise HTTPException(status_code=error.status, detail=redact_diagnostic(str(error)), headers={"WWW-Authenticate": "Bearer"}) from error
+        raise HTTPException(
+            status_code=error.status,
+            detail=redact_diagnostic(str(error)),
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from error
     except Exception as error:
-        raise HTTPException(status_code=502, detail="Live prediction storage unavailable; no save was confirmed.") from error
+        raise HTTPException(
+            status_code=502,
+            detail="Live prediction storage unavailable; no save was confirmed.",
+        ) from error
 
 
 @app.get("/api/predictions")
 def my_predictions(request: Request, cursor: str | None = None) -> dict:
     from sp500_ml.prediction_store import my_predictions as history
+
     try:
         return history(request.state.auth_user.token, cursor)
     except ValueError as error:
-        raise HTTPException(status_code=400, detail=redact_diagnostic(str(error))) from error
+        raise HTTPException(
+            status_code=400, detail=redact_diagnostic(str(error))
+        ) from error
     except Exception as error:
-        raise HTTPException(status_code=502, detail="Your prediction history is temporarily unavailable. Please try again.") from error
+        raise HTTPException(
+            status_code=502,
+            detail="Your prediction history is temporarily unavailable. Please try again.",
+        ) from error
 
 
 @app.get("/api/predictions/summary")
 def prediction_summary(request: Request, cursor: str | None = None) -> dict:
     from sp500_ml.prediction_store import prediction_summary as summary
+
     try:
         return summary(request.state.auth_user.token, cursor)
     except ValueError as error:
-        raise HTTPException(status_code=400, detail=redact_diagnostic(str(error))) from error
+        raise HTTPException(
+            status_code=400, detail=redact_diagnostic(str(error))
+        ) from error
     except Exception as error:
-        raise HTTPException(status_code=502, detail="Your overall prediction results are temporarily unavailable.") from error
+        raise HTTPException(
+            status_code=502,
+            detail="Your overall prediction results are temporarily unavailable.",
+        ) from error
 
 
 @app.get("/api/predictions/result")
 def prediction_result(request: Request, id: str) -> dict:
     from sp500_ml.prediction_store import prediction_result as result
+
     try:
         return result(request.state.auth_user.token, id)
     except ValueError as error:
-        raise HTTPException(status_code=400, detail=redact_diagnostic(str(error))) from error
+        raise HTTPException(
+            status_code=400, detail=redact_diagnostic(str(error))
+        ) from error
     except Exception as error:
-        raise HTTPException(status_code=502, detail="This prediction result is temporarily unavailable.") from error
+        raise HTTPException(
+            status_code=502, detail="This prediction result is temporarily unavailable."
+        ) from error
 
 
 @app.post("/api/prices/refresh")
 def refresh_prices(body: ActionRequest) -> dict:
     from sp500_ml.search_prices import refresh_search_prices
+
     try:
-        if body.model_type in {"peer_confirmed_ridge", "pooled_catboost", "self_learning_catboost"}:
-            from sp500_ml.peer_confirmed_ridge import refresh_prices as refresh_peer_prices
+        if body.model_type in {
+            "peer_confirmed_ridge",
+            "pooled_catboost",
+            "self_learning_catboost",
+        }:
+            from sp500_ml.peer_confirmed_ridge import (
+                refresh_prices as refresh_peer_prices,
+            )
+
             return refresh_peer_prices(body.ticker)
         return refresh_search_prices(body.ticker)
     except Exception as error:
-        raise HTTPException(status_code=502, detail="Could not refresh market data. Check the provider connection and retry.") from error
+        raise HTTPException(
+            status_code=502,
+            detail="Could not refresh market data. Check the provider connection and retry.",
+        ) from error
 
 
 @app.get("/api/state")
@@ -226,18 +334,39 @@ def read_state(
     reveal_holdout: bool = False,
 ) -> dict:
     if model_type not in sp500_ml.MODEL_TYPES:
-        raise HTTPException(status_code=400, detail=f"Unsupported model type: {model_type}")
+        raise HTTPException(
+            status_code=400, detail=f"Unsupported model type: {model_type}"
+        )
     if target_key not in sp500_ml.MODEL_TARGETS:
         raise HTTPException(status_code=400, detail=f"Unsupported target: {target_key}")
     try:
-        options = {"token": request.state.auth_user.token, "user_id": request.state.auth_user.user_id}
-        return dashboard_server._read_dashboard_state(ticker, model_type, target_key, False, include_paper=False, include_details=False, **options)
+        options = {
+            "token": request.state.auth_user.token,
+            "user_id": request.state.auth_user.user_id,
+        }
+        return dashboard_server._read_dashboard_state(
+            ticker,
+            model_type,
+            target_key,
+            False,
+            include_paper=False,
+            include_details=False,
+            **options,
+        )
     except FileNotFoundError as error:
-        raise HTTPException(status_code=503, detail="No downloaded price history is available for this stock. Refresh prices and retry.") from error
+        raise HTTPException(
+            status_code=503,
+            detail="No downloaded price history is available for this stock. Refresh prices and retry.",
+        ) from error
     except ValueError as error:
-        raise HTTPException(status_code=400, detail=redact_diagnostic(str(error))) from error
+        raise HTTPException(
+            status_code=400, detail=redact_diagnostic(str(error))
+        ) from error
     except Exception as error:
-        raise HTTPException(status_code=502, detail="Stock results are temporarily unavailable. Please retry.") from error
+        raise HTTPException(
+            status_code=502,
+            detail="Stock results are temporarily unavailable. Please retry.",
+        ) from error
 
 
 @app.get("/api/quote")
@@ -245,7 +374,10 @@ def read_quote(ticker: str = "AMD") -> dict:
     try:
         return dashboard_server._read_live_quote(ticker)
     except Exception as error:
-        raise HTTPException(status_code=502, detail="Market data is temporarily unavailable. Please retry.") from error
+        raise HTTPException(
+            status_code=502,
+            detail="Market data is temporarily unavailable. Please retry.",
+        ) from error
 
 
 class SpikeResearchRequest(BaseModel):
@@ -257,14 +389,24 @@ class SpikeResearchRequest(BaseModel):
 def gemini_research(body: SpikeResearchRequest):
     from fastapi.responses import JSONResponse
     from sp500_ml.gemini_research import analyze_saved_evidence, GeminiResearchError
+
     try:
-        return JSONResponse(analyze_saved_evidence(body.ticker, body.date), headers={"Cache-Control": "no-store"})
+        return JSONResponse(
+            analyze_saved_evidence(body.ticker, body.date),
+            headers={"Cache-Control": "no-store"},
+        )
     except GeminiResearchError as error:
-        raise HTTPException(status_code=error.status, detail=redact_diagnostic(str(error))) from error
+        raise HTTPException(
+            status_code=error.status, detail=redact_diagnostic(str(error))
+        ) from error
     except ValueError as error:
-        raise HTTPException(status_code=400, detail=redact_diagnostic(str(error))) from error
+        raise HTTPException(
+            status_code=400, detail=redact_diagnostic(str(error))
+        ) from error
     except Exception as error:
-        raise HTTPException(status_code=502, detail="Gemini research is temporarily unavailable.") from error
+        raise HTTPException(
+            status_code=502, detail="Gemini research is temporarily unavailable."
+        ) from error
 
 
 class SpikeWatchRequest(BaseModel):
@@ -274,73 +416,112 @@ class SpikeWatchRequest(BaseModel):
 @app.post("/api/spikes/watch")
 def run_spike_watch(body: SpikeWatchRequest) -> dict:
     from sp500_ml.spike_watch import run_watch
+
     try:
         return run_watch(body.ticker)
     except ValueError as error:
-        raise HTTPException(status_code=400, detail=redact_diagnostic(str(error))) from error
+        raise HTTPException(
+            status_code=400, detail=redact_diagnostic(str(error))
+        ) from error
     except Exception as error:
-        raise HTTPException(status_code=502, detail="Current watch could not be refreshed and saved. No current warning was confirmed.") from error
+        raise HTTPException(
+            status_code=502,
+            detail="Current watch could not be refreshed and saved. No current warning was confirmed.",
+        ) from error
 
 
 @app.post("/api/spikes/research")
 def research_spike(body: SpikeResearchRequest) -> dict:
     from sp500_ml.spike_research import read_investigation as research
+
     try:
         return research(body.ticker, body.date)
     except ValueError as error:
-        raise HTTPException(status_code=400, detail=redact_diagnostic(str(error))) from error
+        raise HTTPException(
+            status_code=400, detail=redact_diagnostic(str(error))
+        ) from error
     except Exception as error:
-        raise HTTPException(status_code=502, detail="Spike research is unavailable; no new save was confirmed.") from error
+        raise HTTPException(
+            status_code=502,
+            detail="Spike research is unavailable; no new save was confirmed.",
+        ) from error
 
 
 @app.get("/api/spikes")
 def read_spikes(ticker: str, years: int = 5) -> dict:
     from sp500_ml.spike_anomalies import read_anomalies as evaluate
+
     try:
         return evaluate(ticker, years)
     except ValueError as error:
-        raise HTTPException(status_code=400, detail=redact_diagnostic(str(error))) from error
+        raise HTTPException(
+            status_code=400, detail=redact_diagnostic(str(error))
+        ) from error
     except Exception as error:
-        raise HTTPException(status_code=502, detail="Price spike data is temporarily unavailable. Please try again.") from error
+        raise HTTPException(
+            status_code=502,
+            detail="Price spike data is temporarily unavailable. Please try again.",
+        ) from error
 
 
 @app.get("/api/risk")
 def read_risk(ticker: str, years: int = 5, threshold: float = 0.20) -> dict:
     from sp500_ml.risk import read_risk as evaluate
+
     try:
         return evaluate(ticker, years, threshold)
     except ValueError as error:
-        raise HTTPException(status_code=400, detail=redact_diagnostic(str(error))) from error
+        raise HTTPException(
+            status_code=400, detail=redact_diagnostic(str(error))
+        ) from error
     except Exception as error:
-        raise HTTPException(status_code=502, detail="Historical risk data is temporarily unavailable. Please try again.") from error
+        raise HTTPException(
+            status_code=502,
+            detail="Historical risk data is temporarily unavailable. Please try again.",
+        ) from error
 
 
 @app.get("/api/risk/news")
 def read_risk_news(ticker: str, date: str, window: int = 0) -> dict:
     from sp500_ml.risk_news import read_event_news
+
     try:
         return read_event_news(ticker, date, window)
     except ValueError as error:
-        raise HTTPException(status_code=400, detail=redact_diagnostic(str(error))) from error
+        raise HTTPException(
+            status_code=400, detail=redact_diagnostic(str(error))
+        ) from error
     except Exception as error:
-        raise HTTPException(status_code=502, detail="Historical news is temporarily unavailable. Please try again.") from error
+        raise HTTPException(
+            status_code=502,
+            detail="Historical news is temporarily unavailable. Please try again.",
+        ) from error
 
 
 @app.get("/api/risk/analysis")
 def read_risk_analysis(ticker: str, date: str, window: int = 0) -> dict:
     from sp500_ml.news_analysis import analyze_event_news
+
     try:
         return analyze_event_news(ticker, date, window)
     except ValueError as error:
-        raise HTTPException(status_code=400, detail=redact_diagnostic(str(error))) from error
+        raise HTTPException(
+            status_code=400, detail=redact_diagnostic(str(error))
+        ) from error
     except Exception as error:
-        raise HTTPException(status_code=502, detail="News analysis is temporarily unavailable. Please try again.") from error
+        raise HTTPException(
+            status_code=502,
+            detail="News analysis is temporarily unavailable. Please try again.",
+        ) from error
 
 
 @app.post("/api/action/{action}")
 def run_action(action: str, body: ActionRequest, request: Request) -> dict:
     if action in {"update", "paper-trade", "compare"}:
-        raise HTTPException(status_code=403, detail="This maintenance action is available only through the trusted server CLI.")
+        raise HTTPException(
+            status_code=403,
+            detail="This maintenance action is available only through the trusted server CLI.",
+        )
     allowed_actions = {"update", "train", "paper-trade", "news", "compare"}
     if action not in allowed_actions:
         raise HTTPException(status_code=404, detail="Unknown action")
@@ -351,25 +532,41 @@ def run_action(action: str, body: ActionRequest, request: Request) -> dict:
         if body.target_key not in sp500_ml.MODEL_TARGETS:
             raise ValueError(f"Unsupported target: {body.target_key}")
         if action == "paper-trade" and body.target_key != "open_to_close":
-            raise ValueError("paper-trade currently supports only the one-session target.")
+            raise ValueError(
+                "paper-trade currently supports only the one-session target."
+            )
         if body.ridge_alpha <= 0:
             raise ValueError("Ridge alpha must be greater than zero.")
     except ValueError as error:
-        raise HTTPException(status_code=400, detail=redact_diagnostic(str(error))) from error
-
+        raise HTTPException(
+            status_code=400, detail=redact_diagnostic(str(error))
+        ) from error
     if action == "train":
         import os
+
         if os.environ.get("VERCEL"):
-            raise HTTPException(status_code=503, detail="New model training needs the persistent backend worker. Run the dashboard backend locally through the tunnel, or prepare this model before deploying.")
+            raise HTTPException(
+                status_code=503,
+                detail="New model training needs the persistent backend worker. Run the dashboard backend locally through the tunnel, or prepare this model before deploying.",
+            )
         from fastapi.responses import JSONResponse
         from sp500_ml.training_jobs import training_jobs, TrainingQueueFull
+
         try:
-            job = training_jobs.submit(ticker, body.model_type, body.target_key, body.ridge_alpha,
-                                       request.state.auth_user.user_id, dashboard_server._project_python(), dashboard_server.ROOT)
+            job = training_jobs.submit(
+                ticker,
+                body.model_type,
+                body.target_key,
+                body.ridge_alpha,
+                request.state.auth_user.user_id,
+                dashboard_server._project_python(),
+                dashboard_server.ROOT,
+            )
             return JSONResponse(status_code=202, content=job)
         except TrainingQueueFull as error:
-            raise HTTPException(status_code=429, detail=redact_diagnostic(str(error))) from error
-
+            raise HTTPException(
+                status_code=429, detail=redact_diagnostic(str(error))
+            ) from error
     command = [dashboard_server._project_python(), "-m", "sp500_ml"]
     if action == "update":
         command.append(action)
@@ -396,32 +593,59 @@ def run_action(action: str, body: ActionRequest, request: Request) -> dict:
             detail="Action exceeded the Vercel request time limit; run long training/update jobs locally.",
         ) from error
     if result.returncode:
-        raise HTTPException(status_code=400, detail=result.stderr.strip() or result.stdout.strip())
+        raise HTTPException(
+            status_code=400, detail=result.stderr.strip() or result.stdout.strip()
+        )
     return {"ok": True, "output": result.stdout.strip()}
 
 
 @app.get("/api/training-jobs/{job_id}")
 def training_job_status(job_id: str, request: Request):
     from sp500_ml.training_jobs import training_jobs
+
     try:
         return training_jobs.status(job_id, request.state.auth_user.user_id)
     except KeyError as error:
-        raise HTTPException(status_code=404, detail="Training job not found for this account. Search again to reconnect.") from error
+        raise HTTPException(
+            status_code=404,
+            detail="Training job not found for this account. Search again to reconnect.",
+        ) from error
 
 
 @app.get("/api/notifications")
 def read_notifications(request: Request):
     from sp500_ml.notifications import read
-    try:return read(request.state.auth_user.token)
-    except Exception as error:raise HTTPException(status_code=502,detail="Notifications are unavailable. Check the notification database deployment.") from error
+
+    try:
+        return read(request.state.auth_user.token)
+    except Exception as error:
+        raise HTTPException(
+            status_code=502,
+            detail="Notifications are unavailable. Check the notification database deployment.",
+        ) from error
+
 
 @app.post("/api/notifications")
 async def notification_action(request: Request):
     from sp500_ml.notifications import action
+
     try:
-        payload=await request.body()
-        if not 0<len(payload)<=8192:raise ValueError("Invalid notification request size.")
+        payload = await request.body()
+        if not 0 < len(payload) <= 8192:
+            raise ValueError("Invalid notification request size.")
         import json
-        return action(request.state.auth_user.token,request.state.auth_user.user_id,json.loads(payload))
-    except ValueError as error:raise HTTPException(status_code=400,detail=redact_diagnostic(str(error))) from error
-    except Exception as error:raise HTTPException(status_code=502,detail="Notification request failed. Please try again later.") from error
+
+        return action(
+            request.state.auth_user.token,
+            request.state.auth_user.user_id,
+            json.loads(payload),
+        )
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400, detail=redact_diagnostic(str(error))
+        ) from error
+    except Exception as error:
+        raise HTTPException(
+            status_code=502,
+            detail="Notification request failed. Please try again later.",
+        ) from error

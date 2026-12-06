@@ -1,4 +1,5 @@
 """Command-line entry point: `python -m sp500_ml <command> ...`."""
+
 from __future__ import annotations
 
 import argparse
@@ -18,7 +19,9 @@ from .training import predict, train_model
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Download and model S&P 500 daily prices.")
+    parser = argparse.ArgumentParser(
+        description="Download and model S&P 500 daily prices."
+    )
     parser.add_argument(
         "command",
         choices=[
@@ -40,8 +43,12 @@ def main() -> None:
             "paper-status",
         ],
     )
-    parser.add_argument("--tickers", nargs="+", help="Explicit local stock tickers for compare-all.")
-    parser.add_argument("--ticker", help="S&P 500 ticker to train or predict, e.g. AAPL")
+    parser.add_argument(
+        "--tickers", nargs="+", help="Explicit local stock tickers for compare-all."
+    )
+    parser.add_argument(
+        "--ticker", help="S&P 500 ticker to train or predict, e.g. AAPL"
+    )
     parser.add_argument(
         "--model",
         choices=MODEL_TYPES,
@@ -86,14 +93,20 @@ def main() -> None:
             "so repeated tuning runs can't quietly overfit to it)."
         ),
     )
-    parser.add_argument("--evidence-only", action="store_true", help="Compatibility option; analyze always uses reproducible evidence rules.")
-    parser.add_argument("--as-of", help="For analyze: evidence cutoff as an ISO timestamp (UTC if no timezone).")
+    parser.add_argument(
+        "--evidence-only",
+        action="store_true",
+        help="Compatibility option; analyze always uses reproducible evidence rules.",
+    )
+    parser.add_argument(
+        "--as-of",
+        help="For analyze: evidence cutoff as an ISO timestamp (UTC if no timezone).",
+    )
     args = parser.parse_args()
     if args.transaction_cost_bps < 0:
         parser.error("--transaction-cost-bps must be non-negative")
     if args.ridge_alpha <= 0:
         parser.error("--ridge-alpha must be greater than zero")
-
     if args.command in {"train-pooled-catboost", "predict-pooled-catboost"}:
         import json
         from .pooled_catboost import predict_pooled, train_pooled
@@ -131,7 +144,14 @@ def main() -> None:
         if args.command == "analyze":
             import json
             from .analysis_team import run_analysis
-            print(json.dumps(run_analysis(args.ticker, as_of=args.as_of), indent=2, allow_nan=False))
+
+            print(
+                json.dumps(
+                    run_analysis(args.ticker, as_of=args.as_of),
+                    indent=2,
+                    allow_nan=False,
+                )
+            )
         elif args.command == "fundamentals":
             update_fundamentals(args.ticker)
         elif args.command == "news":
@@ -145,7 +165,9 @@ def main() -> None:
             )
         elif args.command == "paper-trade":
             if args.target != "open_to_close":
-                parser.error("paper-trade currently supports only --target open_to_close")
+                parser.error(
+                    "paper-trade currently supports only --target open_to_close"
+                )
             paper_trade(
                 args.ticker,
                 args.entry_threshold,

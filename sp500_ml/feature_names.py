@@ -1,8 +1,19 @@
 """Feature name lists shared by feature building and fundamentals alignment."""
+
 from __future__ import annotations
 
 SECTOR_ETF_SYMBOLS = (
-    "XLK", "XLF", "XLV", "XLE", "XLI", "XLP", "XLY", "XLB", "XLU", "XLRE", "XLC"
+    "XLK",
+    "XLF",
+    "XLV",
+    "XLE",
+    "XLI",
+    "XLP",
+    "XLY",
+    "XLB",
+    "XLU",
+    "XLRE",
+    "XLC",
 )
 SECTOR_FEATURES = [
     f"sector_{symbol.lower()}_return_{horizon}d"
@@ -69,6 +80,6 @@ FUNDAMENTAL_FEATURES = [
     "fund_liabilities_to_assets",
     "fund_equity_to_assets",
 ]
-assert PRICE_FEATURES + FUNDAMENTAL_FEATURES == FEATURES, (
-    "PRICE_FEATURES + FUNDAMENTAL_FEATURES must equal FEATURES; update all three together."
-)
+assert (
+    PRICE_FEATURES + FUNDAMENTAL_FEATURES == FEATURES
+), "PRICE_FEATURES + FUNDAMENTAL_FEATURES must equal FEATURES; update all three together."

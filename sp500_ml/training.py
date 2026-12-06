@@ -1,4 +1,5 @@
 """Model training, artifact persistence, and next-session return forecasting."""
+
 from __future__ import annotations
 
 import hashlib
@@ -58,12 +59,15 @@ def train_model(
     ticker = _normalize_ticker(ticker)
     if model_type == "self_learning_catboost":
         from .learning_dashboard import train
+
         return train(ticker, target_key, entry_threshold, transaction_cost_bps)
     if model_type == "pooled_catboost":
         from .catboost_dashboard import train
+
         return train(ticker, target_key, entry_threshold, transaction_cost_bps)
     if model_type == "peer_confirmed_ridge":
         from .peer_confirmed_ridge import train
+
         return train(ticker, target_key, entry_threshold, transaction_cost_bps)
     if model_type not in MODEL_TYPES:
         raise ValueError(f"Model must be one of: {', '.join(MODEL_TYPES)}")
@@ -73,14 +77,21 @@ def train_model(
         raise ValueError("Ridge alpha must be greater than zero.")
     price_path = _ticker_file(ticker)
     if not price_path.exists():
-        raise RuntimeError(f"No local data for {ticker}. Run `python -m sp500_ml update` first.")
-
+        raise RuntimeError(
+            f"No local data for {ticker}. Run `python -m sp500_ml update` first."
+        )
     from .paper import _paper_model_freeze_status  # paper imports training
 
     try:
-        freeze = _paper_model_freeze_status(ticker, model_type) if target_key == "open_to_close" else None
+        freeze = (
+            _paper_model_freeze_status(ticker, model_type)
+            if target_key == "open_to_close"
+            else None
+        )
     except RuntimeError as error:
-        print(f"Previous artifacts could not be verified; publishing a new training run: {error}")
+        print(
+            f"Previous artifacts could not be verified; publishing a new training run: {error}"
+        )
         freeze = None
     if freeze and freeze["still_frozen"]:
         print(
@@ -88,7 +99,6 @@ def train_model(
             f"(freeze window {freeze['freeze_days']}). Retraining starts a new ledger for the "
             "new model; the old one stops receiving signals."
         )
-
     prices = _drop_incomplete_session(
         read_csv(price_path, parse_dates=["Date"], index_col="Date")
     )
@@ -105,12 +115,9 @@ def train_model(
             f"Not enough completed history to train {ticker}. Need more than "
             f"{FINAL_HOLDOUT_SESSIONS + 100} labeled sessions; found {len(labeled)}."
         )
-
     holdout_start = labeled.index[-FINAL_HOLDOUT_SESSIONS]
     target_end_column = target_date_column(target_key)
-    development_features = features.loc[
-        features[target_end_column] < holdout_start
-    ]
+    development_features = features.loc[features[target_end_column] < holdout_start]
     metrics = {
         "ticker": ticker,
         "fundamentals_included": fundamentals is not None,
@@ -148,10 +155,15 @@ def train_model(
     metrics["final_model_best_params"] = best_params
     if model_type == "hybrid":
         metrics["experimental"] = True
-        metrics["learning_policy"] = {"mode": "owner_settled_prediction_errors", "max_feedback_outcomes": 60, "rule": "settled_error_v1"}
+        metrics["learning_policy"] = {
+            "mode": "owner_settled_prediction_errors",
+            "max_feedback_outcomes": 60,
+            "rule": "settled_error_v1",
+        }
         metrics["hybrid_calibration"] = model.calibration_
-        metrics["evaluation_note"] = "Historical metrics evaluate the initial calibrated blend. Settled-error learning requires prospective evaluation."
-
+        metrics["evaluation_note"] = (
+            "Historical metrics evaluate the initial calibrated blend. Settled-error learning requires prospective evaluation."
+        )
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
     BACKTEST_DIR.mkdir(parents=True, exist_ok=True)
     prefix = _artifact_prefix(ticker, model_type, target_key)
@@ -179,7 +191,11 @@ def train_model(
     model_path, metrics_path, holdout_path, trades_path = publish_generation(
         MODEL_DIR, prefix, bundle, metrics, holdout_metrics, holdout_trades
     )
-    print(json.dumps(_metrics_for_console(metrics, holdout_metrics, reveal_holdout), indent=2))
+    print(
+        json.dumps(
+            _metrics_for_console(metrics, holdout_metrics, reveal_holdout), indent=2
+        )
+    )
     print(f"Saved model to {model_path.relative_to(ROOT)}")
     print(f"Saved sealed final holdout report to {holdout_path.relative_to(ROOT)}")
     print(f"Saved final holdout trades to {trades_path.relative_to(ROOT)}")
@@ -188,18 +204,25 @@ def train_model(
 
 
 def _forecast_latest_close(
-    ticker: str, model_type: str = "hist_gradient_boosting", target_key: str = "open_to_close",
-    *, model_path=None, prices=None,
+    ticker: str,
+    model_type: str = "hist_gradient_boosting",
+    target_key: str = "open_to_close",
+    *,
+    model_path=None,
+    prices=None,
 ) -> tuple[dict, str, Path]:
     """Forecast next-session open-to-close return from the latest completed session."""
     if model_type == "self_learning_catboost":
         from .learning_dashboard import predict as predict_learning
+
         return predict_learning(ticker, target_key, model_path=model_path)
     if model_type == "pooled_catboost":
         from .catboost_dashboard import predict as predict_catboost
+
         return predict_catboost(ticker, target_key, model_path=model_path)
     if model_type == "peer_confirmed_ridge":
         from .peer_confirmed_ridge import predict as predict_peer
+
         return predict_peer(ticker, target_key, model_path=model_path)
     ticker = _normalize_ticker(ticker)
     if target_key not in MODEL_TARGETS:
@@ -208,22 +231,33 @@ def _forecast_latest_close(
         model_path, _, _ = _model_artifact_paths(ticker, model_type, target_key)
     price_path = _ticker_file(ticker)
     if not model_path.exists():
-        raise RuntimeError(f"No trained model for {ticker}. Run `python -m sp500_ml train --ticker {ticker}` first.")
+        raise RuntimeError(
+            f"No trained model for {ticker}. Run `python -m sp500_ml train --ticker {ticker}` first."
+        )
     if prices is None and not price_path.exists():
-        raise RuntimeError(f"No local data for {ticker}. Run `python -m sp500_ml update` first.")
-
+        raise RuntimeError(
+            f"No local data for {ticker}. Run `python -m sp500_ml update` first."
+        )
     model_bytes = model_path.read_bytes()
     bundle = joblib.load(BytesIO(model_bytes))
     if bundle.get("history_start") != START_DATE:
-        raise ModelRetrainingRequired("Retrain this model to use only data from January 1, 2015 onward.")
-    if bundle["ticker"] != ticker or bundle.get("model_type", "hist_gradient_boosting") != model_type:
-        raise RuntimeError(f"The saved model does not match {ticker} using {model_type}.")
+        raise ModelRetrainingRequired(
+            "Retrain this model to use only data from January 1, 2015 onward."
+        )
+    if (
+        bundle["ticker"] != ticker
+        or bundle.get("model_type", "hist_gradient_boosting") != model_type
+    ):
+        raise RuntimeError(
+            f"The saved model does not match {ticker} using {model_type}."
+        )
     if bundle.get("target_key") != target_key:
         raise ModelRetrainingRequired(
             f"The saved {model_type} model for {ticker} uses target '{bundle.get('target_key')}', "
             f"but requested target is '{target_key}'. Retrain it with the selected target."
         )
     # Legacy artifacts must be retrained, never assigned invented training dates.
+
     try:
         trained_through = pd.Timestamp(bundle.get("trained_through"))
         trained_at = pd.Timestamp(bundle.get("trained_at_utc"))
@@ -244,24 +278,36 @@ def _forecast_latest_close(
             "The saved model has missing or invalid training provenance. "
             "Retrain it for the selected target before saving live predictions."
         )
-    prices = _drop_incomplete_session(prices if prices is not None else
-        read_csv(price_path, parse_dates=["Date"], index_col="Date"))
+    prices = _drop_incomplete_session(
+        prices
+        if prices is not None
+        else read_csv(price_path, parse_dates=["Date"], index_col="Date")
+    )
     uses_fundamentals = any(name in FUNDAMENTAL_FEATURES for name in bundle["features"])
-    fundamentals = _load_fundamentals(ticker, prices.index) if uses_fundamentals else None
+    fundamentals = (
+        _load_fundamentals(ticker, prices.index) if uses_fundamentals else None
+    )
     features = build_features(prices, _load_market_data(), fundamentals)
     if features.empty:
-        raise RuntimeError(f"Not enough history to predict a closing price for {ticker}.")
-
+        raise RuntimeError(
+            f"Not enough history to predict a closing price for {ticker}."
+        )
     # Never forward-fill a delayed market input into a newer signal session.
+
     input_as_of = features.attrs.get("input_as_of", features.index.max())
     features = features.loc[features.index <= input_as_of]
     if features.empty:
-        raise RuntimeError(f"No common completed market session is available for {ticker}.")
-
+        raise RuntimeError(
+            f"No common completed market session is available for {ticker}."
+        )
     if trained_through > features.index[-1]:
-        raise RuntimeError("Model training extends past the available signal date; refusing a historical prediction.")
+        raise RuntimeError(
+            "Model training extends past the available signal date; refusing a historical prediction."
+        )
     if not set(bundle["features"]).issubset(features.columns):
-        raise ModelRetrainingRequired("The saved model uses an older feature schema. Retrain it for the selected target.")
+        raise ModelRetrainingRequired(
+            "The saved model uses an older feature schema. Retrain it for the selected target."
+        )
     latest = features.iloc[[-1]][bundle["features"]]
     last_close = float(features["close"].iloc[-1])
     with threadpool_limits(limits=1):
@@ -282,26 +328,41 @@ def _forecast_latest_close(
         "model_trained_through": bundle.get("trained_through"),
     }
     if model_type == "hybrid":
-        record["hybrid"] = {"ridgeReturn": float(ridge[0]), "boostingReturn": float(boosting[0]),
-                            "ridgeWeight": bundle["model"].ridge_weight_, "feedbackSamples": 0,
-                            "feedbackThrough": None, "learningRule": "settled_error_v1"}
+        record["hybrid"] = {
+            "ridgeReturn": float(ridge[0]),
+            "boostingReturn": float(boosting[0]),
+            "ridgeWeight": bundle["model"].ridge_weight_,
+            "feedbackSamples": 0,
+            "feedbackThrough": None,
+            "learningRule": "settled_error_v1",
+        }
     fingerprint = hashlib.sha256(model_bytes).hexdigest()
     return record, fingerprint, model_path
 
 
 def _load_latest_prediction(
-    ticker: str, model_type: str = "hist_gradient_boosting", target_key: str = "open_to_close",
-    *, model_path=None, prices=None,
+    ticker: str,
+    model_type: str = "hist_gradient_boosting",
+    target_key: str = "open_to_close",
+    *,
+    model_path=None,
+    prices=None,
 ) -> tuple[dict, str]:
-    record, fingerprint, _ = _forecast_latest_close(ticker, model_type, target_key, model_path=model_path, prices=prices)
+    record, fingerprint, _ = _forecast_latest_close(
+        ticker, model_type, target_key, model_path=model_path, prices=prices
+    )
     return record, fingerprint
 
 
 def predict(
-    ticker: str, model_type: str = "hist_gradient_boosting", target_key: str = "open_to_close"
+    ticker: str,
+    model_type: str = "hist_gradient_boosting",
+    target_key: str = "open_to_close",
 ) -> None:
     record, _, _ = _forecast_latest_close(ticker, model_type, target_key)
-    today = pd.Timestamp.now(tz=ZoneInfo("America/New_York")).normalize().tz_localize(None)
+    today = (
+        pd.Timestamp.now(tz=ZoneInfo("America/New_York")).normalize().tz_localize(None)
+    )
     sessions_old = max(len(pd.bdate_range(record["as_of"], today)) - 1, 0)
     if sessions_old >= STALE_FORECAST_SESSIONS:
         print(
@@ -311,8 +372,13 @@ def predict(
     result = pd.DataFrame([record])
     prediction_path = _prediction_output_path(model_type, target_key)
     write_csv(result, prediction_path, index=False)
-    print(result.to_string(index=False, formatters={
-        "last_close": "{:.2f}".format,
-        "predicted_return": "{:+.2%}".format,
-    }))
+    print(
+        result.to_string(
+            index=False,
+            formatters={
+                "last_close": "{:.2f}".format,
+                "predicted_return": "{:+.2%}".format,
+            },
+        )
+    )
     print(f"Saved predictions to {prediction_path.relative_to(ROOT)}")

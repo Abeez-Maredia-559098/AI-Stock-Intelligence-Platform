@@ -1,5 +1,7 @@
 # S&P 500 price model
 
+For the professor demonstration, use the [Colab walkthrough](presentation/Stock_Intelligence_Professor_Walkthrough.ipynb) and [presentation instructions](presentation/README.md): formulas, worked examples, source snapshots, labelled project screenshots and live-test commands.
+
 Risk Indicators now assess historical investment risk through volatility, maximum
 drawdown, tail losses, trading liquidity and market sensitivity, with separate SEC
 financial-health facts, one/three/five-year windows, fixed-policy evidence checks,

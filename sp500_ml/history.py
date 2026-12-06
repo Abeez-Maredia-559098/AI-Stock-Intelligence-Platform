@@ -1,4 +1,5 @@
 """Shared boundary for analytical history; archived records remain untouched."""
+
 import pandas as pd
 
 START_DATE = "2015-01-01"

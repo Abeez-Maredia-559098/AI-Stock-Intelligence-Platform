@@ -1,15 +1,59 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;650;700;750;800&display=swap");
-:root { font-family: "Manrope", "Segoe UI", sans-serif; color: var(--ink); background: var(--canvas); font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; --mono: "DM Mono", Consolas, monospace; }
-* { box-sizing: border-box; }
-body { min-width: 320px; min-height: 100vh; margin: 0; }
-.auth-page { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 32px 16px; }
-.auth-intro { text-align: center; max-width: 400px; }
-.auth-intro h1 { font-size: 28px; margin: 0 0 12px; }
-.auth-intro p { color: var(--muted); font-size: 14px; line-height: 1.7; }
-button, input { font-family: inherit; }
-button { color: inherit; }
-button:focus-visible, a:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-a { color: inherit; }
+:root {
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  --mono: "DM Mono", Consolas, monospace;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 32px 16px;
+}
+.auth-intro {
+  text-align: center;
+  max-width: 400px;
+}
+.auth-intro h1 {
+  font-size: 28px;
+  margin: 0 0 12px;
+}
+.auth-intro p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+button,
+input {
+  font-family: inherit;
+}
+button {
+  color: inherit;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+a {
+  color: inherit;
+}
 
 :root {
   color-scheme: light;

@@ -36,6 +36,16 @@ def get(path, s, rows):
 
 
 def post(path, body, s):
+    if path == "/api/analysis-team":
+        from sp500_ml.analysis_team import combine_reports, _review_reports
+        from tests.test_analysis_team import report
+        rows = [report("technical", .8, summary="Price is above its moving average in this test example."),
+                report("fundamental", -.5, summary="Reported margins weakened in this test example."),
+                report("sentiment", .4, summary="The sampled filing has positive wording in this test example.")]
+        verdict = combine_reports(rows)
+        return {"ticker": body["ticker"], "as_of": "2026-11-20T21:00:00Z", "cached": False,
+                "agents": rows, "warnings": ["Isolated test data, not live research."],
+                "verdict": verdict, "review": _review_reports(rows, verdict)}
     if path == "/api/moves/reasoning":
         return {"ticker":body["ticker"],"kind":body["kind"],"date":body["date"],"asOf":body["date"],"sector":None,"sectorETF":None,"eventMove":.1,"overview":[],"period":{"from":body["date"],"through":body["date"],"stockReturn":None,"marketReturn":None,"sectorReturn":None,"marketExcess":None,"sectorExcess":None},"recovered":None,"phases":[],"warnings":[],"limits":["Isolated fixture"],"method":"fixture"}
     if path == "/api/data-update":
@@ -75,6 +85,12 @@ def run(evaluate, wait_for, call, root):
             wait_for("document.documentElement.dataset.theme === "+json.dumps(original),"Theme restored")
         call("Emulation.setDeviceMetricsOverride",{"width":1280,"height":900,"deviceScaleFactor":1,"mobile":False})
 
+    def screenshot(name):
+        import base64
+        folder = root / "presentation" / "screenshots"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / (name + ".png")).write_bytes(base64.b64decode(call("Page.captureScreenshot", {"captureBeyondViewport": False})["data"]))
+
     # Current model/period controls must refresh displayed and saved forecasts.
     for model in ("peer_confirmed_ridge","self_learning_catboost","ridge"):
         set_value('#stock-model',model)
@@ -93,6 +109,25 @@ def run(evaluate, wait_for, call, root):
     click('Max')
     layout()
 
+    evaluate("window.scrollTo(0,0)")
+    screenshot("01-forecast-test-data")
+    assert evaluate("document.characterSet === 'UTF-8'")
+    evaluate("document.querySelector('#stock-tab-risk').click()")
+    wait_for("!!document.querySelector('.risk-panel')", "Historical risk screenshot")
+    evaluate("document.querySelector('.risk-panel').scrollIntoView()")
+    screenshot("08-historical-risk-test-data")
+    evaluate("document.querySelector('#stock-tab-forecast').click()")
+    evaluate("document.querySelector('#stock-tab-team').click()")
+    click('Run three-agent analysis')
+    wait_for("!!document.querySelector('.team-explainer')", "Disagreement explainer")
+    assert evaluate("document.querySelector('.team-explainer').innerText.includes('Why the specialists disagree')")
+    assert evaluate("document.querySelector('.team-explainer').innerText.includes('Fundamental · Negative')")
+    assert evaluate("document.querySelector('.team-verdict h3').innerText==='Neutral'")
+    evaluate("document.querySelector('.team-explainer details').open=true;document.querySelector('.team-verdict').scrollIntoView()")
+    screenshot("02-disagreement-test-data")
+    layout()
+    evaluate("document.querySelector('#stock-tab-forecast').click()")
+    print("PASS: disagreement explainer, unchanged Neutral verdict and responsive layout",flush=True)
     print("PASS: all model selections, forecast periods and date filters",flush=True)
     evaluate("document.querySelector('[aria-label=\"Open Saved Predictions\"]').click()")
     wait_for("document.querySelectorAll('.saved-prediction-card').length>0","Saved prediction page")
@@ -104,6 +139,7 @@ def run(evaluate, wait_for, call, root):
     assert evaluate("!document.querySelector('.header-icon-nav [aria-label=\"Open Saved Predictions\"]')")
     layout()
 
+    screenshot("03-saved-results-test-data")
     print("PASS: saved predictions and individual results",flush=True)
     evaluate("document.querySelector('[aria-label=\"Open Notifications\"]').click()")
     wait_for("!!document.querySelector('.notification-item')","Notification inbox")
@@ -121,6 +157,7 @@ def run(evaluate, wait_for, call, root):
     wait_for("document.querySelector('.notification-success')?.textContent==='Result alerts enabled.'","Email preference save")
     layout()
 
+    screenshot("04-notifications-test-data")
     print("PASS: notification read, verification and preference controls",flush=True)
     evaluate("document.querySelector('.data-status-trigger').click()")
     wait_for("!!document.querySelector('.data-status-panel:popover-open')","Data status panel")
@@ -129,6 +166,7 @@ def run(evaluate, wait_for, call, root):
     click('Pause');wait_for("document.querySelector('.data-update-actions')?.innerText.includes('Resume')","Pause update")
     click('Resume');wait_for("document.querySelector('.data-update-actions')?.innerText.includes('Pause')","Resume update")
     click('Stop');wait_for("document.querySelector('.data-status-panel').innerText.includes('ALL: stopped')","Stop update")
+    screenshot("05-data-status-test-data")
     set_value('.data-update-controls label select','manual')
     evaluate("document.querySelector('.data-status-panel').hidePopover()")
 
@@ -144,6 +182,10 @@ def run(evaluate, wait_for, call, root):
     evaluate("document.querySelector('.portfolio-price-history > svg').dispatchEvent(new PointerEvent('pointerout',{bubbles:true,relatedTarget:document.body}))")
     wait_for("document.querySelector('.portfolio-price-history g[aria-label=\"AAPL · Apple Inc.\"]').getAttribute('aria-pressed')==='false'","Leave chart clears selection")
     layout()
+    evaluate("document.querySelector('.portfolio-results').scrollIntoView()")
+    screenshot("06-portfolio-test-data")
+    evaluate("document.querySelector('.position-bubbles').closest('.portfolio-chart-card').scrollIntoView()")
+    screenshot("09-portfolio-bubbles-test-data")
     downloads=root/'tmp'/'qa-downloads';downloads.mkdir(parents=True,exist_ok=True)
     for filename in ('portfolio-analysis-2026-11-20.pdf','what-if-simulation-2026-11-20.pdf'):
         (downloads/filename).unlink(missing_ok=True)
@@ -164,6 +206,8 @@ def run(evaluate, wait_for, call, root):
     click('Simulate Trade')
     wait_for("!!document.querySelector('.portfolio-simulation-results')","What-if simulation")
     layout()
+    evaluate("document.querySelector('.portfolio-simulation-results').scrollIntoView()")
+    screenshot("07-simulation-test-data")
     click('Download simulation PDF')
     pdf=downloads/'what-if-simulation-2026-11-20.pdf'
     deadline=time.monotonic()+45

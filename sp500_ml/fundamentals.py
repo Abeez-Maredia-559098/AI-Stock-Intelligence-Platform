@@ -1,4 +1,5 @@
 """SEC point-in-time fundamentals: download, cache, and align to trading dates."""
+
 from __future__ import annotations
 
 import json
@@ -28,7 +29,10 @@ FUNDAMENTAL_CONCEPTS = {
     "operating_income": ("OperatingIncomeLoss",),
     "assets": ("Assets",),
     "liabilities": ("Liabilities",),
-    "equity": ("StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"),
+    "equity": (
+        "StockholdersEquity",
+        "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+    ),
 }
 
 FUNDAMENTALS_CACHE_TTL_HOURS = 24
@@ -47,9 +51,11 @@ def _fundamental_events_from_companyfacts(
     company_facts: dict, ticker: str | None = None
 ) -> pd.DataFrame:
     # Filing dates repeat across concepts and amended filings.
+
     @lru_cache(maxsize=8192)
     def parse_date(value):
         return pd.to_datetime(value, errors="coerce")
+
     gaap_facts = company_facts.get("facts", {}).get("us-gaap", {})
     event_series = {}
 
@@ -57,6 +63,7 @@ def _fundamental_events_from_companyfacts(
         # Companies retag concepts over time (e.g. the 2018 revenue-recognition
         # standard change), so merge every matching tag instead of only the first.
         # Tuple order is tag priority (preferred first) for overlapping filings.
+
         matching_concepts = [
             (priority, gaap_facts[name])
             for priority, name in enumerate(concept_names)
@@ -64,7 +71,6 @@ def _fundamental_events_from_companyfacts(
         ]
         if not matching_concepts:
             continue
-
         is_flow_item = feature not in {"assets", "liabilities", "equity"}
         quarterly_records = []
         annual_records = []
@@ -80,7 +86,6 @@ def _fundamental_events_from_companyfacts(
                 end = parse_date(entry.get("end"))
                 if pd.isna(filed) or pd.isna(end):
                     continue
-
                 start = parse_date(entry.get("start"))
                 record = {
                     "available_date": filed.normalize() + pd.Timedelta(days=1),
@@ -93,7 +98,6 @@ def _fundamental_events_from_companyfacts(
                         continue
                     quarterly_records.append({**record, "duration_rank": 0})
                     continue
-
                 if pd.isna(start):
                     continue
                 duration_days = (end - start).days
@@ -101,15 +105,17 @@ def _fundamental_events_from_companyfacts(
                     quarterly_records.append({**record, "duration_rank": 0})
                 elif 330 <= duration_days <= 380:
                     annual_records.append(record)
-
         records = list(quarterly_records)
         if is_flow_item and annual_records and quarterly_records:
             # Q4 is only ever reported as part of the annual total in the
             # 10-K, so derive the discrete quarter (annual minus the three
             # reported quarters) instead of injecting the ~4x annual figure.
+
             quarterly_df = pd.DataFrame(quarterly_records)
             for annual in annual_records:
-                fiscal_year_start = annual["end"] - pd.DateOffset(years=1) + pd.Timedelta(days=1)
+                fiscal_year_start = (
+                    annual["end"] - pd.DateOffset(years=1) + pd.Timedelta(days=1)
+                )
                 in_year = quarterly_df[
                     (quarterly_df["end"] > fiscal_year_start)
                     & (quarterly_df["end"] <= annual["end"])
@@ -122,6 +128,7 @@ def _fundamental_events_from_companyfacts(
                 ).drop_duplicates("end", keep="last")
                 if len(covered_quarters) != 3:
                     # Can't reliably derive Q4; skip rather than risk a level jump.
+
                     label = f"{ticker} " if ticker else ""
                     print(
                         f"SEC Q4 derivation skipped for {label}{feature}, fiscal year "
@@ -138,7 +145,6 @@ def _fundamental_events_from_companyfacts(
                         "concept_priority": annual["concept_priority"],
                     }
                 )
-
         if records:
             observations = pd.DataFrame(records).sort_values(
                 ["available_date", "end", "duration_rank", "concept_priority"],
@@ -147,24 +153,30 @@ def _fundamental_events_from_companyfacts(
             )
             observations = observations.drop_duplicates("available_date", keep="first")
             event_series[feature] = observations.set_index("available_date")["value"]
-
     if not event_series:
         return pd.DataFrame(
             columns=FUNDAMENTAL_FEATURES + FUNDAMENTAL_SOURCE_COLUMNS,
             dtype=float,
         )
-
     fundamentals = pd.concat(event_series, axis=1, sort=True).sort_index().ffill()
-    revenue = fundamentals.get("revenue", pd.Series(index=fundamentals.index, dtype=float))
-    net_income = fundamentals.get("net_income", pd.Series(index=fundamentals.index, dtype=float))
+    revenue = fundamentals.get(
+        "revenue", pd.Series(index=fundamentals.index, dtype=float)
+    )
+    net_income = fundamentals.get(
+        "net_income", pd.Series(index=fundamentals.index, dtype=float)
+    )
     operating_income = fundamentals.get(
         "operating_income", pd.Series(index=fundamentals.index, dtype=float)
     )
-    assets = fundamentals.get("assets", pd.Series(index=fundamentals.index, dtype=float))
+    assets = fundamentals.get(
+        "assets", pd.Series(index=fundamentals.index, dtype=float)
+    )
     liabilities = fundamentals.get(
         "liabilities", pd.Series(index=fundamentals.index, dtype=float)
     )
-    equity = fundamentals.get("equity", pd.Series(index=fundamentals.index, dtype=float))
+    equity = fundamentals.get(
+        "equity", pd.Series(index=fundamentals.index, dtype=float)
+    )
 
     result = pd.DataFrame(index=fundamentals.index)
     for feature, values in (
@@ -194,7 +206,9 @@ def _read_windows_sec_user_agent() -> str:
 
 
 def _get_sec_user_agent() -> str:
-    return os.environ.get("SEC_USER_AGENT", "").strip() or _read_windows_sec_user_agent()
+    return (
+        os.environ.get("SEC_USER_AGENT", "").strip() or _read_windows_sec_user_agent()
+    )
 
 
 def update_fundamentals(ticker: str) -> None:
@@ -204,7 +218,6 @@ def update_fundamentals(ticker: str) -> None:
         raise RuntimeError(
             "Set SEC_USER_AGENT once in your Windows user environment before requesting SEC data."
         )
-
     FUNDAMENTAL_DIR.mkdir(parents=True, exist_ok=True)
     headers = {"User-Agent": user_agent, "Accept-Encoding": "gzip, deflate"}
     ticker_map_path = FUNDAMENTAL_DIR / "company_tickers.json"
@@ -212,12 +225,13 @@ def update_fundamentals(ticker: str) -> None:
         ticker_map = json.loads(ticker_map_path.read_text(encoding="utf-8"))
     else:
         response = http.get(
-            "https://www.sec.gov/files/company_tickers.json", headers=headers, timeout=30
+            "https://www.sec.gov/files/company_tickers.json",
+            headers=headers,
+            timeout=30,
         )
         response.raise_for_status()
         ticker_map = response.json()
         ticker_map_path.write_text(json.dumps(ticker_map), encoding="utf-8")
-
     company = next(
         (
             item
@@ -228,7 +242,6 @@ def update_fundamentals(ticker: str) -> None:
     )
     if company is None:
         raise RuntimeError(f"SEC does not list a company matching ticker {ticker}.")
-
     cik = int(company["cik_str"])
     facts_url = f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
     response = http.get(facts_url, headers=headers, timeout=60)
@@ -287,7 +300,9 @@ def _fundamentals_cache_is_fresh(path: Path) -> bool:
         "fund_net_income_log",
         "fund_assets_log",
     }
-    if not set(FUNDAMENTAL_SOURCE_COLUMNS).issubset(columns) and not legacy_level_columns.issubset(columns):
+    if not set(FUNDAMENTAL_SOURCE_COLUMNS).issubset(
+        columns
+    ) and not legacy_level_columns.issubset(columns):
         return False
     age = pd.Timestamp.now(tz="UTC") - pd.Timestamp.fromtimestamp(
         path.stat().st_mtime, tz="UTC"
@@ -305,13 +320,18 @@ def _load_training_fundamentals(
             update_fundamentals(ticker)
         except (RuntimeError, requests.RequestException, ValueError) as error:
             if not path.exists():
-                return None, f"SEC fundamentals unavailable; training without them: {error}"
+                return (
+                    None,
+                    f"SEC fundamentals unavailable; training without them: {error}",
+                )
             warning = f"SEC refresh failed; using cached fundamentals: {error}"
-
     try:
         return _read_fundamentals(ticker, dates), warning
     except (OSError, KeyError, ValueError, pd.errors.ParserError) as error:
-        return None, f"SEC fundamentals could not be loaded; training without them: {error}"
+        return (
+            None,
+            f"SEC fundamentals could not be loaded; training without them: {error}",
+        )
 
 
 def _align_fundamental_events(events: pd.DataFrame, dates: pd.Index) -> pd.DataFrame:

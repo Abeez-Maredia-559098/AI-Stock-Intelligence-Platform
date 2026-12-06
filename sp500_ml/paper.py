@@ -1,4 +1,5 @@
 """Paper-trading ledgers: settlement, summaries, and per-model isolation."""
+
 from __future__ import annotations
 
 import hashlib
@@ -27,17 +28,24 @@ def _settle_paper_rows(ledger: pd.DataFrame, prices: pd.DataFrame) -> pd.DataFra
     settled = ledger.astype(object).copy()
     prices = prices.sort_index()
     if prices.index.has_duplicates:
-        raise ValueError("Duplicate price sessions cannot be used to settle paper trades.")
+        raise ValueError(
+            "Duplicate price sessions cannot be used to settle paper trades."
+        )
     for row_index in settled.index[settled["status"] == "pending"]:
         signal_date = pd.Timestamp(settled.at[row_index, "signal_date"])
         _, _, execution_date = execution_window(signal_date)
         if execution_date not in prices.index:
             if len(prices) and prices.index.max() > execution_date:
-                raise ValueError(f"Missing execution-session prices for {execution_date.date()}; refusing to use a later session.")
+                raise ValueError(
+                    f"Missing execution-session prices for {execution_date.date()}; refusing to use a later session."
+                )
             continue
         next_open = float(prices.loc[execution_date, "Open"])
         next_close = float(prices.loc[execution_date, "Close"])
-        if not np.isfinite([next_open, next_close]).all() or min(next_open, next_close) <= 0:
+        if (
+            not np.isfinite([next_open, next_close]).all()
+            or min(next_open, next_close) <= 0
+        ):
             raise ValueError("Invalid execution-session prices.")
         cost_bps = float(settled.at[row_index, "transaction_cost_bps_per_side"])
         if not np.isfinite(cost_bps) or cost_bps < 0:
@@ -53,7 +61,9 @@ def _settle_paper_rows(ledger: pd.DataFrame, prices: pd.DataFrame) -> pd.DataFra
         settled.loc[row_index, "gross_open_to_close_return"] = gross_return
         settled.loc[row_index, "round_trip_cost_return"] = round_trip_cost
         settled.loc[row_index, "net_return_if_traded"] = net_return
-        settled.loc[row_index, "strategy_daily_return"] = net_return if enter_long else 0.0
+        settled.loc[row_index, "strategy_daily_return"] = (
+            net_return if enter_long else 0.0
+        )
         settled.loc[row_index, "status"] = "settled"
     return settled
 
@@ -72,18 +82,33 @@ def _paper_summary(ledger: pd.DataFrame) -> dict:
         raise ValueError("Unknown paper settlement status.")
     settled = ledger.loc[ledger["status"] == "settled"].sort_values("signal_date")
     flags = _entry_flags(settled)
-    net_returns = pd.to_numeric(settled["net_return_if_traded"], errors="raise").to_numpy(dtype=float)
-    recorded = pd.to_numeric(settled["strategy_daily_return"], errors="raise").to_numpy(dtype=float)
+    net_returns = pd.to_numeric(
+        settled["net_return_if_traded"], errors="raise"
+    ).to_numpy(dtype=float)
+    recorded = pd.to_numeric(settled["strategy_daily_return"], errors="raise").to_numpy(
+        dtype=float
+    )
     daily_returns = np.where(flags, net_returns, 0.0)
     if not np.isfinite(net_returns).all() or not np.isfinite(recorded).all():
         raise ValueError("Non-finite settled paper returns.")
     if not np.allclose(recorded, daily_returns, rtol=1e-8, atol=1e-10):
-        raise ValueError("Paper strategy return contradicts its entry decision and net trade return.")
-    if {"next_open", "next_close", "transaction_cost_bps_per_side"}.issubset(settled.columns):
+        raise ValueError(
+            "Paper strategy return contradicts its entry decision and net trade return."
+        )
+    if {"next_open", "next_close", "transaction_cost_bps_per_side"}.issubset(
+        settled.columns
+    ):
         opened = pd.to_numeric(settled["next_open"]).to_numpy(dtype=float)
         closed = pd.to_numeric(settled["next_close"]).to_numpy(dtype=float)
-        costs = pd.to_numeric(settled["transaction_cost_bps_per_side"]).to_numpy(dtype=float)
-        if not np.isfinite(np.concatenate([opened, closed, costs])).all() or (opened <= 0).any() or (closed <= 0).any() or (costs < 0).any():
+        costs = pd.to_numeric(settled["transaction_cost_bps_per_side"]).to_numpy(
+            dtype=float
+        )
+        if (
+            not np.isfinite(np.concatenate([opened, closed, costs])).all()
+            or (opened <= 0).any()
+            or (closed <= 0).any()
+            or (costs < 0).any()
+        ):
             raise ValueError("Invalid prices or costs in settled paper ledger.")
         expected = closed / opened - 1 - 2 * costs / 10_000
         if not np.allclose(net_returns, expected, rtol=1e-8, atol=1e-10):
@@ -108,26 +133,53 @@ def _paper_summary(ledger: pd.DataFrame) -> dict:
 def _validate_ledger_identity(ledger, ticker, model_type, fingerprint):
     if ledger.empty:
         return
-    required = {"ticker", "model_type", "model_sha256", "created_at_utc", "expected_execution_date"}
+    required = {
+        "ticker",
+        "model_type",
+        "model_sha256",
+        "created_at_utc",
+        "expected_execution_date",
+    }
     if not required.issubset(ledger):
-        raise ValueError("Legacy paper ledger lacks verifiable identity or timing; preserved as history only.")
-    for key, expected in [("ticker", ticker), ("model_type", model_type), ("model_sha256", fingerprint)]:
+        raise ValueError(
+            "Legacy paper ledger lacks verifiable identity or timing; preserved as history only."
+        )
+    for key, expected in [
+        ("ticker", ticker),
+        ("model_type", model_type),
+        ("model_sha256", fingerprint),
+    ]:
         if not ledger[key].eq(expected).all():
             raise ValueError(f"Paper ledger {key} does not match the selected model.")
     for rule in ["entry_threshold", "transaction_cost_bps_per_side"]:
         if ledger[rule].nunique(dropna=False) != 1:
             raise ValueError("Paper ledger mixes different signal rules or costs.")
     for _, row in ledger.iterrows():
-        values = np.asarray([row["predicted_return"], row["entry_threshold"], row["transaction_cost_bps_per_side"], row["signal_edge_after_costs"]], dtype=float)
+        values = np.asarray(
+            [
+                row["predicted_return"],
+                row["entry_threshold"],
+                row["transaction_cost_bps_per_side"],
+                row["signal_edge_after_costs"],
+            ],
+            dtype=float,
+        )
         if not np.isfinite(values).all() or values[2] < 0:
             raise ValueError("Invalid paper signal or cost values.")
         expected_edge = values[0] - 2 * values[2] / 10_000
-        if not np.isclose(values[3], expected_edge, rtol=1e-8, atol=1e-10) or bool(_entry_flags(pd.DataFrame([row]))[0]) != bool(expected_edge > values[1]):
-            raise ValueError("Paper entry decision contradicts its recorded prediction, threshold, and costs.")
+        if not np.isclose(values[3], expected_edge, rtol=1e-8, atol=1e-10) or bool(
+            _entry_flags(pd.DataFrame([row]))[0]
+        ) != bool(expected_edge > values[1]):
+            raise ValueError(
+                "Paper entry decision contradicts its recorded prediction, threshold, and costs."
+            )
         execution = validate_signal_time(row["signal_date"], row["created_at_utc"])
         if str(row["expected_execution_date"]) != execution.date().isoformat():
             raise ValueError("Paper execution date contradicts the exchange calendar.")
-        if row["status"] == "settled" and str(row["execution_date"]) != execution.date().isoformat():
+        if (
+            row["status"] == "settled"
+            and str(row["execution_date"]) != execution.date().isoformat()
+        ):
             raise ValueError("Settled paper trade used the wrong execution session.")
     _paper_summary(ledger)
 
@@ -143,12 +195,17 @@ def _paper_ledger_path(
     if model_fingerprint is None:
         model_path, _, _ = _model_artifact_paths(ticker, model_type)
         if not model_path.exists():
-            raise RuntimeError(f"No trained {model_type} model for {ticker}; paper results are unavailable.")
+            raise RuntimeError(
+                f"No trained {model_type} model for {ticker}; paper results are unavailable."
+            )
         model_fingerprint = hashlib.sha256(model_path.read_bytes()).hexdigest()
 
     versioned_path = PAPER_DIR / f"{ticker}_{model_fingerprint[:10]}.csv"
     if schema_version >= 2:
-        return PAPER_DIR / f"{ticker}_{model_type}_{model_fingerprint[:10]}_v{schema_version}.csv"
+        return (
+            PAPER_DIR
+            / f"{ticker}_{model_type}_{model_fingerprint[:10]}_v{schema_version}.csv"
+        )
     if not default_path.exists():
         return versioned_path if versioned_path.exists() else default_path
     try:
@@ -239,13 +296,15 @@ def _paper_trade(
             thresholds = pd.to_numeric(ledger["entry_threshold"]).unique()
             costs = pd.to_numeric(ledger["transaction_cost_bps_per_side"]).unique()
             if len(thresholds) != 1 or not np.isclose(thresholds[0], entry_threshold):
-                raise RuntimeError("Entry threshold differs from the existing paper ledger.")
+                raise RuntimeError(
+                    "Entry threshold differs from the existing paper ledger."
+                )
             if len(costs) != 1 or not np.isclose(costs[0], transaction_cost_bps):
-                raise RuntimeError("Transaction cost differs from the existing paper ledger.")
+                raise RuntimeError(
+                    "Transaction cost differs from the existing paper ledger."
+                )
         settlement_prices = _drop_incomplete_session(
-            read_csv(
-                _ticker_file(ticker), parse_dates=["Date"], index_col="Date"
-            )
+            read_csv(_ticker_file(ticker), parse_dates=["Date"], index_col="Date")
         )
         ledger = _settle_paper_rows(ledger, settlement_prices)
     else:
@@ -256,15 +315,27 @@ def _paper_trade(
         ledger.get("signal_date", pd.Series(dtype=str)).astype(str) == signal_date
     ]
     if len(matching_signals):
-        print(f"Signal for {ticker} on {signal_date} is already logged; no duplicate added.")
+        print(
+            f"Signal for {ticker} on {signal_date} is already logged; no duplicate added."
+        )
     else:
         created_at = utc_now()
         execution = validate_signal_time(signal_date, created_at)
-        if not np.isfinite([prediction["predicted_return"], entry_threshold, transaction_cost_bps]).all() or transaction_cost_bps < 0:
+        if (
+            not np.isfinite(
+                [prediction["predicted_return"], entry_threshold, transaction_cost_bps]
+            ).all()
+            or transaction_cost_bps < 0
+        ):
             raise ValueError("Invalid paper forecast, threshold, or transaction cost.")
-        if prediction.get("model_trained_through") and pd.Timestamp(prediction["model_trained_through"]) > pd.Timestamp(signal_date):
+        if prediction.get("model_trained_through") and pd.Timestamp(
+            prediction["model_trained_through"]
+        ) > pd.Timestamp(signal_date):
             raise ValueError("Model was trained after its signal date.")
-        if prediction.get("model_trained_at_utc") and pd.Timestamp(prediction["model_trained_at_utc"]) > created_at:
+        if (
+            prediction.get("model_trained_at_utc")
+            and pd.Timestamp(prediction["model_trained_at_utc"]) > created_at
+        ):
             raise ValueError("Model training timestamp is in the future.")
         round_trip_cost = 2 * transaction_cost_bps / 10_000
         signal_edge_after_costs = prediction["predicted_return"] - round_trip_cost
@@ -284,7 +355,9 @@ def _paper_trade(
                             "transaction_cost_bps_per_side": transaction_cost_bps,
                             "signal_edge_after_costs": signal_edge_after_costs,
                             "enter_long": signal_edge_after_costs > entry_threshold,
-                            "news_context_json": json.dumps(headlines, separators=(",", ":")),
+                            "news_context_json": json.dumps(
+                                headlines, separators=(",", ":")
+                            ),
                             "status": "pending",
                         }
                     ]
@@ -312,18 +385,18 @@ def _paper_trade(
                     f"{relationship['predicate']} {relationship['counterparty_candidate']}"
                 )
                 for context in relationship["counterparty_context"]:
-                    print(f"  Context: {context['title']} | {context['snippet']} | {context['url']}")
+                    print(
+                        f"  Context: {context['title']} | {context['snippet']} | {context['url']}"
+                    )
 
 
-def _paper_status(
-    ticker: str, model_type: str = "hist_gradient_boosting"
-) -> None:
+def _paper_status(ticker: str, model_type: str = "hist_gradient_boosting") -> None:
     ticker = _normalize_ticker(ticker)
-    ledger_path = _paper_ledger_path(
-        ticker, model_type=model_type, schema_version=3
-    )
+    ledger_path = _paper_ledger_path(ticker, model_type=model_type, schema_version=3)
     if not ledger_path.exists():
-        raise RuntimeError(f"No paper trades for {ticker}; run `paper-trade --ticker {ticker}` first.")
+        raise RuntimeError(
+            f"No paper trades for {ticker}; run `paper-trade --ticker {ticker}` first."
+        )
     ledger = read_csv(ledger_path, dtype={"signal_date": str})
     model_path, _, _ = _model_artifact_paths(ticker, model_type)
     fingerprint = hashlib.sha256(model_path.read_bytes()).hexdigest()
@@ -332,7 +405,11 @@ def _paper_status(
     # Settle against local prices so status reflects sessions completed since the last signal.
     price_path = _ticker_file(ticker)
     pending_before = int((ledger["status"] == "pending").sum())
-    if price_path.exists() and pending_before and "signal_edge_after_costs" in ledger.columns:
+    if (
+        price_path.exists()
+        and pending_before
+        and "signal_edge_after_costs" in ledger.columns
+    ):
         prices = _drop_incomplete_session(
             read_csv(price_path, parse_dates=["Date"], index_col="Date")
         )
@@ -346,7 +423,12 @@ def _paper_status(
     print(json.dumps(_paper_summary(ledger), indent=2))
 
 
-def paper_trade(ticker, entry_threshold=0.0, transaction_cost_bps=10.0, model_type="hist_gradient_boosting"):
+def paper_trade(
+    ticker,
+    entry_threshold=0.0,
+    transaction_cost_bps=10.0,
+    model_type="hist_gradient_boosting",
+):
     ticker = _normalize_ticker(ticker)
     with exclusive_file(PAPER_DIR / f".{ticker}_{model_type}.lock"):
         return _paper_trade(ticker, entry_threshold, transaction_cost_bps, model_type)

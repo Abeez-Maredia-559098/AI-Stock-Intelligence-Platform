@@ -1,5 +1,9 @@
 """Forecast horizons measured in exchange trading sessions."""
-TARGET_HORIZONS = {"open_to_close": 1, **{f"open_to_close_{days}d": days for days in (5, 15, 21, 63, 126, 252)}}
+
+TARGET_HORIZONS = {
+    "open_to_close": 1,
+    **{f"open_to_close_{days}d": days for days in (5, 15, 21, 63, 126, 252)},
+}
 
 
 def horizon(target):

@@ -3,6 +3,7 @@
 RemotePath provides dataset names/metadata, not filesystem paths. CSV conversion
 is explicit through read_csv/write_csv so pandas never creates a local file.
 """
+
 from __future__ import annotations
 
 from collections import OrderedDict
@@ -34,16 +35,31 @@ _lease = ContextVar("cloud_operation_lease", default=None)
 
 def rpc(kind, function, args):
     from .prediction_store import configured, load_environment
+
     load_environment()
     if not configured():
-        raise RuntimeError("Convex data storage is not configured. Set CONVEX_URL and PREDICTION_STORE_SECRET.")
-    response = http.post(secure_service_url(os.environ["CONVEX_URL"]) + "/api/" + kind,
-        json={"path": "datasets:" + function, "args": {**args, "secret": os.environ["PREDICTION_STORE_SECRET"]}, "format": "json"}, timeout=60, allow_redirects=False)
+        raise RuntimeError(
+            "Convex data storage is not configured. Set CONVEX_URL and PREDICTION_STORE_SECRET."
+        )
+    response = http.post(
+        secure_service_url(os.environ["CONVEX_URL"]) + "/api/" + kind,
+        json={
+            "path": "datasets:" + function,
+            "args": {**args, "secret": os.environ["PREDICTION_STORE_SECRET"]},
+            "format": "json",
+        },
+        timeout=60,
+        allow_redirects=False,
+    )
     reject_service_redirect(response)
     result = response.json()
     if result.get("status") != "success":
-        detail = str(result.get("errorMessage", "Unknown database error")).replace(os.environ["PREDICTION_STORE_SECRET"], "[redacted]")
-        raise RuntimeError(f"Convex dataset operation failed: {detail[:600]}. No disk fallback is used.")
+        detail = str(result.get("errorMessage", "Unknown database error")).replace(
+            os.environ["PREDICTION_STORE_SECRET"], "[redacted]"
+        )
+        raise RuntimeError(
+            f"Convex dataset operation failed: {detail[:600]}. No disk fallback is used."
+        )
     return result["value"]
 
 
@@ -52,7 +68,17 @@ def metadata(key):
 
 
 def list_datasets(prefix=""):
-    tables = ["prices", "fundamentals", "news", "companyMetadata", "priceSync", "modelArtifacts", "backtestReports", "paperLedgers", "predictionExports"]
+    tables = [
+        "prices",
+        "fundamentals",
+        "news",
+        "companyMetadata",
+        "priceSync",
+        "modelArtifacts",
+        "backtestReports",
+        "paperLedgers",
+        "predictionExports",
+    ]
     if prefix.startswith("prices/"):
         tables = ["prices", "priceSync"]
     elif prefix.startswith("fundamentals/"):
@@ -60,7 +86,12 @@ def list_datasets(prefix=""):
     elif prefix.startswith("news/"):
         tables = ["news"]
     else:
-        for directory, table in {"models/": "modelArtifacts", "backtests/": "backtestReports", "paper_trades/": "paperLedgers", "prediction_exports/": "predictionExports"}.items():
+        for directory, table in {
+            "models/": "modelArtifacts",
+            "backtests/": "backtestReports",
+            "paper_trades/": "paperLedgers",
+            "prediction_exports/": "predictionExports",
+        }.items():
             if prefix.startswith(directory):
                 tables = [table]
                 break
@@ -68,7 +99,9 @@ def list_datasets(prefix=""):
     for table in tables:
         cursor = None
         while True:
-            page = rpc("query", "list", {"table": table, "prefix": prefix, "cursor": cursor})
+            page = rpc(
+                "query", "list", {"table": table, "prefix": prefix, "cursor": cursor}
+            )
             rows.extend(page["page"])
             if page["isDone"]:
                 break
@@ -111,13 +144,28 @@ def write_bytes(key, content, modified_at=None):
         return current
     packed = gzip.compress(content, mtime=0)
     upload = rpc("mutation", "uploadUrl", {})
-    response = http.post(upload, data=packed, headers={"Content-Type": "application/gzip"}, timeout=120, allow_redirects=False)
+    response = http.post(
+        upload,
+        data=packed,
+        headers={"Content-Type": "application/gzip"},
+        timeout=120,
+        allow_redirects=False,
+    )
     reject_service_redirect(response)
-    return rpc("mutation", "commit", {"key": key, "storageId": response.json()["storageId"],
-        "sha256": hashlib.sha256(packed).hexdigest(), "contentSha256": digest, "size": len(content),
-        "modifiedAt": (time.time() if modified_at is None else modified_at) * 1000,
-        "expectedVersion": current["version"] if current else None,
-        **({"lease": _lease.get()} if _lease.get() else {})})
+    return rpc(
+        "mutation",
+        "commit",
+        {
+            "key": key,
+            "storageId": response.json()["storageId"],
+            "sha256": hashlib.sha256(packed).hexdigest(),
+            "contentSha256": digest,
+            "size": len(content),
+            "modifiedAt": (time.time() if modified_at is None else modified_at) * 1000,
+            "expectedVersion": current["version"] if current else None,
+            **({"lease": _lease.get()} if _lease.get() else {}),
+        },
+    )
 
 
 @contextmanager
@@ -126,6 +174,7 @@ def exclusive_cloud_operation(key):
     rpc("mutation", "acquireLock", lease)
     stop = threading.Event()
     errors = []
+
     def renew():
         while not stop.wait(60):
             try:
@@ -133,6 +182,7 @@ def exclusive_cloud_operation(key):
             except Exception as error:
                 errors.append(error)
                 return
+
     heartbeat = threading.Thread(target=renew, daemon=True)
     heartbeat.start()
     token = _lease.set(lease)
@@ -155,49 +205,76 @@ class RemotePath:
         return RemotePath(str(PurePosixPath(self.key) / name))
 
     @property
-    def name(self): return PurePosixPath(self.key).name
+    def name(self):
+        return PurePosixPath(self.key).name
 
     @property
-    def stem(self): return PurePosixPath(self.key).stem
+    def stem(self):
+        return PurePosixPath(self.key).stem
 
     @property
     def parent(self):
         value = str(PurePosixPath(self.key).parent)
         return RemotePath("" if value == "." else value)
 
-    def with_suffix(self, suffix): return RemotePath(str(PurePosixPath(self.key).with_suffix(suffix)))
+    def with_suffix(self, suffix):
+        return RemotePath(str(PurePosixPath(self.key).with_suffix(suffix)))
 
-    def with_name(self, name): return self.parent / name
+    def with_name(self, name):
+        return self.parent / name
 
-    def __str__(self): return "convex://datasets/" + self.key
+    def __str__(self):
+        return "convex://datasets/" + self.key
 
-    def __lt__(self, other): return self.key < other.key
+    def __lt__(self, other):
+        return self.key < other.key
 
-    def relative_to(self, _): return self.key
+    def relative_to(self, _):
+        return self.key
 
-    def mkdir(self, **_): pass  # Convex has no directories to create.
+    def mkdir(self, **_):
+        pass  # Convex has no directories to create.
 
     def exists(self):
-        if self.key in {"", "prices", "fundamentals", "news", "models", "backtests", "paper_trades", "prediction_exports"}: return True
+        if self.key in {
+            "",
+            "prices",
+            "fundamentals",
+            "news",
+            "models",
+            "backtests",
+            "paper_trades",
+            "prediction_exports",
+        }:
+            return True
         return metadata(self.key) is not None
 
     def stat(self):
         value = metadata(self.key)
-        if value is None: raise FileNotFoundError(str(self))
-        return SimpleNamespace(st_mtime=value["modifiedAt"] / 1000, st_size=value["size"])
+        if value is None:
+            raise FileNotFoundError(str(self))
+        return SimpleNamespace(
+            st_mtime=value["modifiedAt"] / 1000, st_size=value["size"]
+        )
 
     def glob(self, pattern):
         prefix = self.key + "/" if self.key else ""
-        return [RemotePath(row["key"]) for row in list_datasets(prefix)
-                if "/" not in row["key"][len(prefix):] and fnmatch(row["key"][len(prefix):], pattern)]
+        return [
+            RemotePath(row["key"])
+            for row in list_datasets(prefix)
+            if "/" not in row["key"][len(prefix) :]
+            and fnmatch(row["key"][len(prefix) :], pattern)
+        ]
 
-    def read_bytes(self): return read_bytes(self.key)
+    def read_bytes(self):
+        return read_bytes(self.key)
 
     def write_bytes(self, content):
         write_bytes(self.key, content)
         return len(content)
 
-    def read_text(self, encoding="utf-8"): return read_bytes(self.key).decode(encoding)
+    def read_text(self, encoding="utf-8"):
+        return read_bytes(self.key).decode(encoding)
 
     def write_text(self, text, encoding="utf-8"):
         write_bytes(self.key, text.encode(encoding))
@@ -206,10 +283,12 @@ class RemotePath:
 
 def read_csv(path, **kwargs):
     from .history import since_start
+
     if isinstance(path, RemotePath):
         return since_start(pd.read_csv(StringIO(path.read_text()), **kwargs))
     # Explicit paths are used by fixture-based tests,
     # never as a fallback for a missing or unavailable cloud dataset.
+
     return since_start(pd.read_csv(path, **kwargs))
 
 

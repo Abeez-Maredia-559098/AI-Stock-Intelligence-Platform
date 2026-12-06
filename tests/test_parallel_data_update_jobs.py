@@ -12,6 +12,51 @@ class ParallelTests(unittest.TestCase):
         self.addCleanup(jobs.pool.shutdown,wait=True)
         return jobs,records
 
+    def test_saved_running_job_with_all_steps_done_is_completed(self):
+        saved = {
+            "status": "running", "ticker": "AAPL", "source": "news",
+            "total": 1, "completed": 1,
+            "steps": [{"ticker": "AAPL", "name": "news", "status": "completed",
+                       "checkedAt": "2026-12-05T12:00:00+00:00"}],
+        }
+        jobs = ParallelDataUpdateJobs(load=lambda owner: saved)
+        self.addCleanup(jobs.pool.shutdown)
+        result = jobs.snapshot("alice")
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(result["lastSuccess"]["at"], saved["steps"][0]["checkedAt"])
+        self.assertIsNone(result["etaSeconds"])
+
+    def test_controls_signal_workers_while_progress_save_is_blocked(self):
+        for action in ("pause", "stop"):
+            with self.subTest(action=action):
+                saving = threading.Event()
+                release = threading.Event()
+                jobs, records = self.make(lambda *args, **kwargs: SimpleNamespace(returncode=0))
+                def save(owner, snapshot):
+                    if snapshot["completed"] == 1 and not saving.is_set():
+                        saving.set()
+                        release.wait(3)
+                    records[owner] = snapshot
+
+                jobs.save = save
+                jobs.submit("alice", "AAPL", "all", "python", ".")
+                self.assertTrue(saving.wait(2))
+                control = threading.Thread(target=jobs.control, args=("alice", action))
+                control.start()
+                try:
+                    ready, stopped = jobs.signals["alice"]
+                    deadline = time.monotonic() + 1
+                    while time.monotonic() < deadline and not (stopped.is_set() if action == "stop" else not ready.is_set()):
+                        time.sleep(0.01)
+                    self.assertTrue(stopped.is_set() if action == "stop" else not ready.is_set())
+                finally:
+                    release.set()
+                    control.join(3)
+                    if action == "pause":
+                        jobs.control("alice", "stop")
+                    jobs.pool.shutdown(wait=True)
+                self.assertEqual(jobs.snapshot("alice")["status"], "stopped")
+
     def test_empty_incremental_plan_does_not_launch_imports(self):
         calls=[]
         jobs,records=self.make(lambda command,**kwargs:(calls.append(command) or SimpleNamespace(returncode=0)))

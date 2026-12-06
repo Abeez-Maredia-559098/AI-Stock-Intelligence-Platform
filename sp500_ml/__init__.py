@@ -15,6 +15,7 @@ Split into focused submodules for maintainability:
 Public names are re-exported here for backward compatibility with callers
 that do ``import sp500_ml`` / ``from sp500_ml import ...``.
 """
+
 from __future__ import annotations
 
 import pandas as pd
@@ -55,7 +56,13 @@ from .data import (
     list_tickers,
     update_data,
 )
-from .feature_names import FEATURES, FUNDAMENTAL_FEATURES, PRICE_FEATURES, SECTOR_FEATURES, VIX_FEATURES
+from .feature_names import (
+    FEATURES,
+    FUNDAMENTAL_FEATURES,
+    PRICE_FEATURES,
+    SECTOR_FEATURES,
+    VIX_FEATURES,
+)
 from .features import _available_features, _load_market_data, build_features
 from .fundamentals import (
     FUNDAMENTAL_CONCEPTS,
@@ -90,7 +97,13 @@ from .news import (
     _search_entity_context,
     fetch_news,
 )
-from .paper import _paper_ledger_path, _paper_summary, _settle_paper_rows, paper_status, paper_trade
+from .paper import (
+    _paper_ledger_path,
+    _paper_summary,
+    _settle_paper_rows,
+    paper_status,
+    paper_trade,
+)
 from .paths import (
     BACKTEST_DIR,
     DATA_DIR,
@@ -101,7 +114,12 @@ from .paths import (
     PREDICTIONS_PATH,
     ROOT,
 )
-from .training import _forecast_latest_close, _load_latest_prediction, predict, train_model
+from .training import (
+    _forecast_latest_close,
+    _load_latest_prediction,
+    predict,
+    train_model,
+)
 
 __all__ = [
     "ROOT",

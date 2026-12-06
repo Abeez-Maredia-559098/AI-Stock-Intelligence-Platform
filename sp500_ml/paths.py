@@ -1,4 +1,5 @@
 """Filesystem locations shared across the sp500_ml package."""
+
 from __future__ import annotations
 
 from pathlib import Path

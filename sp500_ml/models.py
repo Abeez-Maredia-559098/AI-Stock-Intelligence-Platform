@@ -1,4 +1,5 @@
 """Estimator factory and per-model artifact/prediction file paths."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -14,16 +15,38 @@ from .horizons import TARGET_HORIZONS
 from .data import _normalize_ticker
 from .paths import BACKTEST_DIR, MODEL_DIR, PREDICTIONS_PATH
 
+
 class ModelRetrainingRequired(RuntimeError):
     """A saved estimator predates the requested target or feature schema."""
 
 
 SINGLE_STOCK_MODEL_TYPES = ("hist_gradient_boosting", "ridge", "hybrid")
-MODEL_TYPES = (*SINGLE_STOCK_MODEL_TYPES, "peer_confirmed_ridge", "pooled_catboost", "self_learning_catboost")
+MODEL_TYPES = (
+    *SINGLE_STOCK_MODEL_TYPES,
+    "peer_confirmed_ridge",
+    "pooled_catboost",
+    "self_learning_catboost",
+)
 # Support multiple targets
-MODEL_TARGETS = {key: "next-session open-to-close return" if days == 1 else f"{days}-session forward open-to-close return" for key, days in TARGET_HORIZONS.items()}
-MODEL_TARGET_COLUMNS = {key: "next_open_to_close_return" if days == 1 else f"next_{days}d_open_to_close_return" for key, days in TARGET_HORIZONS.items()}
+
+MODEL_TARGETS = {
+    key: (
+        "next-session open-to-close return"
+        if days == 1
+        else f"{days}-session forward open-to-close return"
+    )
+    for key, days in TARGET_HORIZONS.items()
+}
+MODEL_TARGET_COLUMNS = {
+    key: (
+        "next_open_to_close_return"
+        if days == 1
+        else f"next_{days}d_open_to_close_return"
+    )
+    for key, days in TARGET_HORIZONS.items()
+}
 # Default target for backward compatibility
+
 MODEL_TARGET = MODEL_TARGETS["open_to_close"]
 MODEL_TARGET_COLUMN = MODEL_TARGET_COLUMNS["open_to_close"]
 
@@ -31,6 +54,7 @@ MODEL_TARGET_COLUMN = MODEL_TARGET_COLUMNS["open_to_close"]
 def _new_model(model_type: str = "hist_gradient_boosting", ridge_alpha: float = 10.0):
     if model_type == "hybrid":
         from .hybrid import HybridRegressor
+
         return HybridRegressor(ridge_alpha=ridge_alpha)
     if model_type == "ridge":
         return make_pipeline(
@@ -49,27 +73,36 @@ def _new_model(model_type: str = "hist_gradient_boosting", ridge_alpha: float = 
     )
 
 
-def _artifact_prefix(ticker: str, model_type: str, target_key: str = "open_to_close") -> str:
+def _artifact_prefix(
+    ticker: str, model_type: str, target_key: str = "open_to_close"
+) -> str:
     ticker = _normalize_ticker(ticker)
     if model_type == "self_learning_catboost":
         from .learning_dashboard import validate_selection
+
         validate_selection(ticker, target_key)
     if model_type == "pooled_catboost":
         from .catboost_dashboard import validate_selection
+
         validate_selection(ticker, target_key)
     if model_type == "peer_confirmed_ridge":
         from .peer_confirmed_ridge import validate_selection
+
         validate_selection(ticker, target_key)
     if model_type not in MODEL_TYPES:
         raise ValueError(f"Model must be one of: {', '.join(MODEL_TYPES)}")
     if target_key not in MODEL_TARGETS:
         raise ValueError(f"Target must be one of: {', '.join(MODEL_TARGETS.keys())}")
-    model_prefix = ticker if model_type == "hist_gradient_boosting" else f"{ticker}_{model_type}"
+    model_prefix = (
+        ticker if model_type == "hist_gradient_boosting" else f"{ticker}_{model_type}"
+    )
     target_suffix = f"_{target_key}"
     return f"{model_prefix}{target_suffix}"
 
 
-def _model_artifact_paths(ticker: str, model_type: str, target_key: str = "open_to_close") -> tuple[Path, Path, Path]:
+def _model_artifact_paths(
+    ticker: str, model_type: str, target_key: str = "open_to_close"
+) -> tuple[Path, Path, Path]:
     prefix = _artifact_prefix(ticker, model_type, target_key)
     generation = resolve_generation(MODEL_DIR, prefix)
     if generation is not None:

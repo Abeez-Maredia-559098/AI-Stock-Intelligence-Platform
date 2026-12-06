@@ -7,7 +7,9 @@ function hasConvexAudience(token: string) {
     const encoded = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
     const { aud } = JSON.parse(atob(encoded));
     return aud === "convex" || (Array.isArray(aud) && aud.includes("convex"));
-  } catch { return false; }
+  } catch {
+    return false;
+  }
 }
 
 export async function getConvexToken(getToken: GetToken, forceRefresh = false) {
@@ -23,9 +25,13 @@ export async function getConvexToken(getToken: GetToken, forceRefresh = false) {
   try {
     token = await getToken({ template: "convex", skipCache: true });
   } catch {
-    throw new Error("Clerk did not provide a Convex token. Check that its Convex integration is enabled, then sign out and sign in again.");
+    throw new Error(
+      "Clerk did not provide a Convex token. Check that its Convex integration is enabled, then sign out and sign in again.",
+    );
   }
   if (!token || !hasConvexAudience(token))
-    throw new Error("Clerk authentication needs a token with the Convex audience. Check the Convex integration settings.");
+    throw new Error(
+      "Clerk authentication needs a token with the Convex audience. Check the Convex integration settings.",
+    );
   return token;
 }

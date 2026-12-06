@@ -28,7 +28,7 @@ def run(tabs=False):
         temporary = Path(directory)
         bundle = temporary / "dist"
         front = ROOT / "frontend"
-        (temporary / "index.html").write_text('<html><div id="root"></div><script type="module" src="/main.tsx"></script></html>')
+        (temporary / "index.html").write_text('<html><head><meta charset="utf-8"></head><div id="root"></div><script type="module" src="/main.tsx"></script></html>')
         (temporary / "main.tsx").write_text('''import React from "react";
 import {createRoot} from "react-dom/client";
 import RiskPanel from "risk-panel";
@@ -314,28 +314,18 @@ await build({{
             assert not any(path.startswith(('/api/risk/news', '/api/risk/analysis')) for method, path in request_log)
             assert evaluate("document.body.innerText.includes('-50.0%')")
             assert evaluate("document.body.innerText.includes('Jan 4, 2020')")
-            assert evaluate("document.querySelectorAll('.risk-chart svg circle[role=button]').length === 2")
-            assert evaluate("document.querySelector('.risk-event-list button').getAttribute('aria-pressed') === 'true'")
-            assert evaluate("document.querySelectorAll('.risk-recovery-point').length === 2")
-            assert evaluate("document.querySelector('.risk-chart .risk-recovery-point').getAttribute('aria-label').includes('Jan 8, 2020')")
-            assert evaluate("Number(document.querySelector('.risk-chart .risk-recovery-point').getAttribute('cy')) === 25"), "Recovery marker must use the actual recovery close"
-            assert evaluate("document.querySelectorAll('.selected-decline-range').length === 2")
-            assert evaluate("document.querySelector('.risk-panel .risk-price-readout').innerText.includes('$900.00')")
-            evaluate("document.querySelector('.risk-price-inspector').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))")
-            wait_for("document.querySelector('.risk-panel .risk-price-readout').innerText.includes('$850.00')", "Keyboard price inspection")
-            evaluate("const target=document.querySelector('.risk-price-inspector'); const bounds=target.getBoundingClientRect(); target.dispatchEvent(new PointerEvent('pointerdown',{clientX:bounds.left+bounds.width*.6,clientY:bounds.top+20,pointerType:'touch',bubbles:true}))")
-            wait_for("document.querySelector('.risk-panel .risk-price-readout').innerText.includes('$450.00')", "Touch price inspection uses actual close")
-            previous_highlight = evaluate("document.querySelector('.risk-chart .selected-decline-line').getAttribute('points')")
+            assert evaluate("!!document.querySelector('.risk-panel .forecast-history .history-range-options')")
+            evaluate("document.querySelector('.risk-event-list button').click()")
+            wait_for("!!document.querySelector('.risk-event-price-detail')", "Selected decline chart")
+            assert evaluate("!!document.querySelector('.risk-panel .forecast-history').closest('[hidden]')")
+            assert evaluate("document.querySelector('.risk-event-price-detail .risk-recovery-point').getAttribute('aria-label').includes('Jan 8, 2020')")
             evaluate("document.querySelectorAll('.risk-event-list button')[1].click()")
-            wait_for("document.querySelectorAll('.risk-event-list button')[1].getAttribute('aria-pressed') === 'true'", "Select unrecovered decline")
-            assert evaluate("!document.querySelector('.risk-recovery-point')")
-            assert evaluate("document.querySelector('.risk-panel .risk-price-readout').innerText.includes('Jan 8, 2020')"), "Changing events resets the inspected price"
             assert evaluate("document.querySelector('.risk-event-legend').innerText.includes('Not recovered')")
-            assert evaluate("document.querySelector('.risk-chart .selected-decline-line').getAttribute('points')") != previous_highlight
-            evaluate("document.querySelector('.risk-chart circle[role=button]').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))")
-            wait_for("document.querySelectorAll('.risk-recovery-point').length === 2", "Keyboard selection restores recovery marker")
-            assert evaluate("!document.querySelector('.risk-market-details').open"), "Secondary chart is collapsed initially"
-            evaluate("document.querySelector('.risk-market-details summary').click()")
+            evaluate("Array.from(document.querySelectorAll('.risk-event-price-detail button')).find(b=>b.textContent.trim()==='Show full history').click()")
+            assert evaluate("!document.querySelector('.risk-event-price-detail')")
+            assert evaluate("!document.querySelector('.risk-panel .forecast-history').closest('[hidden]')")
+            assert evaluate("!document.querySelector('.risk-market-details:not(.risk-event-price-detail)').open"), "Secondary chart is collapsed initially"
+            evaluate("document.querySelector('.risk-market-details:not(.risk-event-price-detail) summary').click()")
             assert evaluate("document.querySelector('.risk-comparison table').innerText.includes('SPY')")
             assert evaluate("document.querySelectorAll('.risk-drawdown-chart polyline:not(.selected-decline-line)').length === 2")
             assert evaluate("document.querySelector('.risk-drawdown-chart svg').getAttribute('aria-label').includes('compared with SPY')")
@@ -358,7 +348,8 @@ await build({{
                 evaluate("document.querySelector('.rise-details summary').click()")
                 assert evaluate("document.querySelector('.anomaly-outcome').innerText.includes('historical only')")
                 assert evaluate("document.querySelector('.rise-details').innerText.includes('Price-spike baseline: 2 of 5')")
-                evaluate("document.querySelector('.spike-panel .risk-market-details summary').click()")
+                evaluate("document.querySelector('.spike-panel .risk-market-details:not(.risk-event-price-detail) summary').click()")
+                assert evaluate("!!document.querySelector('.spike-panel .forecast-history .history-range-options')")
                 previous_price = evaluate("document.querySelector('.spike-chart output').innerText")
                 evaluate("document.querySelector('.spike-chart svg').dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true}))")
                 wait_for("document.querySelector('.spike-chart svg').getAttribute('aria-valuenow') === '0'", "Accessible price inspection")
@@ -379,8 +370,8 @@ await build({{
                 evaluate("document.querySelector('#risk-view-declines').click()")
                 evaluate("document.querySelector('.risk-controls select').value='10'; document.querySelector('.risk-controls select').dispatchEvent(new Event('change',{bubbles:true}))")
                 wait_for("document.querySelector('.risk-controls select').value === '10' && !document.body.innerText.includes('Comparing historical prices')", "History selection")
-                wait_for("!!document.querySelector('.risk-market-details')", "Market comparison loaded")
-                evaluate("document.querySelector('.risk-market-details summary').click()")
+                wait_for("!!document.querySelector('.risk-market-details:not(.risk-event-price-detail)')", "Market comparison loaded")
+                evaluate("document.querySelector('.risk-market-details:not(.risk-event-price-detail) summary').click()")
                 wait_for("document.querySelector('.risk-comparison').innerText.includes('unavailable')", "Missing benchmark state")
                 assert evaluate("document.querySelectorAll('.risk-drawdown-chart polyline:not(.selected-decline-line)').length === 1")
                 evaluate("document.querySelector('#stock-tab-forecast').click()")

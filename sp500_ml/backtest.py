@@ -1,4 +1,5 @@
 """Walk-forward validation, holdout evaluation, and model comparisons."""
+
 from __future__ import annotations
 
 import json
@@ -13,7 +14,12 @@ from sklearn.model_selection import GridSearchCV, TimeSeriesSplit
 from sklearn.pipeline import Pipeline
 from sklearn.base import BaseEstimator, TransformerMixin
 
-from .data import _drop_incomplete_session, _normalize_ticker, _price_files, _ticker_file
+from .data import (
+    _drop_incomplete_session,
+    _normalize_ticker,
+    _price_files,
+    _ticker_file,
+)
 from .features import _available_features, _load_market_data, build_features
 from .fundamentals import _load_training_fundamentals
 from .models import (
@@ -29,6 +35,7 @@ from .paths import MODEL_DIR, ROOT
 
 FINAL_HOLDOUT_SESSIONS = 252
 # Purged CV gap (sessions between train and validation to prevent leakage)
+
 PURGE_GAP_SESSIONS = 5
 
 
@@ -37,6 +44,7 @@ class DataSufficiencyError(RuntimeError):
 
 
 # Anything outside this tuple is a real bug and must propagate from batch runs.
+
 _SKIPPABLE_ERRORS = (
     DataSufficiencyError,
     OSError,
@@ -47,23 +55,30 @@ _SKIPPABLE_ERRORS = (
 
 class VarianceFilter(BaseEstimator, TransformerMixin):
     """Filter features with insufficient variance for HistGradientBoosting."""
+
     def __init__(self, min_unique=2):
         self.min_unique = min_unique
         self.valid_features_ = None
 
     def fit(self, X, y=None):
-        if hasattr(X, 'columns'):
-            self.valid_features_ = X.columns[X.nunique(dropna=True) >= self.min_unique].tolist()
+        if hasattr(X, "columns"):
+            self.valid_features_ = X.columns[
+                X.nunique(dropna=True) >= self.min_unique
+            ].tolist()
         else:
             # numpy array
-            self.valid_features_ = [i for i in range(X.shape[1])
-                                   if len(np.unique(X[:, i][~np.isnan(X[:, i])])) >= self.min_unique]
+
+            self.valid_features_ = [
+                i
+                for i in range(X.shape[1])
+                if len(np.unique(X[:, i][~np.isnan(X[:, i])])) >= self.min_unique
+            ]
         return self
 
     def transform(self, X):
         if self.valid_features_ is None:
             return X
-        if hasattr(X, 'columns'):
+        if hasattr(X, "columns"):
             return X[self.valid_features_]
         return X[:, self.valid_features_]
 
@@ -85,7 +100,11 @@ def _fit_tuned_model(
             "Choose a shorter forecast period or collect more history."
         )
     if model_type == "hybrid":
-        model = _new_model(model_type, ridge_alpha).set_params(purge_gap=purge_gap).fit(X, y)
+        model = (
+            _new_model(model_type, ridge_alpha)
+            .set_params(purge_gap=purge_gap)
+            .fit(X, y)
+        )
         return model, {"ridge_alpha": ridge_alpha, **model.calibration_}
     parameter_grid = (
         {"ridge__alpha": sorted({0.1, 1.0, 10.0, 100.0, ridge_alpha})}
@@ -97,29 +116,38 @@ def _fit_tuned_model(
     )
 
     # Use pipeline with variance filter for HistGradientBoosting
+
     if model_type == "hist_gradient_boosting":
-        pipeline = Pipeline([
-            ("variance_filter", VarianceFilter(min_unique=2)),
-            ("model", _new_model(model_type, ridge_alpha)),
-        ])
+        pipeline = Pipeline(
+            [
+                ("variance_filter", VarianceFilter(min_unique=2)),
+                ("model", _new_model(model_type, ridge_alpha)),
+            ]
+        )
         # Adjust parameter grid for pipeline
+
         param_grid = {f"model__{k}": v for k, v in parameter_grid.items()}
     else:
         pipeline = _new_model(model_type, ridge_alpha)
         param_grid = parameter_grid
-
     search = GridSearchCV(
         pipeline,
         param_grid,
         scoring="neg_mean_absolute_error",
-        cv=TimeSeriesSplit(n_splits=2, gap=purge_gap, test_size=max(1, min(len(X) // 3, (len(X) - purge_gap - 40) // 2))),
+        cv=TimeSeriesSplit(
+            n_splits=2,
+            gap=purge_gap,
+            test_size=max(1, min(len(X) // 3, (len(X) - purge_gap - 40) // 2)),
+        ),
         n_jobs=1,
     )
     search.fit(X, y)
     return search.best_estimator_, search.best_params_
 
 
-def _wilson_interval(wins: int, trials: int, z_score: float = 1.959963984540054) -> list[float] | None:
+def _wilson_interval(
+    wins: int, trials: int, z_score: float = 1.959963984540054
+) -> list[float] | None:
     if trials == 0:
         return None
     rate = wins / trials
@@ -144,7 +172,9 @@ def _trade_results(
     target_column = MODEL_TARGET_COLUMNS[target_key]
     if target_column not in validation and target_key == "open_to_close":
         validation = validation.copy()
-        validation[target_column] = validation["next_close"] / validation["next_open"] - 1
+        validation[target_column] = (
+            validation["next_close"] / validation["next_open"] - 1
+        )
     valid = validation[target_column].notna() & validation["next_open"].notna()
     validation = validation.loc[valid]
     predicted_returns = predicted_returns[valid.to_numpy()]
@@ -154,9 +184,7 @@ def _trade_results(
         validation = validation.iloc[positions]
         predicted_returns = predicted_returns[positions]
     next_open = validation["next_open"].to_numpy()
-    exit_close = validation[
-        target_close_column(target_key)
-    ].to_numpy()
+    exit_close = validation[target_close_column(target_key)].to_numpy()
     cost = 2 * transaction_cost_bps / 10_000
     signal_edge_after_costs = predicted_returns - cost
     gross_returns = validation[target_column].to_numpy()
@@ -277,7 +305,9 @@ def _walk_forward_metrics(
 ) -> dict:
     """Purged walk-forward cross-validation with configurable gap."""
     if target_key not in MODEL_TARGET_COLUMNS:
-        raise ValueError(f"Target must be one of: {', '.join(MODEL_TARGET_COLUMNS.keys())}")
+        raise ValueError(
+            f"Target must be one of: {', '.join(MODEL_TARGET_COLUMNS.keys())}"
+        )
     purge_gap = max(purge_gap, purge_sessions(target_key))
     target_col = MODEL_TARGET_COLUMNS[target_key]
     target_name = MODEL_TARGETS[target_key]
@@ -286,9 +316,11 @@ def _walk_forward_metrics(
     labeled = features.dropna(subset=[target_col])
     dates = labeled.index.sort_values().unique()
     if len(dates) < 100:
-        raise DataSufficiencyError("Not enough history for purged walk-forward validation.")
-
+        raise DataSufficiencyError(
+            "Not enough history for purged walk-forward validation."
+        )
     # The first outer fold must also support an inner purged tuning split.
+
     minimum_training = purge_gap + 42
     if model_type == "hybrid":
         minimum_training = max(60, purge_gap + max(20, len(dates) // 5) + 40)
@@ -300,7 +332,9 @@ def _walk_forward_metrics(
             f"{purge_gap + minimum_training + n_splits} with the required "
             f"{purge_gap}-session gaps. Choose a shorter forecast period or collect more history."
         )
-    test_size = min(max(1, len(dates) // (n_splits * 3)), available_validation // n_splits)
+    test_size = min(
+        max(1, len(dates) // (n_splits * 3)), available_validation // n_splits
+    )
     splitter = TimeSeriesSplit(
         n_splits=n_splits,
         gap=purge_gap,
@@ -319,13 +353,11 @@ def _walk_forward_metrics(
 
         if len(train_dates) == 0 or len(val_dates) == 0:
             continue
-
         training = labeled.loc[train_dates]
         validation = labeled.loc[val_dates]
 
         if training.empty or validation.empty:
             continue
-
         model_features = _available_features(training)
         model, best_params = _fit_tuned_model(
             model_type,
@@ -338,6 +370,7 @@ def _walk_forward_metrics(
         actual_return = validation[target_col].to_numpy()
 
         # For trading metrics, we need next_open and next_close
+
         predicted_close = validation["next_open"].to_numpy() * (1 + predicted_return)
         actual_close = validation["next_close"].to_numpy()
         trade_metrics = _trade_metrics(
@@ -377,10 +410,10 @@ def _walk_forward_metrics(
         predicted_returns.extend(predicted_return)
         actual_returns.extend(actual_return)
         validation_parts.append(validation)
-
     if not fold_metrics:
-        raise DataSufficiencyError("Unable to construct non-empty purged walk-forward validation folds.")
-
+        raise DataSufficiencyError(
+            "Unable to construct non-empty purged walk-forward validation folds."
+        )
     actual = np.asarray(actual_returns)
     predicted = np.asarray(predicted_returns)
     validation_oos = pd.concat(validation_parts).sort_index()
@@ -392,15 +425,11 @@ def _walk_forward_metrics(
         "purge_gap_sessions": purge_gap,
         "validation_folds": fold_metrics,
         "validation_rows": int(len(actual)),
-        "mean_absolute_return_error": float(
-            mean_absolute_error(actual, predicted)
-        ),
+        "mean_absolute_return_error": float(mean_absolute_error(actual, predicted)),
         "zero_return_baseline_mean_absolute_return_error": float(
             np.mean(np.abs(actual))
         ),
-        "directional_accuracy": float(
-            np.mean(np.sign(predicted) == np.sign(actual))
-        ),
+        "directional_accuracy": float(np.mean(np.sign(predicted) == np.sign(actual))),
         "trading": _trade_metrics(
             predicted,
             validation_oos,
@@ -410,7 +439,9 @@ def _walk_forward_metrics(
         ),
     }
     if include_trade_log:
-        report["trade_log"] = _trade_results(predicted, validation_oos, entry_threshold, transaction_cost_bps, target_key)
+        report["trade_log"] = _trade_results(
+            predicted, validation_oos, entry_threshold, transaction_cost_bps, target_key
+        )
     return report
 
 
@@ -425,17 +456,22 @@ def _walk_forward_intraday_comparison(
     target_key: str = "open_to_close",
 ) -> dict:
     if target_key not in MODEL_TARGET_COLUMNS:
-        raise ValueError(f"Target must be one of: {', '.join(MODEL_TARGET_COLUMNS.keys())}")
+        raise ValueError(
+            f"Target must be one of: {', '.join(MODEL_TARGET_COLUMNS.keys())}"
+        )
     target_col = MODEL_TARGET_COLUMNS[target_key]
     target_name = MODEL_TARGETS[target_key]
 
     labeled = features.dropna(subset=["next_open", "next_close", target_col])
     dates = labeled.index.sort_values().unique()
     if len(dates) < 100:
-        raise DataSufficiencyError("Not enough development history for intraday model comparison.")
-
+        raise DataSufficiencyError(
+            "Not enough development history for intraday model comparison."
+        )
     test_size = max(1, len(dates) // 15)
-    splitter = TimeSeriesSplit(n_splits=5, gap=purge_sessions(target_key), test_size=test_size)
+    splitter = TimeSeriesSplit(
+        n_splits=5, gap=purge_sessions(target_key), test_size=test_size
+    )
     labeled_dates = labeled.index.sort_values().unique()
     candidates = MODEL_TYPES
     collected = {
@@ -449,7 +485,6 @@ def _walk_forward_intraday_comparison(
         validation = labeled.loc[labeled_dates[val_idx]]
         if training.empty or validation.empty:
             continue
-
         model_features = _available_features(training)
         actual_returns = validation[target_col]
         training_returns = training[target_col]
@@ -462,9 +497,7 @@ def _walk_forward_intraday_comparison(
                 training_returns,
                 purge_gap=purge_sessions(target_key),
             )
-            predicted_returns = np.asarray(
-                model.predict(validation[model_features])
-            )
+            predicted_returns = np.asarray(model.predict(validation[model_features]))
             fold_trading = _trade_metrics(
                 predicted_returns,
                 validation,
@@ -489,10 +522,10 @@ def _walk_forward_intraday_comparison(
                     "trading": fold_trading,
                 }
             )
-
     if not validation_parts:
-        raise DataSufficiencyError("Unable to construct intraday model comparison folds.")
-
+        raise DataSufficiencyError(
+            "Unable to construct intraday model comparison folds."
+        )
     validation_oos = pd.concat(validation_parts).sort_index()
     actual_oos = validation_oos[target_col]
     comparisons = {}
@@ -517,7 +550,6 @@ def _walk_forward_intraday_comparison(
                 target_key,
             ),
         }
-
     comparisons["zero_return_baseline"] = {
         "target_key": target_key,
         "target": target_name,
@@ -526,8 +558,11 @@ def _walk_forward_intraday_comparison(
         "directional_accuracy": None,
         "validation_folds": [],
         "trading": _trade_metrics(
-            np.zeros(len(actual_oos)), validation_oos,
-            0.0, transaction_cost_bps, target_key,
+            np.zeros(len(actual_oos)),
+            validation_oos,
+            0.0,
+            transaction_cost_bps,
+            target_key,
         ),
     }
     return comparisons
@@ -543,7 +578,9 @@ def _final_holdout_metrics(
     target_key: str = "open_to_close",
 ) -> tuple[dict, pd.DataFrame]:
     if target_key not in MODEL_TARGET_COLUMNS:
-        raise ValueError(f"Target must be one of: {', '.join(MODEL_TARGET_COLUMNS.keys())}")
+        raise ValueError(
+            f"Target must be one of: {', '.join(MODEL_TARGET_COLUMNS.keys())}"
+        )
     target_col = MODEL_TARGET_COLUMNS[target_key]
     target_name = MODEL_TARGETS[target_key]
     labeled = features.dropna(subset=[target_col])
@@ -551,7 +588,6 @@ def _final_holdout_metrics(
         raise DataSufficiencyError(
             f"Need more than {holdout_sessions + 100} labeled sessions for the final holdout."
         )
-
     holdout_dates = labeled.index[-holdout_sessions:]
     holdout_start = holdout_dates[0]
     target_end_column = target_date_column(target_key)
@@ -559,7 +595,6 @@ def _final_holdout_metrics(
     holdout = labeled.loc[labeled.index >= holdout_start]
     if development.empty or holdout.empty:
         raise RuntimeError("Unable to separate development history from final holdout.")
-
     model_features = _available_features(development)
     model, best_params = _fit_tuned_model(
         model_type,
@@ -601,7 +636,9 @@ def _final_holdout_metrics(
                 np.mean(np.abs(actual_return))
             ),
             "open_price_baseline_mae": (
-                float(mean_absolute_error(actual_close, holdout["next_open"].to_numpy()))
+                float(
+                    mean_absolute_error(actual_close, holdout["next_open"].to_numpy())
+                )
                 if target_key == "open_to_close"
                 else None
             ),
@@ -631,8 +668,9 @@ def compare_models(
         raise ValueError(f"Target must be one of: {', '.join(MODEL_TARGETS.keys())}")
     price_path = _ticker_file(ticker)
     if not price_path.exists():
-        raise RuntimeError(f"No local data for {ticker}. Run `python -m sp500_ml update` first.")
-
+        raise RuntimeError(
+            f"No local data for {ticker}. Run `python -m sp500_ml update` first."
+        )
     prices = read_csv(price_path, parse_dates=["Date"], index_col="Date")
     fundamentals, fundamentals_warning = _load_training_fundamentals(
         ticker, prices.index
@@ -641,8 +679,9 @@ def compare_models(
     target_col = MODEL_TARGET_COLUMNS[target_key]
     labeled = features.dropna(subset=[target_col])
     if len(labeled) <= FINAL_HOLDOUT_SESSIONS + 100:
-        raise RuntimeError("Not enough history for a development comparison and final holdout.")
-
+        raise RuntimeError(
+            "Not enough history for a development comparison and final holdout."
+        )
     holdout_start = labeled.index[-FINAL_HOLDOUT_SESSIONS]
     target_end_column = target_date_column(target_key)
     development = features.loc[features[target_end_column] < holdout_start]
@@ -689,7 +728,11 @@ def _summarize_universe_comparisons(per_ticker: dict[str, dict]) -> dict:
         total_wins = sum(result["wins"] for result in candidate_results)
         total_losses = sum(result["losses"] for result in candidate_results)
         error_values = [result["return_mae"] for result in candidate_results]
-        direction_values = [result["directional_accuracy"] for result in candidate_results if result["directional_accuracy"] is not None]
+        direction_values = [
+            result["directional_accuracy"]
+            for result in candidate_results
+            if result["directional_accuracy"] is not None
+        ]
         return_values = [result["net_return"] for result in candidate_results]
         summary[name] = {
             "tickers_compared": len(candidate_results),
@@ -706,7 +749,8 @@ def _summarize_universe_comparisons(per_ticker: dict[str, dict]) -> dict:
                 float(np.median(return_values)) if return_values else None
             ),
             "tickers_beating_zero_return_mae": sum(
-                result.get("beats_zero_return_mae", False) for result in candidate_results
+                result.get("beats_zero_return_mae", False)
+                for result in candidate_results
             ),
             "tickers_beating_always_long": sum(
                 result.get("beats_always_long", False) for result in candidate_results
@@ -715,9 +759,7 @@ def _summarize_universe_comparisons(per_ticker: dict[str, dict]) -> dict:
             "total_trades": int(total_trades),
             "wins": int(total_wins),
             "losses": int(total_losses),
-            "pooled_win_rate": (
-                total_wins / total_trades if total_trades else None
-            ),
+            "pooled_win_rate": (total_wins / total_trades if total_trades else None),
         }
     return summary
 
@@ -741,8 +783,9 @@ def compare_all_models(
             raise ValueError("Ticker limit must be positive.")
         tickers = tickers[:limit]
     if not tickers:
-        raise RuntimeError("No local ticker prices found. Run `python -m sp500_ml update` first.")
-
+        raise RuntimeError(
+            "No local ticker prices found. Run `python -m sp500_ml update` first."
+        )
     market = _load_market_data()
     per_ticker = {}
     skipped = {}
@@ -756,8 +799,9 @@ def compare_all_models(
             features = build_features(prices, market)
             labeled = features.dropna(subset=["next_open", "next_close"])
             if len(labeled) <= FINAL_HOLDOUT_SESSIONS + 100:
-                raise DataSufficiencyError("Not enough history before the final holdout.")
-
+                raise DataSufficiencyError(
+                    "Not enough history before the final holdout."
+                )
             holdout_start = labeled.index[-FINAL_HOLDOUT_SESSIONS]
             development = features.loc[features["next_date"] < holdout_start]
             results = _walk_forward_intraday_comparison(
@@ -778,17 +822,24 @@ def compare_all_models(
                         "losses": result["trading"]["losses"],
                         "win_rate": result["trading"]["win_rate"],
                         "net_return": result["trading"]["cumulative_return"],
-                        "zero_return_baseline_mae": results["zero_return_baseline"]["mean_absolute_return_error"],
-                        "beats_zero_return_mae": result["mean_absolute_return_error"] < results["zero_return_baseline"]["mean_absolute_return_error"],
-                        "always_long_net_return": result["trading"]["baselines"]["always_long"]["cumulative_return"],
-                        "beats_always_long": result["trading"]["cumulative_return"] > result["trading"]["baselines"]["always_long"]["cumulative_return"],
+                        "zero_return_baseline_mae": results["zero_return_baseline"][
+                            "mean_absolute_return_error"
+                        ],
+                        "beats_zero_return_mae": result["mean_absolute_return_error"]
+                        < results["zero_return_baseline"]["mean_absolute_return_error"],
+                        "always_long_net_return": result["trading"]["baselines"][
+                            "always_long"
+                        ]["cumulative_return"],
+                        "beats_always_long": result["trading"]["cumulative_return"]
+                        > result["trading"]["baselines"]["always_long"][
+                            "cumulative_return"
+                        ],
                     }
                     for name, result in results.items()
                 },
             }
         except _SKIPPABLE_ERRORS as error:
             skipped[ticker] = f"{type(error).__name__}: {error}"
-
     if not per_ticker:
         raise RuntimeError("No tickers had sufficient history for a comparison.")
     report = {
@@ -853,7 +904,9 @@ def _load_saved_holdout(metrics_path: Path, old_metrics: dict) -> dict:
     holdout_path = _holdout_report_path(metrics_path)
     if holdout_path.exists():
         return json.loads(holdout_path.read_text(encoding="utf-8"))
-    raise DataSufficiencyError(f"No final holdout report found for {metrics_path.name}.")
+    raise DataSufficiencyError(
+        f"No final holdout report found for {metrics_path.name}."
+    )
 
 
 def reassess_saved_models() -> dict:
@@ -871,9 +924,7 @@ def reassess_saved_models() -> dict:
             )
             ticker = old_metrics.get("ticker") or stem.removesuffix("_ridge")
             prices = _drop_incomplete_session(
-                read_csv(
-                    _ticker_file(ticker), parse_dates=["Date"], index_col="Date"
-                )
+                read_csv(_ticker_file(ticker), parse_dates=["Date"], index_col="Date")
             )
             fundamentals = None
             if old_metrics.get("fundamentals_included"):
@@ -889,9 +940,7 @@ def reassess_saved_models() -> dict:
             old_holdout = _load_saved_holdout(metrics_path, old_metrics)
             old_holdout_end = old_holdout.get("period_end")
             if old_holdout_end:
-                features = features.loc[
-                    features.index <= pd.Timestamp(old_holdout_end)
-                ]
+                features = features.loc[features.index <= pd.Timestamp(old_holdout_end)]
             labeled = features.dropna(subset=[MODEL_TARGET_COLUMN])
             holdout_start = labeled.index[-FINAL_HOLDOUT_SESSIONS]
             development = features.loc[features["next_date"] < holdout_start]
@@ -921,21 +970,26 @@ def reassess_saved_models() -> dict:
                 ("development", old_development, new_development),
                 ("final_holdout", old_holdout, new_holdout),
             ):
-                old_snapshot = _metric_snapshot(old_values, "mean_absolute_return_error")
-                new_snapshot = _metric_snapshot(new_values, "mean_absolute_return_error")
+                old_snapshot = _metric_snapshot(
+                    old_values, "mean_absolute_return_error"
+                )
+                new_snapshot = _metric_snapshot(
+                    new_values, "mean_absolute_return_error"
+                )
                 comparisons[period] = {
                     "old": old_snapshot,
                     "reassessed": new_snapshot,
                     "delta": _metric_deltas(old_snapshot, new_snapshot),
                 }
             results[f"{ticker}:{model_type}:{stem}"] = {
-                "old_target": old_metrics.get("target", "next-session close-to-close return"),
+                "old_target": old_metrics.get(
+                    "target", "next-session close-to-close return"
+                ),
                 "reassessed_target": MODEL_TARGET,
                 **comparisons,
             }
         except Exception as error:
             skipped[metrics_path.name] = f"{type(error).__name__}: {error}"
-
     report = {
         "signal_decision": f"{MODEL_TARGET} prediction less round-trip costs, determined at signal close; no next-open value is used to decide entry",
         "old_metrics_note": "Previous metrics trained on close-to-close returns and used next-open information to choose entries. They are not like-for-like with the new open-to-close target and may be optimistic.",
@@ -947,7 +1001,11 @@ def reassess_saved_models() -> dict:
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
     report_path = MODEL_DIR / "methodology_reassessment.json"
     report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print(json.dumps({key: value for key, value in report.items() if key != "results"}, indent=2))
+    print(
+        json.dumps(
+            {key: value for key, value in report.items() if key != "results"}, indent=2
+        )
+    )
     print(f"Saved methodology reassessment to {report_path.relative_to(ROOT)}")
     return report
 
@@ -969,13 +1027,9 @@ def ablate_fundamental_features() -> dict:
             )
             ticker = old_metrics.get("ticker") or stem.removesuffix("_ridge")
             prices = _drop_incomplete_session(
-                read_csv(
-                    _ticker_file(ticker), parse_dates=["Date"], index_col="Date"
-                )
+                read_csv(_ticker_file(ticker), parse_dates=["Date"], index_col="Date")
             )
-            fundamentals, warning = _load_training_fundamentals(
-                ticker, prices.index
-            )
+            fundamentals, warning = _load_training_fundamentals(ticker, prices.index)
             if fundamentals is None:
                 raise DataSufficiencyError(
                     "Cannot compare fundamental features without a current SEC cache."
@@ -1014,9 +1068,13 @@ def ablate_fundamental_features() -> dict:
             )
             results[f"{ticker}:{model_type}"] = {
                 "target": MODEL_TARGET,
-                "development_through": features_with_fundamentals.index.max().date().isoformat(),
+                "development_through": features_with_fundamentals.index.max()
+                .date()
+                .isoformat(),
                 "fundamentals_warning": warning,
-                "price_only": _metric_snapshot(price_only, "mean_absolute_return_error"),
+                "price_only": _metric_snapshot(
+                    price_only, "mean_absolute_return_error"
+                ),
                 "growth_and_ratios": _metric_snapshot(
                     with_fundamentals, "mean_absolute_return_error"
                 ),
@@ -1027,7 +1085,6 @@ def ablate_fundamental_features() -> dict:
             }
         except _SKIPPABLE_ERRORS as error:
             skipped[metrics_path.name] = f"{type(error).__name__}: {error}"
-
     report = {
         "target": MODEL_TARGET,
         "final_holdout_used": False,
@@ -1043,7 +1100,11 @@ def ablate_fundamental_features() -> dict:
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
     report_path = MODEL_DIR / "fundamental_feature_ablation.json"
     report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print(json.dumps({key: value for key, value in report.items() if key != "results"}, indent=2))
+    print(
+        json.dumps(
+            {key: value for key, value in report.items() if key != "results"}, indent=2
+        )
+    )
     print(f"Saved feature ablation to {report_path.relative_to(ROOT)}")
     return report
 

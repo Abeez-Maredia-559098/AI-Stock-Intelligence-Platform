@@ -1,0 +1,170 @@
+{
+  "notebook": "Stock_Intelligence_Professor_Walkthrough.ipynb",
+  "code_cells_passed": 26,
+  "screenshots": 9,
+  "versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1",
+    "catboost": "1.2.10",
+    "matplotlib": "3.11.2"
+  },
+  "cells": [
+    {
+      "cell": 7,
+      "status": "passed",
+      "seconds": 0.016,
+      "output": "Screenshot embedded; display it in Colab.\n"
+    },
+    {
+      "cell": 10,
+      "status": "passed",
+      "seconds": 0.0,
+      "output": "Actual return (%): 3.0\nPrediction error (percentage points): 1.0\n"
+    },
+    {
+      "cell": 13,
+      "status": "passed",
+      "seconds": 1.468,
+      "output": "Log return: 0.04879016416943204\nIntraday return: 0.020000000000000018\nDaily range: 0.049019607843137254\n"
+    },
+    {
+      "cell": 16,
+      "status": "passed",
+      "seconds": 0.032,
+      "output": "Training rows: 1200\nCalibration rows: 360\nTest rows: 600\n"
+    },
+    {
+      "cell": 19,
+      "status": "passed",
+      "seconds": 1.593,
+      "output": "First pretend-data prediction (%): -0.03\nHand calculation (%): 0.5\n"
+    },
+    {
+      "cell": 22,
+      "status": "passed",
+      "seconds": 0.282,
+      "output": "Hand-worked new prediction (%): 0.19\n"
+    },
+    {
+      "cell": 25,
+      "status": "passed",
+      "seconds": 0.0,
+      "output": "Chosen Ridge share: 0.6000000000000001\nChosen boosting share: 0.3999999999999999\nHand-worked blend (%): 0.1\n"
+    },
+    {
+      "cell": 28,
+      "status": "passed",
+      "seconds": 0.437,
+      "output": "Bias correction (percentage points): 0.0712\n"
+    },
+    {
+      "cell": 31,
+      "status": "passed",
+      "seconds": 0.406,
+      "output": "First blended up probability: 0.5211\nThis is not a predicted percentage return.\n"
+    },
+    {
+      "cell": 34,
+      "status": "passed",
+      "seconds": 0.0,
+      "output": "Reference return (%): 0.05725000000000001\nOpposite-direction support: 0.6925\nReverse? True\nFinal return (%): -0.3435\n"
+    },
+    {
+      "cell": 37,
+      "status": "passed",
+      "seconds": 0.016,
+      "output": "Example 1 flipped: True final return (%): -0.6\nExample 2 flipped: True final return (%): 0.6\n"
+    },
+    {
+      "cell": 41,
+      "status": "passed",
+      "seconds": 0.0,
+      "output": "Active scores: {'correct': 3, 'mae': 0.00725}\nCandidate scores: {'correct': 4, 'mae': 0.00575}\nPromote candidate? True\nOnly four teaching rows: not enough for the real 20-session learning gate.\n"
+    },
+    {
+      "cell": 44,
+      "status": "passed",
+      "seconds": 0.016,
+      "output": "Hand-worked MAE: 1.0 percentage points\n     Model (PRETEND DATA ONLY)  MAE (pp)  Direction (%)\n Ridge/boosting teaching blend  0.644162      63.000000\n                         Ridge  0.644718      63.333333\n           Raw pooled CatBoost  0.660724      59.333333\nBias-corrected pooled CatBoost  0.660806      60.166667\n            Histogram boosting  0.661492      61.166667\n          Zero-return baseline  0.698159            NaN\nClassifier direction accuracy on pretend data: 62.5\nNo classifier return MAE is calculated without a return-size rule.\n"
+    },
+    {
+      "cell": 46,
+      "status": "passed",
+      "seconds": 0.0,
+      "output": "Screenshot embedded; display it in Colab.\n"
+    },
+    {
+      "cell": 49,
+      "status": "passed",
+      "seconds": 0.0,
+      "output": "Visible change (%): 12.0\nDisplay color: green\n"
+    },
+    {
+      "cell": 52,
+      "status": "passed",
+      "seconds": 0.015,
+      "output": "Conflicting evidence: Neutral\nPASS: conflict, missing evidence and agreement\n"
+    },
+    {
+      "cell": 55,
+      "status": "passed",
+      "seconds": 0.0,
+      "output": "Screenshot embedded; display it in Colab.\n"
+    },
+    {
+      "cell": 58,
+      "status": "passed",
+      "seconds": 0.141,
+      "output": "Maximum drawdown (%): 20.0\nAnnualized volatility (%): 228.0\nTail loss (%): 20.0\nThis tiny example is too short for a real investment-risk score.\n"
+    },
+    {
+      "cell": 60,
+      "status": "passed",
+      "seconds": 0.0,
+      "output": "Screenshot embedded; display it in Colab.\n"
+    },
+    {
+      "cell": 63,
+      "status": "passed",
+      "seconds": 0.015,
+      "output": "stock  shares  average  close   cost  value  profit_loss  return_percent  weight_percent\n AAPL    10.0    100.0  120.0 1000.0 1200.0        200.0            20.0       57.142857\n  JNJ     5.0    200.0  180.0 1000.0  900.0       -100.0           -10.0       42.857143\nTotal value: 2100.0\nTotal profit/loss: 100.0\nEffective holdings: 1.96\n"
+    },
+    {
+      "cell": 65,
+      "status": "passed",
+      "seconds": 0.0,
+      "output": "Screenshot embedded; display it in Colab.\n"
+    },
+    {
+      "cell": 67,
+      "status": "passed",
+      "seconds": 0.0,
+      "output": "Screenshot embedded; display it in Colab.\n"
+    },
+    {
+      "cell": 70,
+      "status": "passed",
+      "seconds": 0.016,
+      "output": "Shares after buying: 12\nNew average cost: 103.33\nShares after selling: 9\nRealized profit before fees/taxes: 80.0\n"
+    },
+    {
+      "cell": 72,
+      "status": "passed",
+      "seconds": 0.0,
+      "output": "Screenshot embedded; display it in Colab.\n"
+    },
+    {
+      "cell": 76,
+      "status": "passed",
+      "seconds": 0.016,
+      "output": "Screenshot embedded; display it in Colab.\n"
+    },
+    {
+      "cell": 79,
+      "status": "passed",
+      "seconds": 0.0,
+      "output": "Screenshot embedded; display it in Colab.\n"
+    }
+  ]
+}

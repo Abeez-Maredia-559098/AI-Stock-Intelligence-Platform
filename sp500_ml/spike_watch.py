@@ -1,4 +1,5 @@
 """Refresh -> completed prices -> shared rule -> confirmed Convex snapshot."""
+
 import hashlib
 import json
 import os
@@ -23,18 +24,38 @@ def save_snapshot(record):
         raise RuntimeError("Convex watch storage is not configured.")
     url = secure_service_url(os.environ["CONVEX_URL"])
     parsed = urlparse(url)
-    if parsed.scheme != "https" and not (parsed.scheme == "http" and parsed.hostname in {"localhost", "127.0.0.1", "::1"}):
+    if parsed.scheme != "https" and not (
+        parsed.scheme == "http" and parsed.hostname in {"localhost", "127.0.0.1", "::1"}
+    ):
         raise ValueError("CONVEX_URL must use HTTPS")
     try:
-        response = requests.post(url + "/api/mutation", json={"path": "spikeWatch:save", "format": "json",
-            "args": {"secret": os.environ["PREDICTION_STORE_SECRET"], "record": record}}, timeout=30, allow_redirects=False)
+        response = requests.post(
+            url + "/api/mutation",
+            json={
+                "path": "spikeWatch:save",
+                "format": "json",
+                "args": {
+                    "secret": os.environ["PREDICTION_STORE_SECRET"],
+                    "record": record,
+                },
+            },
+            timeout=30,
+            allow_redirects=False,
+        )
         reject_service_redirect(response)
         payload = response.json()
-        if not isinstance(payload, dict) or payload.get("status") != "success" or not isinstance(payload.get("value"), dict) or not payload["value"].get("id"):
+        if (
+            not isinstance(payload, dict)
+            or payload.get("status") != "success"
+            or not isinstance(payload.get("value"), dict)
+            or not payload["value"].get("id")
+        ):
             raise ValueError("Unconfirmed snapshot")
         return payload["value"]["id"]
     except (requests.RequestException, ValueError, KeyError):
-        raise RuntimeError("Convex did not confirm the watch snapshot. No current warning was published.") from None
+        raise RuntimeError(
+            "Convex did not confirm the watch snapshot. No current warning was published."
+        ) from None
 
 
 def run_watch(ticker):
@@ -42,16 +63,37 @@ def run_watch(ticker):
     refresh_search_prices(ticker, include_market_inputs=False)
     now = utc_now()
     expected = latest_completed_session(now)
-    prices = prepare_prices(read_csv(_ticker_file(ticker), parse_dates=["Date"], index_col="Date"))
+    prices = prepare_prices(
+        read_csv(_ticker_file(ticker), parse_dates=["Date"], index_col="Date")
+    )
     prices = prices.loc[prices.index <= expected]
     result = evaluate_checklist(prices, now=now, expected_session=expected)
-    result["insiderEvidence"] = collect_insider_evidence(ticker, result["asOf"], now.isoformat())
+    result["insiderEvidence"] = collect_insider_evidence(
+        ticker, result["asOf"], now.isoformat()
+    )
     insider = next(check for check in result["checks"] if check["id"] == "insiders")
-    insider.update(source="API Ninjas / SEC EDGAR", rule="Observed purchases; excluded from alert decisions pending validation")
+    insider.update(
+        source="API Ninjas / SEC EDGAR",
+        rule="Observed purchases; excluded from alert decisions pending validation",
+    )
     fingerprint = hashlib.sha256(prices.to_csv(index=True).encode()).hexdigest()
-    evidence_fingerprint = hashlib.sha256(json.dumps({key: value for key, value in result["insiderEvidence"].items() if key != "retrievedAt"}, sort_keys=True).encode()).hexdigest()
-    record = {**result, "ticker": ticker, "evaluatedAt": now.isoformat(), "priceFingerprint": fingerprint,
-              "evidenceFingerprint": evidence_fingerprint,
-              "key": f"{ticker}:{result['expectedSession']}:{result['ruleVersion']}:{fingerprint}:{evidence_fingerprint}"}
+    evidence_fingerprint = hashlib.sha256(
+        json.dumps(
+            {
+                key: value
+                for key, value in result["insiderEvidence"].items()
+                if key != "retrievedAt"
+            },
+            sort_keys=True,
+        ).encode()
+    ).hexdigest()
+    record = {
+        **result,
+        "ticker": ticker,
+        "evaluatedAt": now.isoformat(),
+        "priceFingerprint": fingerprint,
+        "evidenceFingerprint": evidence_fingerprint,
+        "key": f"{ticker}:{result['expectedSession']}:{result['ruleVersion']}:{fingerprint}:{evidence_fingerprint}",
+    }
     record_id = save_snapshot(record)
     return {**record, "saved": True, "recordId": record_id}

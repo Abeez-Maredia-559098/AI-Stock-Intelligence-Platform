@@ -144,6 +144,18 @@ class JobsTests(unittest.TestCase):
                 self.assertEqual(jobs.snapshot('alice')['completed'],3)
                 self.assertEqual(jobs.snapshot('alice')['id'],'saved-job')
 
+    def test_controls_apply_to_saved_job_without_a_live_worker(self):
+        for action, status in [("pause", "paused"), ("stop", "stopped")]:
+            with self.subTest(action=action):
+                calls = []
+                jobs, records = self.make(lambda *args, **kwargs: calls.append(args),
+                                          {"alice": self.checkpoint_record()})
+                result = jobs.control("alice", action)
+                self.assertEqual(result["status"], status)
+                self.assertEqual(records["alice"]["status"], status)
+                self.assertEqual(result["completed"], 1)
+                self.assertEqual(calls, [])
+
     def test_paused_checkpoint_stays_paused_after_restart(self):
         calls=[]
         saved={'alice':self.checkpoint_record('paused')}

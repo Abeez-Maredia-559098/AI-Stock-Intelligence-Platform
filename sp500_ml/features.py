@@ -1,4 +1,5 @@
 """Point-in-time feature engineering for stock and market data."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -27,9 +28,11 @@ __all__ = [
     "_load_market_data",
 ]
 
+
 def _load_sector_data() -> pd.DataFrame:
     """Load sector ETF returns aligned to trading sessions."""
     from .paths import DATA_DIR
+
     def load_sector(etf):
         path = DATA_DIR / f"{etf}.csv"
         if path.exists():
@@ -37,11 +40,18 @@ def _load_sector_data() -> pd.DataFrame:
             df.index = pd.to_datetime(df.index, utc=True).tz_convert(None).normalize()
             return etf, df["Close"].astype(float)
         return etf, None
+
     # Each cloud dataset is independent. Preserve stable ETF order and propagate
     # failures rather than silently turning a failed download into missing input.
     with ThreadPoolExecutor(max_workers=6, thread_name_prefix="sector-inputs") as pool:
-        futures = [pool.submit(copy_context().run, load_sector, etf) for etf in SECTOR_ETFS]
-        sector_data = {etf: close for etf, close in (future.result() for future in futures) if close is not None}
+        futures = [
+            pool.submit(copy_context().run, load_sector, etf) for etf in SECTOR_ETFS
+        ]
+        sector_data = {
+            etf: close
+            for etf, close in (future.result() for future in futures)
+            if close is not None
+        }
     if not sector_data:
         return pd.DataFrame()
     combined = pd.concat(sector_data, axis=1)
@@ -52,6 +62,7 @@ def _load_sector_data() -> pd.DataFrame:
 def _load_vix_data() -> pd.Series:
     """Load VIX level data."""
     from .paths import DATA_DIR
+
     path = DATA_DIR / f"{VIX_TICKER}.csv"
     if not path.exists():
         return pd.Series(dtype=float)
@@ -178,9 +189,13 @@ def build_features(
     for days in TARGET_HORIZONS.values():
         if days <= 5:
             continue
-        features[f"next_{days}d_date"] = pd.Series(prices.index, index=prices.index).shift(-days)
+        features[f"next_{days}d_date"] = pd.Series(
+            prices.index, index=prices.index
+        ).shift(-days)
         features[f"next_{days}d_close"] = close.shift(-days)
-        features[f"next_{days}d_open_to_close_return"] = close.shift(-days) / features["next_open"] - 1
+        features[f"next_{days}d_open_to_close_return"] = (
+            close.shift(-days) / features["next_open"] - 1
+        )
     dates = [prices.index.max(), market.index.max()]
     dates.extend(sector_data[column].last_valid_index() for column in sector_data)
     if not vix_data.empty:
@@ -206,12 +221,7 @@ def _available_features(features: pd.DataFrame) -> list[str]:
 def _load_market_data() -> pd.DataFrame:
     market_path = _ticker_file("SPY")
     if not market_path.exists():
-        raise RuntimeError("SPY market data is missing. Run `python -m sp500_ml update` first.")
+        raise RuntimeError(
+            "SPY market data is missing. Run `python -m sp500_ml update` first."
+        )
     return read_csv(market_path, parse_dates=["Date"], index_col="Date")
-
-
-
-
-
-
-
