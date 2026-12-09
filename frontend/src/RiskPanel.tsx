@@ -113,9 +113,10 @@ export default function RiskPanel({
     );
   }
 
-  const [years, setYears] = useState(5);
+  const [years, setYears] = useState(0);
 
-  const [threshold, setThreshold] = useState(0.2);
+  const [declineSize, setDeclineSize] = useState(0.2);
+  const threshold = declineSize || 0.05;
 
   const [selected, setSelected] = useState<string | null>(null);
 
@@ -134,7 +135,7 @@ export default function RiskPanel({
     error?: string;
   } | null>(null);
 
-  const key = `${ticker}:${years}:${threshold}:${retry}`;
+  const key = `${ticker}:${years}:${declineSize}:${retry}`;
 
   const risk = riskResult?.key === key ? riskResult.data : undefined;
 
@@ -144,7 +145,7 @@ export default function RiskPanel({
     const controller = new AbortController();
 
     apiFetch(
-      `/api/risk?ticker=${encodeURIComponent(ticker)}&years=${years}&threshold=${threshold}`,
+      `/api/risk?ticker=${encodeURIComponent(ticker)}&years=${years}&threshold=${threshold}${declineSize !== 0 && threshold < 0.2 ? "&upper=" + (threshold === 0.05 ? 0.1 : 0.2) : ""}`,
       { signal: controller.signal },
     )
       .then(stockResponse)
@@ -166,7 +167,7 @@ export default function RiskPanel({
       });
 
     return () => controller.abort();
-  }, [apiFetch, ticker, years, threshold, key]);
+  }, [apiFetch, ticker, years, threshold, declineSize, key]);
 
   const event =
     risk?.events.find((item) => item.startDate === selected) ?? risk?.events[0];
@@ -323,20 +324,22 @@ export default function RiskPanel({
             <option value={3}>3 years</option>
             <option value={5}>5 years</option>
             <option value={10}>10 years</option>
-            <option value={0}>All available</option>
+            <option value={0}>All</option>
           </select>
         </label>
 
         <label>
-          Min. decline{" "}
+          Decline size{" "}
           <select
-            value={threshold}
+            value={declineSize}
             onChange={(e) => {
-              setThreshold(Number(e.target.value));
+              setDeclineSize(Number(e.target.value));
               setSelected(null);
             }}
           >
-            <option value={0.1}>10% or more</option>
+            <option value={0}>All</option>
+            <option value={0.05}>5% to 10%</option>
+            <option value={0.1}>10% to 20%</option>
             <option value={0.2}>20% or more</option>
             <option value={0.3}>30% or more</option>
           </select>
@@ -636,7 +639,7 @@ export default function RiskPanel({
 
           {risk.events.length === 0 ? (
             <p>
-              No declines of {pct(threshold)} or more in this history window.
+              No declines in this range for the selected history window.
             </p>
           ) : (
             <>

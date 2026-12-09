@@ -844,53 +844,64 @@ export default function ForecastHistory({
         <div className="chart-info-popup-heading">
           <strong>Chart information</strong>
         </div>
-        <p>
-          Date filters end at the latest saved close. 1D shows one
-          trading-session interval and 5D shows five, where available; these are
-          daily closing prices, not intraday data. Other filters use calendar
-          ranges, and Max shows all saved history. Custom lets you choose
-          inclusive start and end dates; only saved trading-day closes within
-          those dates are shown. Price change is (last displayed closing price ÷
-          first displayed closing price − 1) × 100. It excludes dividends and
-          costs and needs at least two saved prices.
-        </p>
-        <p>
-          The line shows this stock's saved historical closing prices. Moving
-          left to right moves forward in time; higher on the chart means a
-          higher price.
-        </p>
-        <p>
-          <b>Highest price</b> is the highest saved closing price in the
-          displayed date range. <b>Lowest price</b> is the lowest saved closing
-          price in that range. These labels also mark the upper and lower limits
-          of the chart's price scale. They are not predicted prices or intraday
-          highs and lows.
-        </p>
-        <p>
-          The dates below the chart show the beginning and end of the displayed
-          history. Each incident has a checkbox beside its label. Uncheck it to
-          hide its lines and brace. Its label turns grey and stays in place.
-          Each incident has a label above the plot. Incidents spanning a period
-          show their start and end dates together, linked by a curly brace
-          spanning both dotted boundaries. Single-day incidents show one date.
-          Data status updates official Federal Reserve archives, UN/WHO/ECB
-          published reports and worldwide USGS magnitude 7+ earthquakes. Report
-          dates are publication dates; earthquake dates are event origin dates.
-          Up to six discovered international reports and announcements are
-          displayed in the selected range; curated periods remain available.
-          Announcement dates are not inferred price-impact periods. Clipped
-          dates are labelled as visible boundaries.
-        </p>
-        <p>
-          Follow the dotted guide from an incident label to its date or date
-          range.
-        </p>
-        <p className="risk-caption">
-          Hover an incident name or brace to highlight that incident. Move away
-          to show all incidents normally. Hover or tap the price chart to
-          inspect a date and its saved closing price. Use arrow keys to move
-          between prices.
-        </p>
+        <div className="forecast-help-diagram">
+          <svg className="metric-picture" viewBox="0 0 328 170" role="img"
+            aria-label="Example chart. The first close is $100, the lowest close is $95, the highest close is $110, and the last close is $105. Time moves from left to right.">
+            <rect width="328" height="170" rx="12" className="metric-picture-background" />
+            <g fill="currentColor" className="metric-picture-caption">
+              <text x="16" y="26">Highest close $110</text>
+              <text x="16" y="120">Lowest close $95</text>
+              <text x="36" y="151">First date</text>
+              <text x="292" y="151" textAnchor="end">Last date</text>
+              <text x="164" y="151" textAnchor="middle">Time →</text>
+              <text x="36" y="72" textAnchor="middle">$100</text>
+              <text x="292" y="55" textAnchor="middle">$105</text>
+            </g>
+            <path d="M16 34H312 M16 128H312" stroke="currentColor" opacity=".2" />
+            <path d="M36 88 126 128 226 34 292 65" fill="none" stroke="currentColor" strokeWidth="2" />
+            <g fill="currentColor">
+              <circle cx="36" cy="88" r="3" /><circle cx="126" cy="128" r="3" />
+              <circle cx="226" cy="34" r="3" /><circle cx="292" cy="65" r="3" />
+            </g>
+          </svg>
+          <p>Higher points mean higher saved closing prices. The top and bottom labels show the highest and lowest closes in the displayed range.</p>
+          <div className="forecast-help-flow">
+            <span>First close<br /><strong>$100</strong></span>
+            <span aria-hidden="true">→</span>
+            <span>Last close<br /><strong>$105</strong></span>
+            <span aria-hidden="true">→</span>
+            <span>Price change<br /><strong>+5%</strong></span>
+          </div>
+          <p>(Last close ÷ first close − 1) × 100. This needs two saved closes and excludes dividends and trading costs.</p>
+          <div className="forecast-model-examples">
+            <details>
+              <summary>How the date buttons work</summary>
+              <div className="forecast-help-flow">
+                <span><strong>1D / 5D</strong><br />1 or 5 close-to-close intervals</span>
+                <span><strong>Max</strong><br />All saved closes</span>
+                <span><strong>Custom</strong><br />Choose both dates</span>
+              </div>
+              <p>1D compares the latest saved close with the previous market day's close. Other presets such as 1M and YTD use calendar dates and end at the latest saved close. Custom includes saved closes on both chosen dates when available.</p>
+            </details>
+            <details>
+              <summary>How to read event markers</summary>
+              <svg className="metric-picture" viewBox="0 0 328 80" role="img"
+                aria-label="One dotted line marks a single date. A brace joins the two boundaries of a longer event.">
+                <rect width="328" height="80" rx="12" className="metric-picture-background" />
+                <g fill="currentColor" textAnchor="middle" className="metric-picture-caption">
+                  <text x="80" y="22">Single date</text>
+                  <text x="244" y="22">Start and end dates</text>
+                </g>
+                <path d="M80 34v32 M192 45v21 M296 45v21" stroke="currentColor" strokeDasharray="3 3" />
+                <path d="M192 45q4 0 9-7h35q8 0 8-7 0 7 8 7h35q5 7 9 7"
+                  fill="none" stroke="currentColor" />
+              </svg>
+              <p>Follow the dotted line to the date. A brace spans a longer event. Hover over a name or brace to highlight it, or clear the checkbox to hide its marker.</p>
+              <p>Markers show dates for context. Reports use publication dates and earthquakes use the date they occurred. Some event dates are clipped to the displayed range.</p>
+            </details>
+          </div>
+          <p>Hover, tap, or use the arrow keys on the chart to check a saved closing price.</p>
+        </div>
       </div>
     </div>
   );

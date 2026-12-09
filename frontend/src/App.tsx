@@ -85,6 +85,7 @@ type TradingResults = {
 };
 
 type StockResults = {
+  usingSavedPrices?: boolean;
   saveForecast?: string | null;
   processingSeconds?: number;
   ticker: string;
@@ -184,7 +185,9 @@ function App({ userId }: { userId: string }) {
   const [pageView, setPageView] = useState<AppPage>(() =>
     readAppPage(window.location.href),
   );
-  function navigatePage(page: AppPage) {
+  const [comparisonSelection, setComparisonSelection] = useState<{ ticker: string; period: Period; signalDate?: string }>();
+  function navigatePage(page: AppPage, comparison?: { ticker: string; period: Period; signalDate?: string }) {
+    setComparisonSelection(comparison);
     window.history.pushState(null, "", appPageUrl(window.location.href, page));
     setRiskOpen(false);
     setPageView(page);
@@ -192,6 +195,7 @@ function App({ userId }: { userId: string }) {
   }
   useEffect(() => {
     const navigate = () => {
+      setComparisonSelection(undefined);
       setPageView(readAppPage(window.location.href));
       setRiskOpen(false);
     };
@@ -314,6 +318,7 @@ function App({ userId }: { userId: string }) {
     "forecast",
   );
   const [riskVisited, setRiskVisited] = useState(false);
+  const [teamVisited, setTeamVisited] = useState(false);
   const [predictionsRefresh, setPredictionsRefresh] = useState(0);
   const [saveConfirmationVisible, setSaveConfirmationVisible] = useState(true);
   useEffect(() => {
@@ -327,6 +332,7 @@ function App({ userId }: { userId: string }) {
   function selectTab(tab: "forecast" | "risk" | "team") {
     setActiveTab(tab);
     if (tab === "risk") setRiskVisited(true);
+    if (tab === "team") setTeamVisited(true);
   }
   const [stocks, setStocks] = useState<Stock[]>(
     () => readCachedStockDirectory()?.stocks ?? [],
@@ -390,6 +396,7 @@ function App({ userId }: { userId: string }) {
     setResult(null);
     setActiveTab("forecast");
     setRiskVisited(false);
+    setTeamVisited(false);
     setSaveConfirmationVisible(true);
     setChoices([]);
     setError("");
@@ -443,16 +450,28 @@ function App({ userId }: { userId: string }) {
       stage = "refresh market prices";
       setLoadingStep({ key: "prices", seconds: 30 });
       setStatus(`Fetching the latest completed prices for ${ticker}...`);
-      const refreshed = await measureSearchStep("prices", async () =>
-        responseData(
-          await apiFetch("/api/prices/refresh", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ ticker, model_type: selectedModel }),
-            signal: controller.signal,
-          }),
-        ),
-      );
+      let refreshed: { asOf: string; inputAsOf?: string };
+      try {
+        refreshed = await measureSearchStep("prices", async () =>
+          responseData(
+            await apiFetch("/api/prices/refresh", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ ticker, model_type: selectedModel }),
+              signal: controller.signal,
+            }),
+          ),
+        );
+      } catch (refreshError) {
+        if (!isCurrent() || controller.signal.aborted) return;
+        setLoadingStep({ key: `results:${selectedModel}:${selectedPeriod}`, seconds: 20 });
+        setStatus(`Loading saved data for ${ticker}…`);
+        const saved = await load().catch(() => null);
+        if (!isCurrent() || controller.signal.aborted) return;
+        if (!saved?.forecast || saved.forecastNeedsRetraining) throw refreshError;
+        setResult({ ...saved, companyName, usingSavedPrices: true });
+        return;
+      }
       if (!isCurrent()) return;
       stage = "load results";
       setLoadingStep({
@@ -596,6 +615,22 @@ function App({ userId }: { userId: string }) {
     }
   }
 
+  function openStockDashboard(ticker: string, selectedModel?: ModelType, selectedPeriod?: Period) {
+    controllerRef.current?.abort();
+    gateRef.current.select("");
+    setBusy(false);
+    setStatus("");
+    setResult(null);
+    setError("");
+    setChoices([]);
+    setSuggestionsOpen(false);
+    setQuery(ticker);
+    if (selectedModel) setModelType(selectedModel);
+    if (selectedPeriod) setPeriod(selectedPeriod);
+    navigatePage("dashboard");
+    requestAnimationFrame(() => inputRef.current?.focus());
+  }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!busy) void search(query);
@@ -716,35 +751,69 @@ function App({ userId }: { userId: string }) {
             ×
           </button>
         </div>
-        <p>
-          A model uses patterns in past data to estimate how much a stock may
-          rise or fall over the period you choose.
-        </p>
-        <p>
-          <strong>Peer-confirmed Ridge.</strong> Starts with a Ridge estimate.
-          It checks whether a direction model and movements in a reference group
-          of stocks support reversing that estimate.
-        </p>
-        <p>
-          <strong>Self-learning CatBoost hybrid.</strong> Uses decision trees to
-          estimate the size of the move and combines two direction models to
-          check whether to reverse it. It tests small corrections on later
-          completed forecasts before adopting them.
-        </p>
-        <p>
-          <strong>Gradient Boosting.</strong> Builds a series of small decision
-          trees. Each tree helps reduce errors left by the earlier trees.
-        </p>
-        <p>
-          <strong>Ridge regression.</strong> Adds up the effects of inputs such
-          as recent price moves. A penalty keeps individual inputs from having
-          too much influence during training.
-        </p>
-        <p>
-          <strong>Hybrid (experimental).</strong> Mixes the Ridge and Gradient
-          Boosting estimates. It chooses the mix using a separate set of past
-          examples.
-        </p>
+        <div className="forecast-help-diagram">
+          <div className="forecast-help-flow">
+            <span>Past stock data</span><span aria-hidden="true">→</span>
+            <span>Model finds patterns</span><span aria-hidden="true">→</span>
+            <span>Estimated price move</span>
+          </div>
+          <p>Example: an estimate of +2% means a $100 opening price would end the forecast period at about $102.</p>
+          <div className="forecast-model-examples">
+            <details>
+              <summary>Peer-confirmed Ridge</summary>
+              <div className="forecast-help-flow">
+                <span>Adjusted Ridge estimate<br /><strong>+0.10%</strong></span>
+                <span aria-hidden="true">→</span>
+                <span>Direction and peer checks favor down<br /><strong>−0.60%</strong></span>
+              </div>
+              <p><strong>Formula:</strong> Keep the adjusted estimate unless both checks pass. When they pass, multiply it by −6.</p>
+              <p>Example: −6 × (+0.10%) = −0.60% before any learned correction.</p>
+            </details>
+            <details>
+              <summary>Self-learning CatBoost hybrid</summary>
+              <div className="forecast-help-flow">
+                <span>Tree estimate + past error adjustments</span>
+                <span aria-hidden="true">→</span>
+                <span>Two models check direction</span>
+              </div>
+              <p><strong>Starting estimate:</strong> 10% × tree estimate + 45% × overall adjustment + 55% × stock adjustment.</p>
+              <p>Example: 0.10 × 1.00% + 0.45 × 0.10% + 0.55 × 0.10% = <strong>+0.20%</strong>.</p>
+              <p><strong>Chance of an up move:</strong> 92.5% × CatBoost probability + 7.5% × logistic probability. If those are 30% and 50%, the blend is 31.5% up, or 68.5% down.</p>
+              <p>If that down probability clears the cutoff and the estimate is small enough, the model reverses it: −6 × (+0.20%) = <strong>−1.20%</strong>. The app tests learned corrections on later completed forecasts before using them.</p>
+            </details>
+            <details>
+              <summary>Gradient Boosting</summary>
+              <div className="forecast-help-flow">
+                <span>Starting estimate<br /><strong>+0.40%</strong></span>
+                <span aria-hidden="true">→</span>
+                <span>Small tree adjustments<br /><strong>+0.10%, −0.05%</strong></span>
+              </div>
+              <p><strong>Formula:</strong> Starting estimate + sum of the scaled tree adjustments. Each tree learns from errors left by the earlier trees.</p>
+              <p>Example: 0.40% + 0.10% − 0.05% = <strong>+0.45%</strong>.</p>
+            </details>
+            <details>
+              <summary>Ridge regression</summary>
+              <div className="forecast-help-flow">
+                <span>Recent price moves and other inputs</span>
+                <span aria-hidden="true">→</span>
+                <span>Multiply each by its learned weight, then add</span>
+              </div>
+              <p><strong>Formula:</strong> Starting value + sum of (input × learned weight). Training penalizes large weights.</p>
+              <p>Example: if a 2% recent move has weight 0.20 and a −1% market move has weight 0.10, then 0.10% + 0.20 × 2% + 0.10 × (−1%) = <strong>+0.40%</strong>.</p>
+            </details>
+            <details>
+              <summary>Hybrid (experimental)</summary>
+              <div className="forecast-help-flow">
+                <span>Ridge<br /><strong>+0.20%</strong></span>
+                <span aria-hidden="true">+</span>
+                <span>Gradient Boosting<br /><strong>+0.60%</strong></span>
+              </div>
+              <p><strong>Formula:</strong> Ridge share × Ridge estimate + remaining share × Gradient Boosting estimate.</p>
+              <p>Example: with a 25% Ridge share, 0.25 × 0.20% + 0.75 × 0.60% = <strong>+0.50%</strong>. The model chooses the share using separate historical examples.</p>
+            </details>
+          </div>
+          <p>These examples use made-up inputs and weights to show the calculation.</p>
+        </div>
       </div>
       <div
         id={forecastPeriodHelpId}
@@ -764,25 +833,28 @@ function App({ userId }: { userId: string }) {
             ×
           </button>
         </div>
-        <p>
-          The forecast period is how far ahead the estimate looks. It measures
-          the move from the next market opening price to the closing price on
-          the last market day of the period.
-        </p>
-        <p>
-          A market day, also called a trading session, is a day when the
-          exchange opens for trading. Weekends and exchange holidays are
-          skipped.
-        </p>
-        <p>
-          After a Friday close, a 1-market-day forecast covers Monday from open
-          to close if the exchange is open. If Monday is an exchange holiday, it
-          covers the next open day.
-        </p>
-        <p>
-          Forecasts use the market-day count in parentheses. Calendar durations
-          are estimates because weekends and market holidays are skipped.
-        </p>
+        <div className="forecast-help-diagram">
+          <p>A forecast period counts days when the exchange is open. Each open day is one trading session.</p>
+          <div className="forecast-help-flow">
+            <span>Next market open<br /><strong>Start price</strong></span>
+            <span aria-hidden="true">→</span>
+            <span>Last market day’s close<br /><strong>End price</strong></span>
+          </div>
+          <strong>Example after a Friday close</strong>
+          <div className="forecast-help-flow">
+            <span>Sat &amp; Sun<br />Market closed</span><span aria-hidden="true">→</span>
+            <span>Monday<br /><strong>Day 1 if open</strong></span><span aria-hidden="true">→</span>
+            <span>Tuesday<br /><strong>Day 2 if open</strong></span>
+          </div>
+          <div className="forecast-help-flow">
+            <span>Monday opens<br /><strong>$100</strong></span>
+            <span aria-hidden="true">→</span>
+            <span>Tuesday closes<br /><strong>$103</strong></span>
+          </div>
+          <p><strong>2-market-day example:</strong> (Tuesday close − Monday open) ÷ Monday open × 100 = ($103 − $100) ÷ $100 × 100 = <strong>+3%</strong>.</p>
+
+          <p>If Monday is a market holiday and Tuesday opens, Tuesday becomes Day 1. Use the market-day count in parentheses. The calendar duration is approximate.</p>
+        </div>
       </div>
     </div>
   );
@@ -906,7 +978,7 @@ function App({ userId }: { userId: string }) {
             <PortfolioPage key={userId} userId={userId} fetcher={apiFetch} />
           ) : pageView === "predictions" ? (
             <div className="my-predictions saved-predictions-page">
-              <MyPredictions key={userId} refreshKey={predictionsRefresh} />
+              <MyPredictions key={userId} refreshKey={predictionsRefresh} onOpenDashboard={openStockDashboard} initialComparison={comparisonSelection} />
             </div>
           ) : (
             <>
@@ -1355,6 +1427,11 @@ function App({ userId }: { userId: string }) {
                         ? `Data through ${date(forecast.as_of)}${forecast.as_of < result.quote.date ? " ? Market inputs delayed" : ""}`
                         : forecastMessage}
                     </p>
+                    {result.usingSavedPrices && (
+                      <p className="risk-caption" role="status">
+                        Price refresh failed. Showing a forecast based on saved prices. Run Show results again to retry the refresh.
+                      </p>
+                    )}
 
                     <section
                       className="model-performance"
@@ -1385,7 +1462,33 @@ function App({ userId }: { userId: string }) {
                         className="chart-info-popup"
                       >
                         <strong>Historical performance information</strong>
-                        {result.metrics?.evaluation_note && (
+                        {result.modelType === "self_learning_catboost" &&
+                        result.metrics?.evaluation_note ? (
+                          <>
+                            <svg
+                              className="metric-picture"
+                              viewBox="0 0 328 211"
+                              role="img"
+                              aria-label="How CatBoost learns from past forecasts. Use 20 completed market sessions to propose a correction. Test it on 20 later sessions. Use the correction only if it gets the direction right more often and lowers average error."
+                            >
+                              <rect width="328" height="211" rx="12" className="metric-picture-background" />
+                              <g fill="currentColor" textAnchor="middle">
+                                <text x="164" y="29">Learn from 20 completed sessions</text>
+                                <text x="164" y="47" className="metric-picture-caption">Compare forecasts with what actually happened</text>
+                                <text x="164" y="69" aria-hidden="true">↓</text>
+                                <text x="164" y="93">Test on 20 later sessions</text>
+                                <text x="164" y="111" className="metric-picture-caption">Compare the proposed correction with the current one</text>
+                                <text x="164" y="133" aria-hidden="true">↓</text>
+                                <text x="164" y="158">Use the correction only if both improve</text>
+                                <text x="164" y="181" className="metric-picture-caption">✓ More correct directions</text>
+                                <text x="164" y="198" className="metric-picture-caption">✓ Smaller average forecast errors</text>
+                              </g>
+                            </svg>
+                            {result.metrics.evaluation_note.includes("No fresh stock-specific validation") && (
+                              <small>No new test results are available for this stock.</small>
+                            )}
+                          </>
+                        ) : result.metrics?.evaluation_note && (
                           <p className="risk-caption">
                             {result.metrics.evaluation_note}
                           </p>
@@ -1410,13 +1513,10 @@ function App({ userId }: { userId: string }) {
                             ticker={result.ticker}
                             modelType={result.modelType}
                             targetKey={result.targetKey}
+                            receipt={result.liveHistory}
+                            onCompare={() => navigatePage("predictions", { ticker: result.ticker, period: result.targetKey, signalDate: result.forecast?.as_of })}
+                            hasHistoricalBenchmark={!!result.metrics?.research_benchmarks?.length}
                           />
-                          {!result.metrics?.research_benchmarks?.length && (
-                            <p className="risk-caption">
-                              No stock-specific historical benchmark is
-                              available for this selection.
-                            </p>
-                          )}
                           {!!result.metrics?.research_benchmarks?.length && (
                             <>
                               <table className="peer-benchmarks">
@@ -1699,15 +1799,6 @@ function App({ userId }: { userId: string }) {
                               ? `${(validation.mean_absolute_return_error * 100).toFixed(2)} pp`
                               : "—"}
                           </strong>
-                          <small>
-                            Average miss in percentage points. Lower is better.
-                            <br />
-                            If we predicted no price change:{" "}
-                            {validation?.zero_return_baseline_mean_absolute_return_error !=
-                            null
-                              ? `${(validation.zero_return_baseline_mean_absolute_return_error * 100).toFixed(2)} pp`
-                              : "—"}
-                          </small>
                         </div>
                       </div>
                       <div
@@ -2089,10 +2180,9 @@ function App({ userId }: { userId: string }) {
                     hidden={activeTab !== "team"}
                     tabIndex={0}
                   >
-                    <AnalysisTeamPanel
-                      key={result.ticker}
-                      ticker={result.ticker}
-                    />
+                    {teamVisited && (
+                      <AnalysisTeamPanel key={result.ticker} ticker={result.ticker} />
+                    )}
                   </div>
                 </div>
               )}
@@ -2107,18 +2197,7 @@ function App({ userId }: { userId: string }) {
           onPortfolio={() => navigatePage("portfolio")}
           onSavedPredictions={() => navigatePage("predictions")}
           onNotifications={() => navigatePage("notifications")}
-          onSearchStock={(name) => {
-            controllerRef.current?.abort();
-            gateRef.current.select("");
-            setBusy(false);
-            setResult(null);
-            setError("");
-            setChoices([]);
-            setSuggestionsOpen(false);
-            setQuery(name);
-            navigatePage("dashboard");
-            requestAnimationFrame(() => inputRef.current?.focus());
-          }}
+          onSearchStock={openStockDashboard}
           theme={theme}
           onToggleTheme={() =>
             setTheme((current) => (current === "dark" ? "light" : "dark"))

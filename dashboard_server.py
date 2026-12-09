@@ -786,6 +786,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         ticker,
                         int(query.get("years", ["5"])[0]),
                         float(query.get("threshold", ["0.2"])[0]),
+                        float(query["upper"][0]) if "upper" in query else None,
                     )
                 elif parsed.path == "/api/risk/news":
                     from sp500_ml.risk_news import read_event_news

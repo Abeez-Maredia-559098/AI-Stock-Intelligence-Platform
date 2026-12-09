@@ -4,6 +4,8 @@ import { stockResponse } from "./stockResponse";
 import { useAuthenticatedFetch } from "./useAuthenticatedFetch";
 
 type SavedRow = {
+  _id?: string;
+  exitAt?: number;
   ticker: string;
   modelType: string;
   targetKey: string;
@@ -16,10 +18,16 @@ export default function SavedForecastAccuracy({
   ticker,
   modelType,
   targetKey,
+  hasHistoricalBenchmark,
+  receipt,
+  onCompare,
 }: {
   ticker: string;
   modelType: string;
   targetKey: string;
+  hasHistoricalBenchmark: boolean;
+  onCompare: () => void;
+  receipt?: { saved?: boolean; recordId?: string; rows: unknown[] };
 }) {
   const infoId = useId();
   const fetcher = useAuthenticatedFetch();
@@ -30,6 +38,7 @@ export default function SavedForecastAccuracy({
     count: number;
     correct: number;
     totalError: number;
+    currentStatus?: string;
   } | null>(null);
   useEffect(() => () => active.current?.abort(), []);
 
@@ -43,6 +52,7 @@ export default function SavedForecastAccuracy({
     let count = 0;
     let correct = 0;
     let totalError = 0;
+    let currentStatus: string | undefined;
     try {
       while (!controller.signal.aborted) {
         const page = (await stockResponse(
@@ -53,6 +63,7 @@ export default function SavedForecastAccuracy({
         )) as { rows: SavedRow[]; hasMore: boolean; cursor: string | null };
 
         for (const row of page.rows) {
+          if (receipt?.recordId && row._id === receipt.recordId) currentStatus = row.status;
           if (
             row.ticker !== ticker ||
             row.modelType !== modelType ||
@@ -73,7 +84,7 @@ export default function SavedForecastAccuracy({
           throw new Error("Could not read all saved forecast results.");
         cursor = page.cursor;
       }
-      if (!controller.signal.aborted) setScores({ count, correct, totalError });
+      if (!controller.signal.aborted) setScores({ count, correct, totalError, currentStatus });
     } catch {
       if (!controller.signal.aborted)
         setError("Saved forecast results are temporarily unavailable.");
@@ -83,6 +94,15 @@ export default function SavedForecastAccuracy({
     }
   }
 
+  const savedRow = receipt?.saved && receipt.recordId
+    ? (receipt.rows as SavedRow[]).find((row) => row?._id === receipt.recordId)
+    : undefined;
+  const closeTime = savedRow?.exitAt;
+  // The predictions service waits one hour after the recorded market close.
+  const resultTime = savedRow && (scores?.currentStatus ?? savedRow.status) === "pending" &&
+    typeof closeTime === "number" && Number.isFinite(closeTime)
+    ? new Date(closeTime + 60 * 60 * 1000)
+    : null;
   const hasResults = scores != null && scores.count > 0;
   return (
     <section
@@ -100,14 +120,19 @@ export default function SavedForecastAccuracy({
         >
           <Info size={15} aria-hidden="true" />
         </button>
-        <button
-          type="button"
-          className="saved-accuracy-check"
-          disabled={busy}
-          onClick={() => void check()}
-        >
-          {busy ? "Checking…" : scores ? "Refresh results" : "Check results"}
-        </button>
+        <div className="saved-accuracy-actions">
+          <button type="button" className="saved-accuracy-check" onClick={onCompare}>
+            Compare models
+          </button>
+          <button
+            type="button"
+            className="saved-accuracy-check"
+            disabled={busy}
+            onClick={() => void check()}
+          >
+            {busy ? "Checking…" : scores ? "Refresh results" : "Check results"}
+          </button>
+        </div>
       </div>
       <div
         id={infoId}
@@ -171,8 +196,25 @@ export default function SavedForecastAccuracy({
           </strong>
         </div>
       </div>
-      {scores?.count === 0 && (
-        <small role="status">No completed forecasts yet.</small>
+      {(scores?.count === 0 || !hasHistoricalBenchmark) && (
+        <p className="risk-caption" role="status">
+          {[
+            scores?.count === 0 && "No completed forecasts yet",
+            !hasHistoricalBenchmark && "No stock-specific historical benchmark available",
+          ].filter(Boolean).join(" · ")}
+        </p>
+      )}
+      {resultTime && (
+        <p className="risk-caption">
+          {resultTime.getTime() > Date.now() ? "Result expected after " : "Result can be checked since "}
+          <time dateTime={resultTime.toISOString()}>
+            {new Intl.DateTimeFormat(undefined, {
+              dateStyle: "medium",
+              timeStyle: "short",
+            }).format(resultTime)}
+          </time>
+          {" (local time). Closing-price updates may take longer."}
+        </p>
       )}
       {error && <p role="alert">{error}</p>}
     </section>

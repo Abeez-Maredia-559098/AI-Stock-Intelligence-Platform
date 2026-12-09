@@ -465,11 +465,11 @@ def read_spikes(ticker: str, years: int = 5) -> dict:
 
 
 @app.get("/api/risk")
-def read_risk(ticker: str, years: int = 5, threshold: float = 0.20) -> dict:
+def read_risk(ticker: str, years: int = 5, threshold: float = 0.20, upper: float | None = None) -> dict:
     from sp500_ml.risk import read_risk as evaluate
 
     try:
-        return evaluate(ticker, years, threshold)
+        return evaluate(ticker, years, threshold, upper)
     except ValueError as error:
         raise HTTPException(
             status_code=400, detail=redact_diagnostic(str(error))

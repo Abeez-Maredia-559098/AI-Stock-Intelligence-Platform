@@ -954,3 +954,70 @@ body:has(.risk-workspace[open]) {
   color: #fff2ad;
   border-color: #e9bd45;
 }
+
+.saved-predictions-page .my-prediction-list.forecast-window-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.forecast-window-table {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.forecast-window-table:focus-visible {
+  outline-offset: -2px;
+}
+
+.forecast-window-table .saved-accuracy-heading .saved-accuracy-check {
+  margin-inline-start: 0;
+}
+
+.prediction-view-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 12px;
+}
+
+.prediction-view-switch button[aria-pressed="true"] {
+  border-color: var(--focus);
+  font-weight: 600;
+}
+
+.forecast-window-model {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.forecast-window-table .forecast-dashboard-shortcut {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.forecast-window-table .forecast-dashboard-shortcut:hover {
+  border-color: var(--focus);
+}
+
+:root:not([data-theme="dark"]) .forecast-window-table .prediction-pending {
+  color: #765500;
+}
+
+.forecast-window-highlight {
+  animation: forecast-window-highlight 500ms linear;
+}
+
+@keyframes forecast-window-highlight {
+  from, 85% { outline: 2px solid white; outline-offset: -2px; }
+  to { outline: 2px solid transparent; outline-offset: -2px; }
+}

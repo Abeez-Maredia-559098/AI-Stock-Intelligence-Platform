@@ -9,13 +9,15 @@ from .cloud_data import read_csv
 from .data import _drop_incomplete_session, _normalize_ticker, _ticker_file
 
 
-def evaluate_risk(prices, years=5, threshold=0.20):
+def evaluate_risk(prices, years=5, threshold=0.20, upper=None):
     if years not in (1, 3, 5, 10, 0):
         raise ValueError(
             "History must be 1, 3, 5, 10 years or 0 for all available history."
         )
-    if threshold not in (0.10, 0.20, 0.30):
-        raise ValueError("Decline threshold must be 10%, 20%, or 30%.")
+    if threshold not in (0.05, 0.10, 0.20, 0.30):
+        raise ValueError("Decline threshold must be 5%, 10%, 20%, or 30%.")
+    if upper is not None and (upper not in (0.10, 0.20, 0.30) or upper <= threshold):
+        raise ValueError("Upper decline bound must be above the lower bound.")
     closes = prices["Close"].astype(float).sort_index()
     closes = closes[~closes.index.duplicated(keep="last")]
     if len(closes) < 2 or not np.isfinite(closes).all() or (closes <= 0).any():
@@ -36,7 +38,11 @@ def evaluate_risk(prices, years=5, threshold=0.20):
     active = None
 
     def finish(recovery_date=None):
-        if active and active["decline"] <= -threshold + 1e-12:
+        if (
+            active
+            and active["decline"] <= -threshold + 1e-12
+            and (upper is None or active["decline"] > -upper + 1e-12)
+        ):
             end = recovery_date if recovery_date is not None else closes.index[-1]
             episodes.append(
                 {
@@ -122,7 +128,7 @@ def evaluate_risk(prices, years=5, threshold=0.20):
     }
 
 
-def read_risk(ticker, years=5, threshold=0.20):
+def read_risk(ticker, years=5, threshold=0.20, upper=None):
     ticker = _normalize_ticker(ticker)
     path = _ticker_file(ticker)
     if not path.exists():
@@ -132,7 +138,7 @@ def read_risk(ticker, years=5, threshold=0.20):
     )
     result = {
         "ticker": ticker,
-        **evaluate_risk(prices, years, threshold),
+        **evaluate_risk(prices, years, threshold, upper),
         "benchmark": None,
     }
     try:

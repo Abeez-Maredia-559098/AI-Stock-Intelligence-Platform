@@ -50,15 +50,17 @@ def latest_completed_session(now):
 
 
 def refresh_search_prices(
-    ticker, *, include_market_inputs=True, return_prices=False, force_full_history=False
+    ticker,
+    *,
+    include_market_inputs=True,
+    return_prices=False,
+    force_full_history=False,
+    peers=(),
 ):
     """Refresh prices; trusted scanners may reuse the verified in-memory frame."""
     ticker = data._normalize_ticker(ticker)
-    symbols = (
-        list(dict.fromkeys([ticker, "SPY", *data.SECTOR_ETFS, data.VIX_TICKER]))
-        if include_market_inputs
-        else [ticker]
-    )
+    market_inputs = ["SPY", *data.SECTOR_ETFS, data.VIX_TICKER] if include_market_inputs else []
+    symbols = list(dict.fromkeys([ticker, *market_inputs, *peers]))
     with _lock:
         symbol_locks = [
             _symbol_locks.setdefault(symbol, threading.Lock())

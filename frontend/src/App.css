@@ -344,7 +344,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 30px 0 19px;
+  margin: 12px 0 14px;
 }
 .past-heading h3 {
   margin: 0;
@@ -1037,4 +1037,74 @@
 }
 .saved-accuracy-metrics span {
   font-size: 12px;
+}
+
+.saved-accuracy-heading {
+  flex-wrap: wrap;
+}
+
+.saved-accuracy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+
+.forecast-help-diagram {
+  display: grid;
+  gap: 12px;
+}
+
+.forecast-help-diagram p,
+.forecast-help-diagram dl,
+.forecast-help-diagram dd {
+  margin: 0;
+}
+
+.forecast-help-flow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.forecast-help-flow span:not([aria-hidden]) {
+  flex: 1;
+  padding: 8px 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.forecast-help-diagram dt {
+  font-weight: 700;
+}
+
+.forecast-help-diagram dd {
+  margin-top: 3px;
+}
+
+.forecast-help-diagram dd + dt {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.forecast-model-examples {
+  display: grid;
+  gap: 8px;
+}
+
+.forecast-model-examples details {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.forecast-model-examples summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.forecast-model-examples details > :not(summary) {
+  margin-top: 8px;
 }

@@ -1,8 +1,9 @@
+import PairedPredictions, { type OpenForecastDashboard } from "./PairedPredictions";
 import { Info } from "lucide-react";
 import "./HistoricalEvents.css";
 import { loadStockDirectory } from "./stockDirectoryLoader";
 import { StockIdentity } from "./StockIdentity";
-import { FORECAST_PERIODS, periodLabel } from "./forecastPeriods";
+import { FORECAST_PERIODS, periodLabel, type Period } from "./forecastPeriods";
 import { useEffect, useId, useRef, useState } from "react";
 import { useAuthenticatedFetch } from "./useAuthenticatedFetch";
 import { stockResponse } from "./stockResponse";
@@ -238,10 +239,17 @@ function PredictionCard({
   );
 }
 
-export default function MyPredictions({ refreshKey }: { refreshKey: number }) {
+export default function MyPredictions({
+  refreshKey, onOpenDashboard, initialComparison,
+}: {
+  refreshKey: number;
+  onOpenDashboard: OpenForecastDashboard;
+  initialComparison?: { ticker: string; period: Period; signalDate?: string };
+}) {
   const apiFetch = useAuthenticatedFetch();
   const resultsInfoId = useId();
   const [refresh, setRefresh] = useState(0);
+  const [view, setView] = useState<"individual" | "comparison">(initialComparison ? "comparison" : "individual");
   const [filter, setFilter] = useState<PredictionFilter>("all");
   const [session, setSession] = useState<SessionFilter>("all");
   const [model, setModel] = useState<ModelFilter>("all");
@@ -438,7 +446,7 @@ export default function MyPredictions({ refreshKey }: { refreshKey: number }) {
             className="backtest-info-button"
             popoverTarget={resultsInfoId}
             aria-haspopup="dialog"
-            aria-label="How wins and losses are counted"
+            aria-label="How correct and wrong predictions are counted"
           >
             <Info size={17} aria-hidden="true" />
           </button>
@@ -455,12 +463,12 @@ export default function MyPredictions({ refreshKey }: { refreshKey: number }) {
         id={resultsInfoId}
         popover="auto"
         role="dialog"
-        aria-label="How wins and losses are counted"
+        aria-label="How correct and wrong predictions are counted"
         className="chart-info-popup"
       >
         <p>All your saved forecasts, with individual result checks.</p>
         <p>
-          Wins and losses measure whether the predicted direction matched the
+          These counts measure whether the predicted direction matched the
           actual move, across all companies, models, and forecast periods.
           Pending results are excluded.
           {summary?.unknown
@@ -481,7 +489,7 @@ export default function MyPredictions({ refreshKey }: { refreshKey: number }) {
           aria-pressed={filter === "wins"}
           onClick={() => setFilter("wins")}
         >
-          <span>Overall wins</span>
+          <span>Overall corrects</span>
           <strong className="prediction-win">{summary?.wins ?? "—"}</strong>
         </button>
         <button
@@ -491,7 +499,7 @@ export default function MyPredictions({ refreshKey }: { refreshKey: number }) {
           aria-pressed={filter === "losses"}
           onClick={() => setFilter("losses")}
         >
-          <span>Overall losses</span>
+          <span>Overall wrongs</span>
           <strong className="prediction-loss">{summary?.losses ?? "—"}</strong>
         </button>
         <button
@@ -563,6 +571,19 @@ export default function MyPredictions({ refreshKey }: { refreshKey: number }) {
             <option value="hybrid">Hybrid (experimental)</option>
           </select>
         </label>
+        <button
+          type="button"
+          disabled={filter === "all" && session === "all" && model === "all" && !stockSearch && !search}
+          onClick={() => {
+            setFilter("all");
+            setSession("all");
+            setModel("all");
+            setStockSearch("");
+            setSearch("");
+          }}
+        >
+          Reset filters
+        </button>
       </div>
       {directoryError && (
         <p role="status">
@@ -570,6 +591,24 @@ export default function MyPredictions({ refreshKey }: { refreshKey: number }) {
           retry.
         </p>
       )}
+      <div className="prediction-view-switch" role="group" aria-label="Saved prediction view">
+        <button type="button" aria-pressed={view === "individual"} onClick={() => setView("individual")}>
+          Individual forecasts
+        </button>
+        <button type="button" aria-pressed={view === "comparison"} onClick={() => setView("comparison")}>
+          Compare models
+        </button>
+      </div>
+      <div hidden={view !== "comparison"}>
+        <PairedPredictions
+          refreshKey={`${summaryKey}:${summaryRefresh}`}
+          onSaved={() => setRefresh((value) => value + 1)}
+          onOpenDashboard={onOpenDashboard}
+          highlight={initialComparison}
+          filter={filter} session={session} model={model} search={search} names={names}
+        />
+      </div>
+      <div hidden={view !== "individual"}>
       {!page ? (
         <p role="status">Loading your predictions…</p>
       ) : (
@@ -606,6 +645,7 @@ export default function MyPredictions({ refreshKey }: { refreshKey: number }) {
           )}
         </>
       )}
+      </div>
     </section>
   );
 }

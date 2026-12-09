@@ -468,15 +468,7 @@ def refresh_prices(ticker):
     from .search_prices import refresh_search_prices
 
     ticker = validate_selection(ticker)
-    result = refresh_search_prices(ticker)
-    peer_results = [result]
-    for symbol in SYMBOLS:
-        if symbol != ticker:
-            peer_results.append(
-                refresh_search_prices(symbol, include_market_inputs=False)
-            )
-    result["inputAsOf"] = min(r.get("inputAsOf", r["asOf"]) for r in peer_results)
-    return result
+    return refresh_search_prices(ticker, peers=SYMBOLS)
 
 
 def run_prepared_learning():

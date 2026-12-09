@@ -82,7 +82,7 @@ export default function SpikePanel({
         : [...current, id],
     );
   }
-  const [years, setYears] = useState(5);
+  const [years, setYears] = useState(0);
   const [minimum, setMinimum] = useState(0.05);
   const [overviewIndex, setOverviewIndex] = useState<{
     key: string;
@@ -180,7 +180,10 @@ export default function SpikePanel({
       });
     return () => controller.abort();
   }, [apiFetch, ticker, years, key]);
-  const events = data?.events.filter((row) => row.return >= minimum) ?? [];
+  const upper = minimum === 0.05 ? 0.1 : minimum === 0.1 ? 0.2 : undefined;
+  const events = data?.events.filter((row) =>
+    row.return >= minimum - 1e-12 && (upper === undefined || row.return < upper - 1e-12),
+  ) ?? [];
   const event = events.find((row) => row.date === selected) ?? events[0];
   const fullHistory = data?.history ?? [];
   const selectedPosition = fullHistory.findIndex(
@@ -300,11 +303,11 @@ export default function SpikePanel({
             <option value={3}>3 years</option>
             <option value={5}>5 years</option>
             <option value={10}>10 years</option>
-            <option value={0}>All available</option>
+            <option value={0}>All</option>
           </select>
         </label>
         <label htmlFor="spike-minimum">
-          Min. daily incline{" "}
+          Daily incline size{" "}
           <select
             id="spike-minimum"
             value={minimum}
@@ -313,8 +316,9 @@ export default function SpikePanel({
               setSelected(null);
             }}
           >
-            <option value={0.05}>5% or more</option>
-            <option value={0.1}>10% or more</option>
+            <option value={0}>All</option>
+            <option value={0.05}>5% to 10%</option>
+            <option value={0.1}>10% to 20%</option>
             <option value={0.2}>20% or more</option>
           </select>
         </label>
@@ -552,7 +556,7 @@ export default function SpikePanel({
           {!event ? (
             <p role="status">
               {data.assessedSessions
-                ? "No detected inclines meet this minimum in the selected period."
+                ? "No detected inclines fall in this range for the selected period."
                 : "Not enough history: at least 20 prior daily returns are needed."}
             </p>
           ) : (

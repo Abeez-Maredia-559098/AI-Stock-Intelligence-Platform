@@ -1,6 +1,6 @@
 # Three-agent stock research
 
-Search for a stock, open **Three-agent analysis**, and select **Run three-agent analysis**.
+Search for a stock and open **Three-agent analysis**. The review starts automatically.
 The three specialists collect evidence concurrently. A reproducible consensus reviewer combines their scores and explains agreement, disagreement, and missing coverage. No external language-model provider is called by this workflow.
 
 | Specialist | Source | Analysis |
