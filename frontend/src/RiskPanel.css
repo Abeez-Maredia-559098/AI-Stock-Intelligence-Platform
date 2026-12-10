@@ -86,6 +86,9 @@
 .risk-panel button {
   cursor: pointer;
 }
+.risk-panel .risk-price-inspector:focus:not(:focus-visible) {
+  outline: none;
+}
 .risk-panel :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
@@ -285,6 +288,9 @@
 .risk-comparison th:first-child {
   text-align: left;
 }
+.risk-comparison tbody td:nth-child(2) {
+  text-align: center;
+}
 .risk-comparison tbody th {
   font-weight: 400;
   color: var(--muted);
@@ -314,7 +320,7 @@
   border-top: 2px solid var(--risk-event);
 }
 .risk-chart-legend .market-legend {
-  border-top: 2px dashed var(--muted);
+  border-top: 2px solid var(--drawdown-market-line);
 }
 .risk-drawdown-scale {
   display: flex;
@@ -360,9 +366,9 @@
   padding-top: 16px;
   border-top: 1px solid var(--line);
 }
-.risk-methods summary {
-  font-size: 14px;
-  cursor: pointer;
+.risk-methods.backtest-status-heading {
+  justify-content: flex-start;
+  gap: 12px;
 }
 .risk-stats span,
 .risk-event-list span,
@@ -375,6 +381,18 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
+.decline-fact-boxes {
+  gap: 8px;
+}
+
+.decline-fact-boxes > div {
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+
 .risk-event-facts dt {
   color: var(--muted);
   font-size: 14px;
@@ -765,4 +783,25 @@
 .forecast-history .incident-source-link:focus-visible text {
   text-decoration: underline;
   font-weight: 700;
+}
+
+.risk-drawdown-chart:has([data-legend-series="stock"]:is(:hover, :focus-visible)) [data-drawdown-series="stock"],
+.risk-drawdown-chart:has([data-legend-series="market"]:is(:hover, :focus-visible)) [data-drawdown-series="market"] {
+  stroke-width: 3;
+}
+
+.risk-drawdown-chart:has([data-legend-series="stock"]:is(:hover, :focus-visible)) [data-drawdown-series="market"],
+.risk-drawdown-chart:has([data-legend-series="market"]:is(:hover, :focus-visible)) [data-drawdown-series="stock"] {
+  opacity: .25;
+}
+
+.risk-drawdown-chart:has([data-legend-series="market"]:is(:hover, :focus-visible)) [data-drawdown-area] {
+  opacity: .03;
+}
+
+.risk-drawdown-chart {
+  --drawdown-market-line: var(--ink);
+}
+[data-theme="dark"] .risk-drawdown-chart {
+  --drawdown-market-line: #fff;
 }

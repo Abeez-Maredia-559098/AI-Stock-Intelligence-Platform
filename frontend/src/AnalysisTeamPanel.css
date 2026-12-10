@@ -55,6 +55,11 @@
   margin: 6px 0;
   font-size: 28px;
 }
+.team-verdict[data-outlook="neutral"] {
+  background: #fffbeb;
+  border-color: #e8bf52;
+  color: #713f12;
+}
 .team-verdict[data-outlook="positive"] {
   background: #edf9f1;
   border-color: #86cfa6;
@@ -64,6 +69,11 @@
   background: #fef2f2;
   border-color: #f0a5a5;
   color: #991b1b;
+}
+[data-theme="dark"] .team-verdict[data-outlook="neutral"] {
+  background: #30260f;
+  border-color: #80611d;
+  color: #fde68a;
 }
 [data-theme="dark"] .team-verdict[data-outlook="positive"] {
   background: #102419;

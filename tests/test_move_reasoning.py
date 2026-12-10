@@ -72,9 +72,9 @@ class MovementReasoningTests(unittest.TestCase):
 
     def test_unrecovered_decline_has_no_recovery_story(self):
         frame = prices().iloc[:70]
-        event = research.evaluate_risk(frame, 0, .2)["events"][0]
+        event = research.evaluate_risk(frame, 0, .05)["events"][0]
         with patch.object(research, "load_environment"), patch.object(research, "_prices", return_value=frame), patch.object(research, "_evidence", return_value=evidence()), patch.object(research.FUNDAMENTAL_DIR.__class__, "read_text", return_value='{}'):
-            report = research.explain_move("AAA", "decline", event["startDate"], 0, .2)
+            report = research.explain_move("AAA", "decline", event["startDate"], 0, .05)
         self.assertFalse(report["recovered"])
         self.assertNotIn("Recovery", [label for phase in report["phases"] for label in phase["labels"]])
         self.assertEqual(report["period"]["through"], str(frame.index[-1].date()))

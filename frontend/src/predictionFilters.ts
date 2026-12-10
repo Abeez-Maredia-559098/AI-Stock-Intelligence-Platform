@@ -5,6 +5,7 @@ export type ModelFilter =
   | "all"
   | "ridge"
   | "hist_gradient_boosting"
+  | "volatility_calibrated_gradient_boosting"
   | "hybrid"
   | "peer_confirmed_ridge"
   | "pooled_catboost"

@@ -83,6 +83,8 @@ def _model_inspection_payload(
             else (
                 "Hybrid (experimental)"
                 if model_type == "hybrid"
+                else "Volatility-calibrated Gradient Boosting"
+                if model_type == "volatility_calibrated_gradient_boosting"
                 else "HistGradientBoostingRegressor"
             )
         ),
@@ -209,28 +211,29 @@ def _load_stock_directory() -> dict:
             copy_context().run, read_json, sp500_ml.FUNDAMENTAL_DIR / "sector_map.json"
         )
         company_names, sector_data = names_future.result(), sectors_future.result()
-    names = (
-        {
-            str(symbol).upper().replace(".", "-"): name
-            for symbol, name in company_names.items()
-            if isinstance(symbol, str) and isinstance(name, str) and name.strip()
-        }
-        if isinstance(company_names, dict)
-        else {}
-    )
-    if names:
-        symbols = sorted(names)
-    else:
+    names = {}
+    symbols = []
+    if isinstance(company_names, dict):
+        for ticker, name in company_names.items():
+            symbol = ticker.strip().upper().replace(".", "-")
+            if not symbol:
+                continue
+            symbols.append(symbol)
+            if isinstance(name, str) and name.strip().upper().replace(".", "-") not in ("", symbol):
+                names[symbol] = name.strip()
+    symbols = sorted(set(symbols)) if symbols else [path.stem for path in sp500_ml._price_files()]
+    missing_names = set(symbols).difference(names)
+    if missing_names:
         issuer_names = read_json(sp500_ml.FUNDAMENTAL_DIR / "company_tickers.json")
         if isinstance(issuer_names, dict):
-            names = {
-                str(item.get("ticker", ""))
-                .upper()
-                .replace(".", "-"): str(item["title"])
-                for item in issuer_names.values()
-                if isinstance(item, dict) and item.get("title")
-            }
-        symbols = [path.stem for path in sp500_ml._price_files()]
+            for item in issuer_names.values():
+                if not isinstance(item, dict):
+                    continue
+                symbol = str(item.get("ticker", "")).strip().upper().replace(".", "-")
+                title = item.get("title")
+                if symbol in missing_names and isinstance(title, str) and title.strip():
+                    names[symbol] = title.strip()
+
     sectors = (
         {
             str(symbol).upper().replace(".", "-"): item.get("sector")

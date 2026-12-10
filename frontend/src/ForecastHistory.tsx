@@ -12,15 +12,14 @@ import {
   incidentBrace,
   layoutIncidentLabels,
 } from "./historicalEventLabelLayout";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { Info } from "lucide-react";
 import {
-  historicalEvents,
   eventsInRange,
   eventBounds,
   incidentDetails,
 } from "./historicalEventCatalog";
-import { IncidentBrowser, HistoricalEventBands } from "./HistoricalEvents";
+import { IncidentBrowser, HistoricalEventBands, HistoricalEventBulkToggle } from "./HistoricalEvents";
 import "./RiskPanel.css";
 type Price = { date: string; close: number };
 const day = (value: string) =>
@@ -42,10 +41,7 @@ export default function ForecastHistory({
   history: Price[];
   ticker: string;
 }) {
-  const catalogRevision = useIncidentCatalog();
-  const knownIncidentIds = useRef(
-    new Set(historicalEvents.map((event) => event.id)),
-  );
+  useIncidentCatalog();
   const infoId = useId();
   const [range, setRange] = useState<HistoryRange | "Custom">("Max");
   const [customStart, setCustomStart] = useState("");
@@ -72,16 +68,7 @@ export default function ForecastHistory({
   const [show, setShow] = useState(true);
   const filter = { ticker, sector };
   const [hoveredIncident, setHoveredIncident] = useState<string | null>(null);
-  const [selected, setSelected] = useState<string[]>(() =>
-    historicalEvents.map((event) => event.id),
-  );
-  useEffect(() => {
-    const added = historicalEvents
-      .filter((event) => !knownIncidentIds.current.has(event.id))
-      .map((event) => event.id);
-    historicalEvents.forEach((event) => knownIncidentIds.current.add(event.id));
-    if (added.length) setSelected((current) => [...current, ...added]);
-  }, [catalogRevision]);
+  const [selected, setSelected] = useState<string[]>([]);
 
   const [inspection, setInspection] = useState<{
     date: string;
@@ -467,7 +454,8 @@ export default function ForecastHistory({
         </button>
       </div>
       <div className="history-controls">
-        <label className="historical-event-toggle">
+        <div className="historical-event-controls">
+<label className="historical-event-toggle">
           <input
             type="checkbox"
             checked={show}
@@ -475,6 +463,14 @@ export default function ForecastHistory({
           />
           Show historical incidents
         </label>
+                {show && (
+                  <HistoricalEventBulkToggle
+                    eventIds={incidentRanges.map(({ event }) => event.id)}
+                    selected={selected}
+                    onChange={setSelected}
+                  />
+                )}
+              </div>
         <div
           className="history-range-options"
           role="group"

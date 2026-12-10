@@ -19,7 +19,7 @@ from .primary_evidence import (
     fetch_company_announcements,
     research_window,
 )
-from .risk import evaluate_risk
+from .risk import DECLINE_THRESHOLDS, evaluate_risk
 from .spikes import evaluate_spikes
 from .sessions import utc_now
 from .spike_evidence import collect_documents
@@ -399,7 +399,7 @@ def explain_move(ticker, kind, date, years=5, threshold=0.2):
     if (
         type(years) is not int
         or years not in {0, 1, 3, 5, 10}
-        or threshold not in {0.1, 0.2, 0.3}
+        or threshold not in DECLINE_THRESHOLDS
     ):
         raise ValueError("Unsupported history window or decline threshold")
     prices = _prices(ticker)

@@ -1,7 +1,6 @@
 import ForecastHistory from "./ForecastHistory";
-import { historicalEvents } from "./historicalEventCatalog";
 import {
-  IncidentBrowser, HistoricalEventBands,
+  IncidentBrowser, HistoricalEventBands, HistoricalEventBulkToggle,
   HistoricalEventLineLabels,
   layoutEventLineLabels,
 } from "./HistoricalEvents";
@@ -71,19 +70,16 @@ export default function SpikePanel({
   const apiFetch = useAuthenticatedFetch();
   const [showHistoricalEvents, setShowHistoricalEvents] = useState(true);
   const filter = { ticker, sector };
-  const [hiddenIncidents, setHiddenIncidents] = useState<string[]>([]);
-  const selectedHistoricalEvents = historicalEvents
-    .filter((event) => !hiddenIncidents.includes(event.id))
-    .map((event) => event.id);
+  const [selectedHistoricalEvents, setSelectedHistoricalEvents] = useState<string[]>([]);
   function toggleIncident(id: string) {
-    setHiddenIncidents((current) =>
+    setSelectedHistoricalEvents((current) =>
       current.includes(id)
         ? current.filter((item) => item !== id)
         : [...current, id],
     );
   }
   const [years, setYears] = useState(0);
-  const [minimum, setMinimum] = useState(0.05);
+  const [minimum, setMinimum] = useState(0);
   const [overviewIndex, setOverviewIndex] = useState<{
     key: string;
     index: number;
@@ -387,7 +383,8 @@ export default function SpikePanel({
                   </button>
                 )}
               </div>
-              <label className="historical-event-toggle">
+              <div className="historical-event-controls">
+<label className="historical-event-toggle">
                 <input
                   type="checkbox"
                   checked={showHistoricalEvents}
@@ -395,6 +392,14 @@ export default function SpikePanel({
                 />
                 Show historical incidents
               </label>
+                {showHistoricalEvents && markerLabels && (
+                  <HistoricalEventBulkToggle
+                    eventIds={markerLabels.labels.map(({ event }) => event.id)}
+                    selected={selectedHistoricalEvents}
+                    onChange={setSelectedHistoricalEvents}
+                  />
+                )}
+              </div>
         {showHistoricalEvents && history.length > 0 && (
           <IncidentBrowser from={history[0].date} to={history[history.length - 1].date} prices={priceHistory?.length ? priceHistory : fullHistory} />
         )}
@@ -569,7 +574,7 @@ export default function SpikePanel({
                   <button
                     type="button"
                     key={row.date}
-                    aria-pressed={row.date === event.date}
+                    aria-pressed={row.date === selected}
                     onClick={() => selectIncline(row.date)}
                   >
                     <span>{date(row.date)}</span>

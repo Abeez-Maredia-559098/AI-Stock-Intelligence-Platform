@@ -1,12 +1,12 @@
 import ForecastHistory from "./ForecastHistory";
-import { historicalEvents } from "./historicalEventCatalog";
 import {
-  IncidentBrowser, HistoricalEventBands,
+  IncidentBrowser, HistoricalEventBands, HistoricalEventBulkToggle,
   HistoricalEventLineLabels,
   layoutEventLineLabels,
 } from "./HistoricalEvents";
 import { StockIdentity } from "./StockIdentity";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { Info } from "lucide-react";
 
 import { useAuthenticatedFetch } from "./useAuthenticatedFetch";
 
@@ -89,6 +89,23 @@ const day = (value: string) =>
     year: "numeric",
   }).format(new Date(`${value}T12:00:00`));
 
+function monthsAndDays(startDate: string, endDate: string): string {
+  const start = new Date(startDate);
+  const end = new Date(endDate);
+  let months = (end.getUTCFullYear() - start.getUTCFullYear()) * 12
+    + end.getUTCMonth() - start.getUTCMonth();
+  const monthEnd = (offset: number) => {
+    const first = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + offset, 1));
+    const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0));
+    first.setUTCDate(Math.min(start.getUTCDate(), last.getUTCDate()));
+    return first;
+  };
+  if (monthEnd(months) > end) months--;
+  const days = (end.getTime() - monthEnd(months).getTime()) / 86_400_000;
+  const dayLabel = `${days} ${days === 1 ? "day" : "days"}`;
+  return months ? `${months} ${months === 1 ? "month" : "months"}, ${dayLabel}` : dayLabel;
+}
+
 export default function RiskPanel({
   ticker,
   sector,
@@ -99,14 +116,12 @@ export default function RiskPanel({
   priceHistory?: { date: string; close: number }[];
 }) {
   const apiFetch = useAuthenticatedFetch();
+  const declineFiguresId = useId();
   const [showHistoricalEvents, setShowHistoricalEvents] = useState(true);
   const filter = { ticker, sector };
-  const [hiddenIncidents, setHiddenIncidents] = useState<string[]>([]);
-  const selectedHistoricalEvents = historicalEvents
-    .filter((event) => !hiddenIncidents.includes(event.id))
-    .map((event) => event.id);
+  const [selectedHistoricalEvents, setSelectedHistoricalEvents] = useState<string[]>([]);
   function toggleIncident(id: string) {
-    setHiddenIncidents((current) =>
+    setSelectedHistoricalEvents((current) =>
       current.includes(id)
         ? current.filter((item) => item !== id)
         : [...current, id],
@@ -115,7 +130,7 @@ export default function RiskPanel({
 
   const [years, setYears] = useState(0);
 
-  const [declineSize, setDeclineSize] = useState(0.2);
+  const [declineSize, setDeclineSize] = useState(0);
   const threshold = declineSize || 0.05;
 
   const [selected, setSelected] = useState<string | null>(null);
@@ -406,7 +421,8 @@ export default function RiskPanel({
                 )}
               </div>
 
-              <label className="historical-event-toggle">
+              <div className="historical-event-controls">
+<label className="historical-event-toggle">
                 <input
                   type="checkbox"
                   checked={showHistoricalEvents}
@@ -414,6 +430,14 @@ export default function RiskPanel({
                 />
                 Show historical incidents
               </label>
+                {showHistoricalEvents && markerLabels && (
+                  <HistoricalEventBulkToggle
+                    eventIds={markerLabels.labels.map(({ event }) => event.id)}
+                    selected={selectedHistoricalEvents}
+                    onChange={setSelectedHistoricalEvents}
+                  />
+                )}
+              </div>
         {showHistoricalEvents && chartHistory.length > 0 && (
           <IncidentBrowser from={chartHistory[0].date} to={chartHistory[chartHistory.length - 1].date} prices={priceHistory?.length ? priceHistory : history} />
         )}
@@ -556,7 +580,7 @@ export default function RiskPanel({
                       opacity={item.startDate === event?.startDate ? 1 : 0.4}
                       tabIndex={0}
                       role="button"
-                      aria-pressed={item.startDate === event?.startDate}
+                      aria-pressed={item.startDate === selected}
                       aria-label={`Select decline starting ${day(item.startDate)}`}
                       onClick={() => selectEvent(item.startDate)}
                       onKeyDown={(e) => {
@@ -651,15 +675,15 @@ export default function RiskPanel({
                   <button
                     type="button"
                     key={item.startDate}
-                    aria-pressed={item.startDate === event?.startDate}
+                    aria-pressed={item.startDate === selected}
                     onClick={() => selectEvent(item.startDate)}
                   >
                     <span>{day(item.startDate)}</span>
                     <strong>{pct(item.decline)}</strong>
                     <small>
                       {item.recoveryDate
-                        ? `Recovered ${day(item.recoveryDate)} · ${item.daysUnderwater.toLocaleString()} calendar days from peak`
-                        : `Not recovered · ${item.daysUnderwater.toLocaleString()} calendar days since peak`}
+                        ? `Recovered ${day(item.recoveryDate)} · ${monthsAndDays(item.peakDate, item.recoveryDate ?? risk.asOf)} from peak`
+                        : `Not recovered · ${monthsAndDays(item.peakDate, item.recoveryDate ?? risk.asOf)} since peak`}
                     </small>
                   </button>
                 ))}
@@ -678,7 +702,7 @@ export default function RiskPanel({
             <div className="risk-event-detail">
               <h4>Selected decline: {day(event.startDate)}</h4>
 
-              <dl className="risk-event-facts">
+              <dl className="risk-event-facts decline-fact-boxes">
                 <div>
                   <dt>Peak</dt>
                   <dd>
@@ -715,7 +739,7 @@ export default function RiskPanel({
                 <div>
                   <dt>Time below peak</dt>
                   <dd>
-                    {event.daysUnderwater.toLocaleString()} days
+                    {monthsAndDays(event.peakDate, event.recoveryDate ?? risk.asOf)}
                     {event.recoveryDate ? "" : " so far"}
                   </dd>
                 </div>
@@ -785,24 +809,28 @@ export default function RiskPanel({
             </div>
 
             <div className="risk-drawdown-chart">
-              <h4>Decline from the previous peak</h4>
+              <h4>How far prices fell from their highs</h4>
+              <p className="risk-caption">
+                Each line compares its closing price with its own highest close so far in the selected period.
+                For example, a drop from $100 to $80 shows as −20%. Deeper dips mean bigger drops.
+              </p>
 
               <div className="risk-chart-legend">
-                <span>
+                <span data-legend-series="stock" tabIndex={0}>
                   <i className="stock-legend" />
                   <StockIdentity ticker={ticker} />
                 </span>
                 {benchmark && (
-                  <span>
+                  <span data-legend-series="market" tabIndex={0}>
                     <i className="market-legend" />
-                    SPY
+                    SPY (S&P 500 benchmark)
                   </span>
                 )}
               </div>
 
               <div className="risk-drawdown-scale">
-                <span>0% · At peak</span>
-                <span>{pct(deepestDrawdown)}</span>
+                <span>0% · Back at a high</span>
+                <span>Largest drop shown · {pct(deepestDrawdown)}</span>
               </div>
 
               <svg
@@ -828,6 +856,7 @@ export default function RiskPanel({
                 <line x1="20" x2="620" y1="25" y2="25" stroke="var(--line)" />
 
                 <polygon
+                  data-drawdown-area=""
                   points={`20,25 ${drawdownPoints} 620,25`}
                   fill="var(--risk-event)"
                   opacity=".10"
@@ -835,15 +864,16 @@ export default function RiskPanel({
 
                 {benchmark && (
                   <polyline
+                    data-drawdown-series="market"
                     points={marketDrawdownPoints}
                     fill="none"
-                    stroke="var(--muted)"
+                    stroke="var(--drawdown-market-line)"
                     strokeWidth="2"
-                    strokeDasharray="6 4"
                   />
                 )}
 
                 <polyline
+                  data-drawdown-series="stock"
                   points={drawdownPoints}
                   fill="none"
                   stroke="var(--risk-event)"
@@ -852,7 +882,7 @@ export default function RiskPanel({
 
                 {event && (
                   <polyline
-                    className="selected-decline-line"
+                    className="selected-decline-line" data-drawdown-series="stock"
                     points={selectedDrawdownPoints}
                   />
                 )}
@@ -872,6 +902,12 @@ export default function RiskPanel({
                   </circle>
                 )}
               </svg>
+              {event && eventEnd && (
+                <p className="risk-caption">
+                  The shaded area marks the decline being reviewed.
+                  {recovery && " The green dot shows when the stock closed back at its earlier high."}
+                </p>
+              )}
 
               <div className="history-dates">
                 <span>{day(risk.from)}</span>
@@ -880,22 +916,47 @@ export default function RiskPanel({
             </div>
           </details>
 
-          <details className="risk-methods">
-            <summary>About these figures</summary>
-
-            <p className="risk-caption">
-              Prices account for splits and dividends. Peaks are measured within
-              your selected period. A decline starts at the first lower close
-              after a peak and qualifies once it reaches {pct(threshold)}.
-              Events are identified retrospectively. Chart prices are sampled;
-              focus the highlighted area and use arrow keys to inspect them.
-              Volatility is daily-return standard deviation × √252.
-            </p>
-
-            <p className="risk-caption">
-              Past price behavior does not predict future losses.
-            </p>
-          </details>
+          <div className="risk-methods backtest-status-heading">
+            <strong>About these figures</strong>
+            <button type="button" className="backtest-info-button"
+              popoverTarget={declineFiguresId} aria-haspopup="dialog"
+              aria-label="About these figures">
+              <Info size={16} aria-hidden="true" />
+            </button>
+          </div>
+          <div id={declineFiguresId} className="chart-info-popup" popover="auto"
+            role="dialog" aria-label="How decline figures are measured">
+            <div className="chart-info-popup-heading">
+              <strong>How a decline is measured</strong>
+              <button type="button" popoverTarget={declineFiguresId}
+                popoverTargetAction="hide" aria-label="Close decline guide">×</button>
+            </div>
+            <div className="forecast-help-diagram">
+              <svg className="metric-picture" viewBox="0 0 328 188" role="img"
+                aria-label="Example at a 5 percent threshold. The closing price peaks at 100 dollars, starts declining at 98 dollars, and reaches the threshold at 95 dollars. It later closes back at 100 dollars.">
+                <rect width="328" height="188" rx="12" className="metric-picture-background" />
+                <g fill="currentColor" className="metric-picture-caption" textAnchor="middle">
+                  <text x="164" y="22">Example with a 5% minimum decline</text>
+                  <text x="43" y="54">$100 peak</text>
+                  <text x="256" y="54">$100 recovery</text>
+                  <text x="91" y="113">$98</text>
+                  <text x="91" y="131">First lower close</text>
+                  <text x="171" y="147">$95</text>
+                  <text x="171" y="165">5% decline reached</text>
+                </g>
+                <path d="M43 68H256" stroke="currentColor" strokeDasharray="3 4" opacity=".35" />
+                <path d="M43 68 91 87 171 120 256 68" fill="none" stroke="currentColor" strokeWidth="2" />
+                <g fill="currentColor">
+                  <circle cx="43" cy="68" r="3" /><circle cx="91" cy="87" r="3" />
+                  <circle cx="171" cy="120" r="3" /><circle cx="256" cy="68" r="3" />
+                </g>
+              </svg>
+              <p><strong>Your current minimum is {pct(threshold)}.</strong> The app looks back at closing prices within your selected period. It dates the decline from the first lower close and confirms it once the drop reaches the minimum.</p>
+              <p><strong>Reading the chart.</strong> Prices are adjusted for splits and dividends. The chart shows a sample of closes. Focus the highlighted area and use the arrow keys to inspect them.</p>
+              <p><strong>Volatility.</strong> This measures how much daily returns vary. For example, daily returns with a standard deviation of 1% give about 15.9% annualized volatility (1% × √252).</p>
+              <p>These figures describe past prices. Future losses remain uncertain.</p>
+            </div>
+          </div>
         </>
       )}
     </section>

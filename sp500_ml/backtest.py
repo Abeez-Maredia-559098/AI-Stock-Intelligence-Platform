@@ -106,6 +106,8 @@ def _fit_tuned_model(
             .fit(X, y)
         )
         return model, {"ridge_alpha": ridge_alpha, **model.calibration_}
+    if model_type == "volatility_calibrated_gradient_boosting":
+        return _new_model(model_type).fit(X, y), {}
     parameter_grid = (
         {"ridge__alpha": sorted({0.1, 1.0, 10.0, 100.0, ridge_alpha})}
         if model_type == "ridge"

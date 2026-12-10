@@ -20,7 +20,7 @@ class TrainingJobs:
         self.runner = runner or subprocess.run
         self.capacity = capacity
         self.pool = ThreadPoolExecutor(
-            max_workers=1, thread_name_prefix="dashboard-training"
+            max_workers=min(3, capacity), thread_name_prefix="dashboard-training"
         )
         self.lock = threading.RLock()
         self.jobs = {}
@@ -75,7 +75,8 @@ class TrainingJobs:
             from .peer_confirmed_ridge import validate_selection
 
             validate_selection(ticker, target)
-        key = (ticker, model, target, alpha, str(root))
+        artifact = (ticker, model, target, str(root))
+        key = (*artifact, alpha)
         now = time.monotonic()
         with self.lock:
             self.jobs = {
@@ -87,6 +88,10 @@ class TrainingJobs:
                 if job["key"] == key and job["status"] in {"queued", "running"}:
                     job["owners"].add(owner)
                     return self._snapshot(job)
+                if job["key"][:-1] == artifact and job["status"] in {"queued", "running"}:
+                    raise TrainingQueueFull(
+                        "This model is already training with different settings. Please retry shortly."
+                    )
                 # A lost acknowledgement can be retried without immediately training again.
 
                 if (
@@ -156,6 +161,13 @@ class TrainingJobs:
             result = self.runner(
                 command,
                 cwd=root,
+                env={
+                    **os.environ,
+                    "OMP_NUM_THREADS": "1",
+                    "OPENBLAS_NUM_THREADS": "1",
+                    "MKL_NUM_THREADS": "1",
+                    "NUMEXPR_NUM_THREADS": "1",
+                },
                 capture_output=True,
                 text=True,
                 timeout=900,

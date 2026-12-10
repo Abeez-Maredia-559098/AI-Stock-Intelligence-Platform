@@ -50,12 +50,14 @@ import { confirmedHybridForecast } from "./hybridReceipt";
 
 type ModelType =
   | "hist_gradient_boosting"
+  | "volatility_calibrated_gradient_boosting"
   | "ridge"
   | "hybrid"
   | "peer_confirmed_ridge"
   | "self_learning_catboost";
 const MODEL_LABELS: Record<ModelType, string> = {
   hist_gradient_boosting: "Gradient Boosting",
+  volatility_calibrated_gradient_boosting: "Volatility-calibrated Gradient Boosting",
   ridge: "Ridge regression",
   hybrid: "Hybrid (experimental)",
   peer_confirmed_ridge: "Peer-confirmed Ridge",
@@ -170,6 +172,7 @@ const benchmarkMonth = (value: string) =>
 
 function App({ userId }: { userId: string }) {
   const forecastModelHelpId = useId();
+  const forecastStorageHelpId = useId();
   const forecastPeriodHelpId = useId();
   const performanceInfoId = useId();
   const historicalTestsInfoId = useId();
@@ -247,6 +250,7 @@ function App({ userId }: { userId: string }) {
       return saved === "ridge" ||
         saved === "hybrid" ||
         saved === "hist_gradient_boosting" ||
+        saved === "volatility_calibrated_gradient_boosting" ||
         saved === "peer_confirmed_ridge" ||
         saved === "self_learning_catboost"
         ? saved
@@ -313,6 +317,7 @@ function App({ userId }: { userId: string }) {
   }, [recentSearches, recentSearchesKey]);
   const [suggestionsOpen, setSuggestionsOpen] = useState(false);
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
+  const [companyInitial, setCompanyInitial] = useState("All");
   const [result, setResult] = useState<StockResults | null>(null);
   const [activeTab, setActiveTab] = useState<"forecast" | "risk" | "team">(
     "forecast",
@@ -338,8 +343,15 @@ function App({ userId }: { userId: string }) {
     () => readCachedStockDirectory()?.stocks ?? [],
   );
   const [directoryError, setDirectoryError] = useState(false);
-  const matchingStocks = query.trim() ? stockMatches(query, stocks) : stocks;
-  const suggestions = matchingStocks.slice(0, 40);
+  const browsingCompanies = !query.trim();
+  const matchingStocks = browsingCompanies
+    ? companyInitial === "All"
+      ? stocks
+      : stocks.filter((stock) => stock.name.trim().toUpperCase().startsWith(companyInitial))
+    : stockMatches(query, stocks);
+  const suggestions = browsingCompanies && companyInitial !== "All"
+    ? matchingStocks
+    : matchingStocks.slice(0, 40);
   const [choices, setChoices] = useState<Stock[]>([]);
   const directoryRef = useRef<Promise<Stock[]> | null>(null);
   useEffect(() => {
@@ -697,6 +709,7 @@ function App({ userId }: { userId: string }) {
             Self-learning CatBoost hybrid
           </option>
           <option value="hist_gradient_boosting">Gradient Boosting</option>
+          <option value="volatility_calibrated_gradient_boosting">Volatility-calibrated Gradient Boosting</option>
           <option value="ridge">Ridge regression</option>
           <option value="hybrid">Hybrid (experimental)</option>
         </select>
@@ -790,6 +803,16 @@ function App({ userId }: { userId: string }) {
               </div>
               <p><strong>Formula:</strong> Starting estimate + sum of the scaled tree adjustments. Each tree learns from errors left by the earlier trees.</p>
               <p>Example: 0.40% + 0.10% − 0.05% = <strong>+0.45%</strong>.</p>
+            </details>
+            <details>
+              <summary>Volatility-calibrated Gradient Boosting</summary>
+              <div className="forecast-help-flow">
+                <span>Tree estimate + recent stock history</span><span aria-hidden="true">→</span>
+                <span>Adjust using SPY volatility</span>
+              </div>
+              <p>SPY volatility sets the weights for the tree estimate and the stock’s historical median. In the 13.75th to below the 30th percentile, the app multiplies the estimate by 0.80 and subtracts 0.035 percentage points.</p>
+              <p>Example: 0.80 × 0.10% − 0.035% = +0.045% before the direction check. In the 40th to below the 65th percentile, it subtracts 0.055 percentage points from downward forecasts.</p>
+              <p>The original research tested next-market-day forecasts on six stocks. Longer periods train on returns for the selected horizon.</p>
             </details>
             <details>
               <summary>Ridge regression</summary>
@@ -1059,10 +1082,28 @@ function App({ userId }: { userId: string }) {
                 {suggestionsOpen && !busy && (
                   <div className="company-dropdown">
                     <div className="company-dropdown-heading">
-                      {query.trim() ? "Matching companies" : "Browse companies"}
+                      <span>{browsingCompanies ? "Browse companies" : "Matching companies"}</span>
+                      {browsingCompanies && (
+                        <div className="company-alphabet" role="group" aria-label="Filter by first letter of company name">
+                          {["All", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((letter) => (
+                            <button
+                              key={letter}
+                              type="button"
+                              aria-pressed={companyInitial === letter}
+                              onClick={() => {
+                                setCompanyInitial(letter);
+                                setActiveSuggestion(-1);
+                              }}
+                            >
+                              {letter}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                       <span>Symbol</span>
                     </div>
                     <div
+                      key={browsingCompanies ? companyInitial : "search"}
                       id="stock-symbols"
                       role="listbox"
                       aria-label="Companies"
@@ -1091,7 +1132,9 @@ function App({ userId }: { userId: string }) {
                       {!suggestions.length && (
                         <p className="company-empty">
                           {stocks.length
-                            ? "No companies found. Try a company name or symbol."
+                            ? browsingCompanies && companyInitial !== "All"
+                              ? `No company names start with ${companyInitial}.`
+                              : "No companies found. Try a company name or symbol."
                             : directoryError
                               ? "Company list could not load. Enter an exact stock code or refresh to retry."
                               : "Loading the company directory. You can also enter an exact stock code."}
@@ -1270,7 +1313,7 @@ function App({ userId }: { userId: string }) {
                           ? "Forecast"
                           : tab === "risk"
                             ? "Historical risk"
-                            : "Three-agent analysis"}
+                            : "Stock review"}
                       </button>
                     ))}
                   </div>
@@ -1292,24 +1335,60 @@ function App({ userId }: { userId: string }) {
                         role="status"
                         aria-live="polite"
                       >
-                        <strong>
-                          {result.liveHistory?.saved &&
-                          result.liveHistory.recordId
-                            ? result.liveHistory.created
-                              ? "Prediction saved to Convex"
-                              : "Prediction already saved in Convex"
-                            : result.liveHistory?.saveStatus === "window_closed"
-                              ? "Live saving window closed"
-                              : result.liveHistory
-                                ? "Prediction save not confirmed"
-                                : "Saving prediction to Convex..."}
-                        </strong>
+                        <div className="backtest-status-heading">
+                          <strong>
+                            {result.liveHistory?.saved &&
+                            result.liveHistory.recordId
+                              ? result.liveHistory.created
+                                ? "Prediction saved to Convex"
+                                : "Prediction already saved in Convex"
+                              : result.liveHistory?.saveStatus === "window_closed"
+                                ? "Live saving window closed"
+                                : result.liveHistory
+                                  ? "Prediction save not confirmed"
+                                  : "Saving prediction to Convex..."}
+                          </strong>
+                          <button type="button" className="backtest-info-button"
+                            popoverTarget={forecastStorageHelpId} aria-haspopup="dialog"
+                            aria-label="How saved forecasts are stored">
+                            <Info size={16} aria-hidden="true" />
+                          </button>
+                        </div>
                         <span>
                           {result.liveHistory?.message ??
                             "Waiting for the database confirmation."}
                         </span>
                       </div>
                     )}
+                    <div id={forecastStorageHelpId} className="chart-info-popup"
+                      popover="auto" role="dialog"
+                      aria-label="Where your saved forecasts go">
+                      <div className="chart-info-popup-heading">
+                        <strong>Where your saved forecasts go</strong>
+                        <button type="button" popoverTarget={forecastStorageHelpId}
+                          popoverTargetAction="hide" aria-label="Close saved forecast help">×</button>
+                      </div>
+                      <div className="forecast-help-diagram">
+                        <svg className="metric-picture" viewBox="0 0 328 166" role="img"
+                          aria-label="Your forecast goes to the app server. It checks the saving window and sends the record to Convex Cloud, linked to your signed-in account.">
+                          <rect width="328" height="166" rx="12" className="metric-picture-background" />
+                          <g fill="currentColor" textAnchor="middle">
+                            <text x="164" y="24">1. You run a forecast</text>
+                            <text x="164" y="43" className="metric-picture-caption">Example · AAPL, 5 market days, +0.48%</text>
+                            <text x="164" y="64">↓</text>
+                            <text x="164" y="85">2. The app checks the saving window</text>
+                            <text x="164" y="106">↓</text>
+                            <text x="164" y="128">3. Convex Cloud stores the record</text>
+                            <text x="164" y="148" className="metric-picture-caption">Linked to your signed-in account</text>
+                          </g>
+                        </svg>
+                        <p><strong>Where it lives.</strong> Convex is the app’s online database. It stores details such as the stock, model, forecast period, estimate, and actual result when available. Sign in with the same account to see them in <strong>Saved predictions</strong>.</p>
+                        <p><strong>Who can see it.</strong> The app checks your sign-in and retrieves records linked to your account. Convex encrypts stored data. Authorized project administrators can access the database.</p>
+                        <p><strong>If the saving window is closed.</strong> The app skips saving this forecast. Your existing saved records remain available.</p>
+                        <p><a href="https://docs.convex.dev/production/state" target="_blank" rel="noopener noreferrer">Convex data protection ↗</a></p>
+                      </div>
+                    </div>
+
                     {result.liveHistory?.saveStatus === "window_closed" &&
                       result.liveHistory.nextRecordingAt && (
                         <p className="risk-caption">

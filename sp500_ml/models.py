@@ -20,7 +20,7 @@ class ModelRetrainingRequired(RuntimeError):
     """A saved estimator predates the requested target or feature schema."""
 
 
-SINGLE_STOCK_MODEL_TYPES = ("hist_gradient_boosting", "ridge", "hybrid")
+SINGLE_STOCK_MODEL_TYPES = ("hist_gradient_boosting", "ridge", "hybrid", "volatility_calibrated_gradient_boosting")
 MODEL_TYPES = (
     *SINGLE_STOCK_MODEL_TYPES,
     "peer_confirmed_ridge",
@@ -62,6 +62,10 @@ def _new_model(model_type: str = "hist_gradient_boosting", ridge_alpha: float = 
             StandardScaler(),
             Ridge(alpha=ridge_alpha),
         )
+    if model_type == "volatility_calibrated_gradient_boosting":
+        from .volatility_calibrated_gradient_boosting import VolatilityCalibratedGradientBoosting
+
+        return VolatilityCalibratedGradientBoosting()
     if model_type != "hist_gradient_boosting":
         raise ValueError(f"Unsupported model type: {model_type}")
     return HistGradientBoostingRegressor(

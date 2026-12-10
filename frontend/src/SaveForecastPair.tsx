@@ -8,6 +8,7 @@ export const comparisonModels = [
   ["peer_confirmed_ridge", "Peer-confirmed Ridge"],
   ["self_learning_catboost", "Self-learning CatBoost hybrid"],
   ["hist_gradient_boosting", "Gradient Boosting"],
+  ["volatility_calibrated_gradient_boosting", "Volatility-calibrated Gradient Boosting"],
   ["ridge", "Ridge regression"],
   ["hybrid", "Hybrid (experimental)"],
 ] as const;
@@ -73,7 +74,14 @@ export default function SaveForecastPair({ ticker, period, signalDate, onSaved, 
         ));
         let result = await load();
         if (result.forecastNeedsRetraining || (!result.modelReady && !result.forecastError)) {
-          await waitForTraining(fetcher, { ticker, model_type: model, target_key: period }, { signal });
+          await waitForTraining(fetcher, { ticker, model_type: model, target_key: period }, {
+            signal,
+            onProgress: (job) => {
+              if (!signal.aborted) {
+                setProgress((current) => ({ ...current, [model]: { message: job.message } }));
+              }
+            },
+          });
           result = await load();
         }
         if (result.ticker !== ticker || result.modelType !== model || result.targetKey !== period) {

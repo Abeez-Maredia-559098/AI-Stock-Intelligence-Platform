@@ -29,7 +29,41 @@
   box-shadow: 0 16px 40px #0004;
   overflow: hidden;
 }
+.company-alphabet {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.company-alphabet button {
+  padding: 2px 5px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.company-alphabet button:hover,
+.company-alphabet button[aria-pressed="true"] {
+  border-color: var(--line);
+  background: var(--surface-soft);
+}
+
+.company-alphabet button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.company-dropdown-heading > span {
+  white-space: nowrap;
+}
+
 .company-dropdown-heading {
+  align-items: baseline;
+  gap: 8px;
   display: flex;
   justify-content: space-between;
   padding: 10px 12px;
@@ -131,7 +165,7 @@
 .stock-search input::placeholder {
   color: var(--subtle);
 }
-.stock-search button {
+.stock-search > button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -149,10 +183,10 @@
   cursor: pointer;
   transition: background 0.15s;
 }
-.stock-search button:hover:not(:disabled) {
+.stock-search > button:hover:not(:disabled) {
   background: var(--accent-hover);
 }
-.stock-search button:disabled {
+.stock-search > button:disabled {
   cursor: default;
   opacity: 0.55;
 }
@@ -463,11 +497,11 @@
   .stock-search input {
     font-size: 14px;
   }
-  .stock-search button {
+  .stock-search > button {
     min-width: 43px;
     padding: 12px;
   }
-  .stock-search button span {
+  .stock-search > button span {
     display: none;
   }
   .stock-summary-identity {

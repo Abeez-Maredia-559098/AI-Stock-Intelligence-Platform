@@ -106,6 +106,8 @@ function PredictionCard({
           ? "Ridge regression"
           : row.modelType === "hist_gradient_boosting"
             ? "Gradient Boosting"
+            : row.modelType === "volatility_calibrated_gradient_boosting"
+              ? "Volatility-calibrated Gradient Boosting"
             : row.modelType === "hybrid"
               ? "Hybrid (experimental)"
               : row.modelType === "peer_confirmed_ridge"
@@ -568,6 +570,7 @@ export default function MyPredictions({
             </option>
             <option value="ridge">Ridge regression</option>
             <option value="hist_gradient_boosting">Gradient Boosting</option>
+          <option value="volatility_calibrated_gradient_boosting">Volatility-calibrated Gradient Boosting</option>
             <option value="hybrid">Hybrid (experimental)</option>
           </select>
         </label>

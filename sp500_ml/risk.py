@@ -9,12 +9,15 @@ from .cloud_data import read_csv
 from .data import _drop_incomplete_session, _normalize_ticker, _ticker_file
 
 
+DECLINE_THRESHOLDS = (0.05, 0.10, 0.20, 0.30)
+
+
 def evaluate_risk(prices, years=5, threshold=0.20, upper=None):
     if years not in (1, 3, 5, 10, 0):
         raise ValueError(
             "History must be 1, 3, 5, 10 years or 0 for all available history."
         )
-    if threshold not in (0.05, 0.10, 0.20, 0.30):
+    if threshold not in DECLINE_THRESHOLDS:
         raise ValueError("Decline threshold must be 5%, 10%, 20%, or 30%.")
     if upper is not None and (upper not in (0.10, 0.20, 0.30) or upper <= threshold):
         raise ValueError("Upper decline bound must be above the lower bound.")

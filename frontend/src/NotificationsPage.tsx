@@ -6,6 +6,7 @@ import "./NotificationsPage.css";
 
 const modelLabels = new Map([
   ["hist_gradient_boosting", "Gradient Boosting"],
+  ["volatility_calibrated_gradient_boosting", "Volatility-calibrated Gradient Boosting"],
   ["ridge", "Ridge regression"],
   ["hybrid", "Hybrid (experimental)"],
   ["peer_confirmed_ridge", "Peer-confirmed Ridge"],

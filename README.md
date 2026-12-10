@@ -570,3 +570,16 @@ The dashboard now includes **Self-learning CatBoost hybrid**. Its Convex-backed 
 Use the rightmost bell to open account-specific prediction-result notifications and choose verified email alerts. Resend requires backend credentials; in-app notices work independently. See [NOTIFICATIONS.md](NOTIFICATIONS.md) for setup, worker operation, verification and delivery-state details.
 
 Both Peer-confirmed Ridge and Self-learning CatBoost hybrid support every listed forecast period and share guarded prospective error-calibration learning. Models and learning histories are isolated per stock, model and period. See [HYBRID_FEEDBACK.md](HYBRID_FEEDBACK.md#all-period-support-and-peer-confirmed-ridge).
+
+### Volatility-calibrated Gradient Boosting
+
+Select this model in the forecast picker to combine the stock's Gradient
+Boosting estimate with recent historical median returns. SPY volatility changes
+the blend weight and activates the two calibration rules. A shallow direction
+classifier can reverse very small estimates in calm markets.
+
+The original research compared next-market-day returns on six stocks across
+two reused historical periods. The selected rule improved the pooled result
+(54.43% directional accuracy and 1.05823 percentage points MAE), with earlier
+directional accuracy unchanged. The app trains separate models by stock and
+forecast period. Those exploratory scores are specific to the research setup.

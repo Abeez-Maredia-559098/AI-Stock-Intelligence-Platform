@@ -3,9 +3,9 @@ export const historyRanges = [
   "5D",
   "1M",
   "6M",
-  "YTD",
   "1Y",
   "5Y",
+  "YTD",
   "Max",
 ] as const;
 export type HistoryRange = (typeof historyRanges)[number];

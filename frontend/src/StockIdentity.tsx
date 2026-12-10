@@ -52,7 +52,9 @@ export function StockIdentity({
       ? stock.name
       : name && name !== code
         ? name
-        : "Company name unavailable";
+        : code === "IBM"
+          ? "International Business Machines Corporation"
+          : "Company name unavailable";
   const sector = stock?.sector?.trim() || "Sector unavailable";
   return (
     <span className="stock-identity">

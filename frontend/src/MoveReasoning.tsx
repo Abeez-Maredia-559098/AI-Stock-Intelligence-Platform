@@ -226,7 +226,7 @@ export default function MoveReasoning({
       {current?.error && (
         <p role="alert">
           {current.error}{" "}
-          <button type="button" onClick={() => setRetry((value) => value + 1)}>
+          <button type="button" className="move-retry" onClick={() => setRetry((value) => value + 1)}>
             Retry research
           </button>
         </p>

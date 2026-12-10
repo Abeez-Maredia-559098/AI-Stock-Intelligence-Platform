@@ -38,6 +38,35 @@ class TrainingJobTests(unittest.TestCase):
         self.assertEqual(len(calls), 1)
         self.assertEqual(queue.status(job['jobId'], 'alice')['status'], 'completed')
 
+    def test_three_independent_jobs_run_and_fourth_waits(self):
+        started = threading.Barrier(4)
+        release = threading.Event()
+
+        def runner(command, **kwargs):
+            if command[command.index("--ticker") + 1] != "MSFT":
+                started.wait(5)
+                release.wait(5)
+            return SimpleNamespace(returncode=0, stderr="")
+
+        queue = TrainingJobs(runner)
+        try:
+            models = ("ridge", "hist_gradient_boosting", "hybrid")
+            jobs = [
+                queue.submit("AAPL", model, "open_to_close", 10, "alice", "python", Path.cwd())
+                for model in models
+            ]
+            started.wait(5)
+            for job in jobs:
+                self.assertEqual(queue.status(job["jobId"], "alice")["status"], "running")
+            with self.assertRaises(TrainingQueueFull):
+                queue.submit("AAPL", "ridge", "open_to_close", 20, "alice", "python", Path.cwd())
+            waiting = self.submit(queue, "MSFT")
+            self.assertEqual(waiting["status"], "queued")
+        finally:
+            release.set()
+            queue.pool.shutdown(wait=True)
+        self.assertEqual(queue.status(waiting["jobId"], "alice")["status"], "completed")
+
     def test_failures_and_timeout_are_explicit_and_invalid_inputs_are_rejected(self):
         for runner, expected in [(lambda *a, **k: SimpleNamespace(returncode=2, stderr='DataSufficiencyError: Insufficient history'), 'Insufficient history'),
                                  (lambda *a, **k: (_ for _ in ()).throw(subprocess.TimeoutExpired('train', 900)), '15-minute')]:

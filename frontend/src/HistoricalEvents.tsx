@@ -19,6 +19,34 @@ type Props = {
   activeId?: string | null;
   onActiveChange?: (id: string | null) => void;
 };
+export function HistoricalEventBulkToggle({
+  eventIds,
+  selected,
+  onChange,
+}: {
+  eventIds: string[];
+  selected: string[];
+  onChange: (ids: string[]) => void;
+}) {
+  if (!eventIds.length) return null;
+  const allSelected = eventIds.every((id) => selected.includes(id));
+
+  return (
+    <button
+      type="button"
+      className="historical-event-bulk-toggle"
+      title="Change all historical incident markers in this chart range"
+      onClick={() => onChange(
+        allSelected
+          ? selected.filter((id) => !eventIds.includes(id))
+          : [...new Set([...selected, ...eventIds])],
+      )}
+    >
+      {allSelected ? "Unselect all" : "Select all"}
+    </button>
+  );
+}
+
 export function HistoricalEventBands({
   from,
   to,
