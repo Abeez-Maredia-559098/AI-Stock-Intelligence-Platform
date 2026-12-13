@@ -1,70 +1,74 @@
-# S&P 500 price model
+# AI Stock Intelligence Platform
 
-For the demonstration, use the [Colab walkthrough](presentation/Stock_Intelligence_Professor_Walkthrough.ipynb) and [presentation instructions](presentation/README.md): formulas, worked examples, source snapshots, labelled project screenshots and live-test commands.
+A capstone dashboard for exploring S&P 500 stocks, running return forecasts,
+and checking how saved forecasts compare with actual results. The project uses
+a React frontend, a Python backend, Clerk sign-in, and Convex storage.
 
-Risk Indicators now assess historical investment risk through volatility, maximum
-drawdown, tail losses, trading liquidity and market sensitivity, with separate SEC
-financial-health facts, one/three/five-year windows, fixed-policy evidence checks,
-and prospective score tracking. See [INVESTMENT_RISK.md](INVESTMENT_RISK.md) for the current
-methodology. The legacy directional checklist and its original restore point are
-documented separately in [RISK_INDICATORS.md](RISK_INDICATORS.md).
+## What you can do
 
-Downloads adjusted daily prices for the current S&P 500 constituents from Yahoo Finance, starting on 2015-01-01. Convex uses separate indexed tables: `prices`, `fundamentals`, `news`, `companyMetadata`, `priceSync`, and `predictions`. Model binaries/manifests use `modelArtifacts`; backtest reports use `backtestReports`; paper ledgers use `paperLedgers`; CLI prediction exports use `predictionExports`. Large dataset contents live in Convex File Storage, referenced by their category's table. The app reads them into memory for calculations and writes updates back to Convex; it creates no local data, models, backtests, or paper-ledger folders. The current constituent list is refreshed from Wikipedia whenever data is updated. Configure Convex first using [CONVEX_SETUP.md](CONVEX_SETUP.md).
+| Section | What it does |
+| --- | --- |
+| **Forecast** | Search by company name or stock code, choose a model and forecast period, and click **Show results**. View price history, historical events, and available test results. |
+| **Historical Risk** | Explore past declines and inclines with history and size filters. Select a move to inspect it on the chart. |
+| **Stock Review** | Open the tab to run a rules-based review of price and volume, company financials, and SEC disclosure sentiment. The combined outlook explains how the evidence agrees or differs. |
+| **Saved Predictions** | Filter private saved forecasts by stock, model, period, or outcome. **Compare models** groups forecasts for the same stock and forecast window. Use **Retry missing forecast** while the window is still open to add another model. |
+| **Investment Risk Indicators** | Rank and compare stocks using price variation, drawdown, worst-day losses, trading activity, and market sensitivity. SEC financial-health evidence is shown separately. |
+| **Portfolio Analysis** | Import an Excel or CSV holdings file, review values and allocation, and simulate hypothetical buys and sells. Download analysis and simulation PDFs. |
+| **Notifications** | See completed forecast results in the in-app inbox and enable verified email alerts when delivery is configured. |
 
-## Code layout
+## Forecast models and periods
 
-`sp500_ml/` is a package, split by responsibility: `data.py` (price download/storage), `fundamentals.py` (SEC point-in-time fundamentals), `feature_names.py` + `features.py` (feature engineering), `models.py` (estimator factory, artifact paths), `backtest.py` (walk-forward validation, holdout, comparisons), `training.py` (train/predict orchestration), `news.py` (headline fetch and informational, non-model entity extraction), `paper.py` (paper-trading ledgers), and `cli.py` (the `python -m sp500_ml` entry point).
+The dashboard offers six models:
 
-## Setup
+- **Peer-confirmed Ridge** checks an adjusted Ridge estimate against a direction model and reference stocks.
+- **Self-learning CatBoost hybrid** combines tree and direction estimates and tests corrections against completed forecasts before adopting them.
+- **Gradient Boosting** combines small trees that learn from earlier errors.
+- **Volatility-calibrated Gradient Boosting** blends a tree estimate with weighted historical returns using SPY volatility.
+- **Ridge regression** learns a weighted sum of inputs and penalizes large weights.
+- **Hybrid (experimental)** blends Ridge and Gradient Boosting using a weight selected on historical validation data.
 
-Clerk sign-in is required. See [CLERK_SETUP.md](CLERK_SETUP.md) for the connected
-Clerk application, Convex integration, environment settings, and ownership rules.
-Market data and reusable models are shared; each signed-in user has private
-prediction history. Legacy ownerless records are kept service-only.
+Choose 1, 5, 15, 21, 63, 126, or 252 market days. The forecast measures the
+return from the next market open to the close of the final market day in the
+selected period. Models and test reports are scoped by stock and forecast period.
 
-```powershell
-python -m pip install -r requirements.txt
-```
+## Data and local setup
 
-## Dashboard
+The app downloads adjusted daily prices from Yahoo Finance with a history cutoff
+of January 1, 2015. Actual coverage depends on the stock and latest synced
+market session. SEC filings provide company financials and disclosure evidence.
+Convex stores source datasets, model artifacts, test reports, and account-specific
+saved forecasts. A source code ZIP needs a configured Convex deployment and
+synced data to run the signed-in dashboard.
 
-### Three-agent analysis
+1. In the project root, create a Python environment and install dependencies. Use Python 3.12 and a Node.js version compatible with the frontend Vite dependency.
 
-The **Three-agent analysis** tab runs technical, fundamental, and SEC disclosure-sentiment specialists, followed by a combined review. Technical inputs use existing Yahoo price/volume data; financials and announcement filings use SEC.gov only. The specialists and combined review use transparent rules, with no external language-model calls or provider key required. Missing evidence prevents a complete verdict. Setup, source coverage, CLI usage, and verdict rules are documented in [ANALYSIS_AGENTS.md](ANALYSIS_AGENTS.md).
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   .\.venv\Scripts\python.exe -m pip install -r requirements-catboost.txt
+   npm ci
+   npm --prefix frontend ci
+   ```
 
-### Rise investigation
+2. Configure [Convex](CONVEX_SETUP.md) and [Clerk](CLERK_SETUP.md). Keep the Convex development process running if you use a local deployment. Store credentials in ignored environment files and use only the publishable Clerk key on the frontend.
+3. If your Convex deployment has no market data, run `.\.venv\Scripts\python.exe -m sp500_ml update` to populate prices and the stock directory.
+4. Start the Python API and Vite in separate terminals from the project root.
 
-Rise investigation uses saved prices and volume only. It measures the rise against prior volatility, same-session SPY performance, prior 20-session volume and five-session acceleration. News, Gemini, source collection and experimental risk models are not required. Forecast and Declines are unchanged.
+   ```powershell
+   .\.venv\Scripts\python.exe dashboard_server.py
+   ```
 
-The chart and four measured signals are visible by default. One Details drawer explains thresholds, missing inputs, historical reversal counts against a price-spike baseline, and the selected event's later outcome. Future prices never affect the event signals. Historical counts are descriptive, not calibrated probabilities or manipulation verdicts. See [SPIKE_SYSTEM.md](SPIKE_SYSTEM.md).
+   ```powershell
+   npm run frontend
+   ```
 
-The bookmark beside the theme icon opens **Predictions for you**, a dedicated
-private page. The sidebar opens **Risk Indicators** (shared S&P 500 rankings).
-The checklist scans all current constituents independently
-of searches, refreshes prices, and ranks stocks by volume buildup, momentum and breakout
-conditions met. Progress, session dates and missing coverage are visible; expanding a
-stock shows its checks. Restart the local API after updating to start the background
-scanner. See [SPIKE_SYSTEM.md](SPIKE_SYSTEM.md) for worker setup on hosted deployments.
+5. Open `http://127.0.0.1:5173`, sign in, search for **AAPL**, and run a forecast. A missing model may need training before results appear. In **Portfolio Analysis**, enter holdings manually or upload an Excel or CSV file with Symbol, Shares, PriceMethod, and PurchaseDateTime columns. ActualPricePaid is optional.
 
-Install the frontend once:
+## Code layout and reference
 
-```powershell
-npm --prefix frontend install
-```
-
-Start the local API in one PowerShell terminal:
-
-```powershell
-& ".\.venv\Scripts\python.exe" dashboard_server.py
-```
-
-Start the React dev server from the project root in a second terminal:
-
-```powershell
-node frontend/node_modules/vite/bin/vite.js frontend --host 127.0.0.1 --port 5173
-```
-
-Open `http://127.0.0.1:5173`. The dashboard presents one stock-search panel. Enter a company name (such as Apple or Nvidia) or ticker to see its saved price history, return forecast for the selected period, and historical development results. If no model or validation report exists, search prepares one automatically and shows progress. Choose Gradient Boosting or Ridge with the compact model selector. The forecast and historical test results are labelled with the selected model, and that choice is remembered. Incompatible older targets are retrained automatically on search; missing required inputs produce an explanation instead of a forecast. Choose a one-session or five-session forecast period beside the model selector. Models and reports are kept separately for each period, and both selections are remembered. Ambiguous names, including companies with multiple share classes, require an explicit choice. The company directory uses company names and price inventory stored in Convex, so searches do not depend on a remote name lookup. Advanced comparisons, price syncing, and paper-trading actions remain available through the CLI. The local API is bound to localhost and does not place orders. Use the moon/sun button to switch themes; the browser remembers the choice across refreshes and future visits.
+- `frontend/src/` contains the React dashboard. `dashboard_server.py` runs the local API and `vercel_app.py` is the hosted API entry point.
+- `sp500_ml/` handles market data, features, forecasting, historical tests, and learning. `convex/` contains the cloud schema and data operations.
+- See [evaluation](EVALUATION.md), [Stock Review](ANALYSIS_AGENTS.md), [investment risk](INVESTMENT_RISK.md), [notifications](NOTIFICATIONS.md), and the [presentation walkthrough](presentation/README.md) for details.
 
 ## Vercel
 
@@ -96,7 +100,7 @@ python -m sp500_ml paper-status --ticker AAPL
 
 After changing the target or signal rule, run `python -m sp500_ml reassess` to recompute development and holdout metrics for saved model reports and compare them against their old values in `models/methodology_reassessment.json`. The old models predict close-to-close return and are not directly comparable to the new open-to-close target; their signal decisions also used next-open information.
 
-Training uses five expanding-window walk-forward folds with a five-session purge gap and evaluates a separate, untouched final 252-session holdout. Nested time-series CV selects Ridge alpha or HistGradientBoosting iteration/leaf settings within each training fold. The default one-session target remains next-session open-to-close; `--target open_to_close_5d` adds a next-open through fifth-session-close target with separate model/report files. Auxiliary market inputs include all eleven sector ETFs and VIX, downloaded by `update`, plus momentum/volatility and stock/market interaction features. Those series are optional until downloaded; daily Yahoo bars do not provide order-flow, bid/ask, options, or timestamped historical news features. SEC features remain point-in-time signed-log changes plus margins/leverage ratios. Paper trading currently supports only the one-session target. The one-session holdout compares no-trade and always-long baselines; the five-session holdout uses non-overlapping entries.
+Training uses five expanding-window walk-forward folds with a purge gap of at least five market sessions, extended for longer forecast periods and evaluates a separate, untouched final 252-session holdout. Nested time-series CV selects Ridge alpha or HistGradientBoosting iteration/leaf settings within each training fold. The default target is next-session open-to-close. Use `--target open_to_close_5d` for a five-market-day example. Model artifacts and reports are scoped by forecast period. Auxiliary market inputs include all eleven sector ETFs and VIX, downloaded by `update`, plus momentum/volatility and stock/market interaction features. Those series are optional until downloaded; daily Yahoo bars do not provide order-flow, bid/ask, options, or timestamped historical news features. SEC features remain point-in-time signed-log changes plus margins/leverage ratios. Paper trading currently supports only the one-session target. The one-session holdout compares no-trade and always-long baselines; the five-session holdout uses non-overlapping entries.
 
 The final holdout is computed on every `train`/`run` but written to its own sealed file (`models/AAPL_open_to_close_holdout.json`, plus the trades CSV), never to `models/AAPL_open_to_close_metrics.json`, and it is not printed unless you pass `--reveal-holdout`. Headline error is return-space MAE, compared with a zero-return baseline for the open-to-close target; dollar MAE is retained as a secondary reference. Open-to-close artifacts use separate filenames, preserving older close-to-close models and reports.
 
@@ -132,7 +136,7 @@ $env:SEC_USER_AGENT = "S&P500_AI your.name@example.com"
 
 On Windows, the application also reads `SEC_USER_AGENT` from the saved current-user environment registry value, so save it once with `[Environment]::SetEnvironmentVariable(..., "User")` and reuse it for every ticker and dashboard training action.
 
-`fundamentals --ticker AAPL` refreshes the selected company's SEC fundamentals in Convex. Each `train` action now attempts to refresh SEC facts first. If SEC is unavailable, training uses that ticker's existing cache when possible; otherwise it continues with price and market features and records a warning in the metrics. The downloader stores adjusted OHLCV prices. Existing CSVs with only close and volume are automatically recognized as an old schema and re-downloaded from 2015 on the next `update`. Training uses five expanding walk-forward validation folds with a five-session purge gap and nested parameter tuning. Its trading report makes the entry decision at the prior close using the predicted return minus round-trip costs; it executes at the next open and exits at the target session close. The next open is used only to calculate the realized return. It reports wins/losses, net win rate and a 95% Wilson interval, cumulative return, drawdown, Sharpe ratio, profit factor, and an always-long comparison. The interval is a rough binomial interval and does not account for dependence between adjacent trading days; it is not proof of future profitability. Do not tune the threshold on these same folds and treat the result as unbiased; reserve a later untouched period for final confirmation. The selected ticker's prediction export is stored in Convex; its fitted model and metrics are uploaded to `modelArtifacts`.
+`fundamentals --ticker AAPL` refreshes the selected company's SEC fundamentals in Convex. Each `train` action now attempts to refresh SEC facts first. If SEC is unavailable, training uses that ticker's existing cache when possible; otherwise it continues with price and market features and records a warning in the metrics. The downloader stores adjusted OHLCV prices. Existing CSVs with only close and volume are automatically recognized as an old schema and re-downloaded from 2015 on the next `update`. Training uses five expanding walk-forward validation folds with a purge gap of at least five market sessions, extended for longer forecast periods and nested parameter tuning. Its trading report makes the entry decision at the prior close using the predicted return minus round-trip costs; it executes at the next open and exits at the target session close. The next open is used only to calculate the realized return. It reports wins/losses, net win rate and a 95% Wilson interval, cumulative return, drawdown, Sharpe ratio, profit factor, and an always-long comparison. The interval is a rough binomial interval and does not account for dependence between adjacent trading days; it is not proof of future profitability. Do not tune the threshold on these same folds and treat the result as unbiased; reserve a later untouched period for final confirmation. The selected ticker's prediction export is stored in Convex; its fitted model and metrics are uploaded to `modelArtifacts`.
 
 Historical news is not yet a model feature: the free historical-news probe returned HTTP 429, and current headlines cannot be used to train past periods without leakage. Add news only after configuring a reliable timestamped historical provider.
 
@@ -579,7 +583,6 @@ the blend weight and activates the two calibration rules. A shallow direction
 classifier can reverse very small estimates in calm markets.
 
 The original research compared next-market-day returns on six stocks across
-two reused historical periods. The selected rule improved the pooled result
-(54.43% directional accuracy and 1.05823 percentage points MAE), with earlier
-directional accuracy unchanged. The app trains separate models by stock and
-forecast period. Those exploratory scores are specific to the research setup.
+two historical periods reused during development. The app trains separate models
+by stock and forecast period. See [EVALUATION.md](EVALUATION.md) for the research
+protocols and comparisons.
